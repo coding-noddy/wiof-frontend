@@ -87,6 +87,12 @@ text {
     &.single {
       font-size: 17px;
     }
+
+    // A long word (Seedling, Triveni) would touch the sides.
+    &.long,
+    &.single.long {
+      font-size: 13px;
+    }
   }
 }
 

@@ -158,6 +158,58 @@ describe('weeks per action', () => {
   });
 });
 
+describe('weeks and months in a row (catalogue 6)', () => {
+  const act = (iso, actionId = 'a') => ({ actionId, timestamp: at(`${iso}T06:00:00Z`) });
+
+  it('counts back-to-back IST weeks with any action, and keeps the best run', () => {
+    // Mon 2 Nov, Sun 8 Nov (same week), Wed 11 Nov, Mon 16 Nov: 3 weeks in a row; skip a week; 2 more.
+    const ladder = ladderOf([act('2026-11-02'), act('2026-11-08', 'b'), act('2026-11-11', 'c'), act('2026-11-16'),
+      act('2026-11-30'), act('2026-12-07')]);
+    assert.equal(ladder.bestWeekRun, 3);
+    assert.equal(ladder.weekRun, 2);
+    const earned = earnedIds({ metrics: { ladder } });
+    assert.ok(earned.includes('ripple'));
+    assert.ok(!earned.includes('stream'));
+  });
+
+  it('a week starts on Monday in India time', () => {
+    // Sunday 8 Nov 20:00 UTC is Monday 9 Nov 01:30 IST: the next week.
+    const ladder = ladderOf([{ actionId: 'a', timestamp: at('2026-11-08T05:00:00Z') }, { actionId: 'a', timestamp: at('2026-11-08T20:00:00Z') }]);
+    assert.equal(ladder.weekRun, 2);
+  });
+
+  it('counts months in a row across a new year', () => {
+    const ladder = ladderOf(['2026-10-31', '2026-11-01', '2026-12-15', '2027-01-03', '2027-02-28', '2027-03-01', '2027-04-30', '2027-05-02']
+      .map((d) => act(d)));
+    assert.equal(ladder.bestMonthRun, 8);
+    const earned = earnedIds({ metrics: { ladder } });
+    for (const id of ['seedling', 'sapling', 'blossom', 'harvest', 'canopy', 'banyan']) assert.ok(earned.includes(id), id);
+  });
+
+  it('a missed month starts a new run, and an old completion replayed late changes nothing', () => {
+    const before = ladderOf([act('2026-08-10'), act('2026-09-10'), act('2026-11-10')]);
+    assert.equal(before.bestMonthRun, 2);
+    assert.equal(before.monthRun, 1);
+    assert.deepEqual(ladderAfter(before, act('2026-10-10')).bestMonthRun, 2);
+  });
+
+  it('an older ladder without runs starts them from the next action', () => {
+    const l = ladderAfter({ actionDays: 4, actionWeeks: { a: 2 } }, act('2026-11-19'));
+    assert.equal(l.weekRun, 1);
+    assert.equal(l.bestMonthRun, 1);
+    assert.equal(l.actionDays, 5);
+  });
+
+  it('the ladders now reach 7 and 8 corners', () => {
+    assert.equal(byId('rainbow').shape, 'heptagon');
+    assert.equal(byId('lotus').shape, 'octagon');
+    assert.equal(byId('saptarishi').name, 'Saptarishi');
+    assert.equal(byId('banyan').rule.type, 'months_in_a_row');
+    // Added after the streaks: the order of every earlier stamp is unchanged.
+    assert.equal(byId('thirty-dawns').order, 34);
+  });
+});
+
 describe('Earthrise and the other rules', () => {
   const allSteps = { qualityReads: 1, videosCompleted: 1, lastEqScore: 0, totalActionsCompleted: 1 };
 

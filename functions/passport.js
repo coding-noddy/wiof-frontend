@@ -9,6 +9,10 @@
  * - ladderAfter: the "ladder" state on user_metrics that brakes self-reported
  *   speed (decision D4) and counts weeks per action.
  *
+ * Consistency (2026-11-22): the longest run of weeks in a row, and of months
+ * in a row, with at least one action (any action). A run is only ever kept at
+ * its best, so a missed week ends the current run but takes nothing away.
+ *
  * The ladder brake: a milestone counts the smaller of "different actions" (or
  * elements) and "different days with an action". Six different actions in
  * one minute count as 1; an action on each of five later days brings it to 6.
@@ -38,8 +42,31 @@ function istWeek(timestamp) {
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
+/** Weeks since the Monday 1970-01-05, IST: consecutive weeks are consecutive numbers. */
+function istWeekIndex(timestamp) {
+  const day = Math.floor((toMillis(timestamp) + IST_OFFSET_MS) / 86400000); // 0 = Thursday 1970-01-01
+  return Math.floor((day - 4) / 7);
+}
+
+/** Months since January 1970, IST: consecutive months are consecutive numbers. */
+function istMonthIndex(timestamp) {
+  const d = new Date(toMillis(timestamp) + IST_OFFSET_MS);
+  return d.getUTCFullYear() * 12 + d.getUTCMonth() - 1970 * 12;
+}
+
 function emptyLadder() {
-  return { actionDays: 0, lastActionDay: null, elementDays: {}, elementLastDay: {}, actionWeeks: {}, actionLastWeek: {} };
+  return {
+    actionDays: 0, lastActionDay: null, elementDays: {}, elementLastDay: {}, actionWeeks: {}, actionLastWeek: {},
+    weekRun: 0, lastRunWeek: null, bestWeekRun: 0, monthRun: 0, lastRunMonth: null, bestMonthRun: 0
+  };
+}
+
+/** A run after an action in period `at` (a week or month number): one more, the same, or a new run of 1. */
+function runAfter(run, last, best, at) {
+  if (last === null || last === undefined || !Number.isFinite(last)) return { run: 1, last: at, best: Math.max(num(best), 1) };
+  if (at <= last) return { run: num(run), last, best: num(best) }; // the same period, or an older one replayed late
+  const next = at === last + 1 ? num(run) + 1 : 1;
+  return { run: next, last: at, best: Math.max(num(best), next) };
 }
 
 /**
@@ -56,7 +83,13 @@ function ladderAfter(ladder, completion) {
     elementDays: { ...(base.elementDays || {}) },
     elementLastDay: { ...(base.elementLastDay || {}) },
     actionWeeks: { ...(base.actionWeeks || {}) },
-    actionLastWeek: { ...(base.actionLastWeek || {}) }
+    actionLastWeek: { ...(base.actionLastWeek || {}) },
+    weekRun: num(base.weekRun),
+    lastRunWeek: Number.isFinite(base.lastRunWeek) ? base.lastRunWeek : null,
+    bestWeekRun: num(base.bestWeekRun),
+    monthRun: num(base.monthRun),
+    lastRunMonth: Number.isFinite(base.lastRunMonth) ? base.lastRunMonth : null,
+    bestMonthRun: num(base.bestMonthRun)
   };
   if (!completion || !Number.isFinite(toMillis(completion.timestamp))) return next;
   const day = istDay(completion.timestamp);
@@ -78,6 +111,10 @@ function ladderAfter(ladder, completion) {
     next.actionWeeks[actionId] = num(next.actionWeeks[actionId]) + 1;
     next.actionLastWeek[actionId] = week;
   }
+  const weeks = runAfter(next.weekRun, next.lastRunWeek, next.bestWeekRun, istWeekIndex(completion.timestamp));
+  next.weekRun = weeks.run; next.lastRunWeek = weeks.last; next.bestWeekRun = weeks.best;
+  const months = runAfter(next.monthRun, next.lastRunMonth, next.bestMonthRun, istMonthIndex(completion.timestamp));
+  next.monthRun = months.run; next.lastRunMonth = months.last; next.bestMonthRun = months.best;
   return next;
 }
 
@@ -109,6 +146,8 @@ function progressFor(rule, state) {
     case 'elements_acted': return Math.min(actedElements, num(ladder.actionDays));
     case 'element_action_days': return num((ladder.elementDays || {})[rule.element]);
     case 'action_weeks': return Object.values(ladder.actionWeeks || {}).reduce((max, n) => Math.max(max, num(n)), 0);
+    case 'weeks_in_a_row': return num(ladder.bestWeekRun);
+    case 'months_in_a_row': return num(ladder.bestMonthRun);
     case 'visit_streak': return num(profile.longestStreak);
     case 'specific_action': return num((m.actionCompletions || {})[rule.actionId]);
     default: return 0;
@@ -161,5 +200,5 @@ function stampRecord(uid, award, { earnedAt, dateKnown = true, source = 'trigger
 const stampDocId = (uid, stampId) => `${uid}_${stampId}`;
 
 module.exports = {
-  ISSUING_STAMP, emptyLadder, evaluate, firstStepsDone, istDay, istWeek, ladderAfter, newAwards, progressFor, stampDocId, stampRecord
+  ISSUING_STAMP, emptyLadder, evaluate, firstStepsDone, istDay, istMonthIndex, istWeek, istWeekIndex, ladderAfter, newAwards, progressFor, stampDocId, stampRecord
 };

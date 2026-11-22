@@ -283,3 +283,29 @@ describe('Planet Passport identity', () => {
     expect(l2.startsWith('WIOFABCDEFGH<<EARTH261106')).toBeTrue();
   });
 });
+
+describe('Planet Passport: weeks and months in a row (catalogue 6)', () => {
+  const ladder = { actionDays: 9, lastActionDay: null, elementDays: {}, elementLastDay: {}, actionWeeks: {}, actionLastWeek: {}, weekRun: 1, bestWeekRun: 4, monthRun: 3, bestMonthRun: 3 };
+  const input = { metrics: metrics({ ladder }), profile: null };
+
+  it('shows the best run as progress, never the run just broken', () => {
+    expect(progressFor({ type: 'weeks_in_a_row', target: 5 }, input)).toBe(4);
+    expect(progressFor({ type: 'months_in_a_row', target: 3 }, input)).toBe(3);
+    expect(progressFor({ type: 'weeks_in_a_row', target: 3 }, { metrics: metrics(), profile: null })).toBe(0);
+  });
+
+  it('says what it takes, and why it was earned', () => {
+    expect(earnedWhen({ rule: { type: 'weeks_in_a_row', target: 3 } })).toBe('Take an action every week, 3 weeks in a row');
+    expect(earnedWhen({ rule: { type: 'months_in_a_row', target: 8 } })).toBe('Take an action every month, 8 months in a row');
+    expect(earnedBecause({ rule: { type: 'months_in_a_row', target: 6 }, name: 'Harvest', family: 'milestone' } as any)).toBe('You took an action every month, 6 months in a row.');
+  });
+
+  it('puts heptagons and octagons on their own milestone levels', () => {
+    const stamps = buildStamps([
+      def('rainbow', 'milestone', 'heptagon', { type: 'different_actions', target: 7 }),
+      def('banyan', 'milestone', 'octagon', { type: 'months_in_a_row', target: 8 })
+    ], [], input);
+    expect(milestoneStamps(stamps, [7]).map((s) => s.id)).toEqual(['rainbow']);
+    expect(milestoneStamps(stamps, [8]).map((s) => s.id)).toEqual(['banyan']);
+  });
+});

@@ -31,7 +31,7 @@ function seeded(seed: string): () => number {
 /** The outline of a stamp's shape, in a 160×160 box (the same geometry as passport-stamp.component). */
 function shapePath(ctx: CanvasRenderingContext2D, shape: Stamp['shape'], inner: boolean): void {
   const polygon = (sides: number, r: number, cy = 80) => {
-    const offset = sides === 4 ? Math.PI / 4 : sides === 6 ? 0 : -Math.PI / 2;
+    const offset = sides === 4 ? Math.PI / 4 : sides === 6 ? 0 : sides === 8 ? Math.PI / 8 : -Math.PI / 2;
     ctx.beginPath();
     for (let i = 0; i < sides; i++) {
       const a = offset + (2 * Math.PI * i) / sides;
@@ -52,6 +52,8 @@ function shapePath(ctx: CanvasRenderingContext2D, shape: Stamp['shape'], inner: 
     case 'square': polygon(4, inner ? 88 : 98); break;
     case 'pentagon': polygon(5, inner ? 69 : 78, 86); break;
     case 'hexagon': polygon(6, inner ? 67 : 76); break;
+    case 'heptagon': polygon(7, inner ? 69 : 78, 84); break;
+    case 'octagon': polygon(8, inner ? 71 : 80); break;
     case 'rosette': {
       if (inner) { ctx.beginPath(); ctx.arc(80, 80, 60, 0, Math.PI * 2); break; }
       const count = 18;
@@ -124,16 +126,17 @@ export function drawStamp(ctx: CanvasRenderingContext2D, stamp: Stamp, cx: numbe
     arcText(s, stamp.caption, 54, true);
     if (stamp.shape === 'circle') arcText(s, 'WORLD IS ONE FAMILY', 62, false);
   } else if (stamp.shape !== 'triangle') {
-    const capY = { rect: 50, oval: 46, square: 40, pentagon: 58, hexagon: 40 }[stamp.shape as string] ?? 46;
+    const capY = { rect: 50, oval: 46, square: 40, pentagon: 58, hexagon: 40, heptagon: 52, octagon: 40 }[stamp.shape as string] ?? 46;
     s.fillText(stamp.caption, 80, capY);
   }
 
   const lines = stamp.title;
   const triangle = stamp.shape === 'triangle';
   const gap = triangle ? 16 : 19;
-  const base = triangle ? 98 : stamp.shape === 'pentagon' ? 90 : 80;
+  const base = triangle ? 98 : stamp.shape === 'pentagon' ? 90 : stamp.shape === 'heptagon' ? 86 : 80;
   const y = (i: number) => base + (i - (lines.length - 1) / 2) * gap - 6;
-  const titleSize = triangle ? (lines.length === 1 ? 17 : 14) : lines.length === 1 ? 22 : 18;
+  const long = triangle && lines.some((l) => l.length > 6);
+  const titleSize = triangle ? (long ? 13 : lines.length === 1 ? 17 : 14) : lines.length === 1 ? 22 : 18;
   s.font = `700 ${titleSize}px Aleo, serif`;
   lines.forEach((line, i) => s.fillText(line.toUpperCase(), 80, y(i) + 6));
   s.font = '800 10px "Noto Sans", sans-serif';

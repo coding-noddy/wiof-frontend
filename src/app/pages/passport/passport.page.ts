@@ -16,6 +16,15 @@ import { UserProfile, UserProfileService } from 'src/app/services/user-profile.s
 
 /** The most stamps one page holds (two rows of two, so each stays large); more go on to another page. */
 const STAMPS_PER_PAGE = 4;
+/** Milestone pages hold up to five (three, then two, smaller), split evenly: six make three and three. */
+const MILESTONES_PER_PAGE = 5;
+/** Milestone pages, one shape each (Earthrise shares the triangles' page). */
+const MILESTONE_GROUPS: { levels: number[]; sub: string }[] = [
+  { levels: [0, 3], sub: '● ▲' }, { levels: [4], sub: '■' }, { levels: [5], sub: '⬟' }, { levels: [6], sub: '⬢' },
+  { levels: [7], sub: '7 corners' }, { levels: [8], sub: '8 corners' }
+];
+/** Before the badges load: the first four shapes, a page each. */
+const DEFAULT_MILESTONE_PAGES = MILESTONE_GROUPS.map((_, g) => (g < 4 ? 1 : 0));
 
 type PageKind = 'cover' | 'inside' | 'identity' | 'milestones' | 'visas' | 'challenges' | 'element' | 'impact' | 'next' | 'notes' | 'insideBack' | 'back';
 
@@ -25,8 +34,12 @@ interface BookPage {
   element?: { slug: ElementSlug; name: string; icon: string; ink: string };
   /** For visa and challenge pages: which group of up to four stamps (0, 1, …). */
   part?: number;
-  /** For milestone pages: which levels (0 = Earthrise, 3 = triangles … 6 = hexagons). */
+  /** For milestone pages: which levels (0 = Earthrise, 3 = triangles … 8 = octagons). */
   levels?: number[];
+  /** For milestone pages: how many pages this shape has (its part is `part`). */
+  parts?: number;
+  /** The last milestone page, which explains the corners. */
+  lastMilestones?: boolean;
   /** Page heading on the right, e.g. "● ▲". */
   sub?: string;
   /** Printed page number (the covers have none). */
@@ -47,7 +60,7 @@ const DEMO_METRICS: EngagementMetrics = {
   totalActionsCompleted: 11, uniqueActionsCompleted: 5, actionsByElement: { water: 5, energy: 3, earth: 2, spirit: 1 }, lastActionAt: new Date(),
   impactTotals: { water: 420, energy: 4.4, co2: 6.2, plastic: 18, food: 1.5 }, impactByMonth: {},
   elementVisits: { water: 1, air: 1, energy: 1, earth: 1, spirit: 1 },
-  ladder: { actionDays: 5, lastActionDay: null, elementDays: { water: 4, energy: 3, earth: 2, spirit: 1 }, elementLastDay: {}, actionWeeks: { a: 4 }, actionLastWeek: {} }
+  ladder: { actionDays: 5, lastActionDay: null, elementDays: { water: 4, energy: 3, earth: 2, spirit: 1 }, elementLastDay: {}, actionWeeks: { a: 4 }, actionLastWeek: {}, weekRun: 2, bestWeekRun: 4, monthRun: 2, bestMonthRun: 2 }
 };
 /** In the preview, these stay to be earned. */
 const DEMO_UNEARNED = new Set(['snowflake', 'honeycomb', 'evergreen', 'one-family', 'thirty-dawns', 'knowledge-explorer', 'earth-explorer', 'energy-explorer', 'spirit-explorer', 'water-guardian', 'energy-guardian', 'earth-guardian', 'spirit-guardian', 'air-guardian']);
@@ -82,7 +95,7 @@ const ISSUED_SEEN_KEY = (uid: string) => `wiof_passport_issued_seen_${uid}`;
   standalone: false
 })
 export class PassportPage implements OnInit, OnDestroy {
-  pages: BookPage[] = this.buildPages(1, 1);
+  pages: BookPage[] = this.buildPages(1, 1, DEFAULT_MILESTONE_PAGES);
 
   metrics: EngagementMetrics | null = null;
   profile: UserProfile | null = null;
@@ -204,9 +217,14 @@ export class PassportPage implements OnInit, OnDestroy {
     const pagesFor = (n: number) => Math.max(1, Math.ceil(n / STAMPS_PER_PAGE));
     const visaPages = pagesFor(this.journey.length);
     const challengePages = pagesFor(this.challengeItems.length);
+    const milestonePages = MILESTONE_GROUPS.map((g) => {
+      const n = milestoneStamps(this.stamps, g.levels).length;
+      return n ? Math.ceil(n / MILESTONES_PER_PAGE) : 0;
+    });
     const count = (kind: PageKind) => this.pages.filter((p) => p.kind === kind).length;
-    if (visaPages !== count('visas') || challengePages !== count('challenges')) {
-      this.pages = this.buildPages(visaPages, challengePages);
+    const milestonesNow = MILESTONE_GROUPS.map((g) => this.pages.filter((p) => p.kind === 'milestones' && p.levels === g.levels).length);
+    if (visaPages !== count('visas') || challengePages !== count('challenges') || milestonePages.join() !== milestonesNow.join()) {
+      this.pages = this.buildPages(visaPages, challengePages, milestonePages);
       this.turned = Math.min(this.turned, this.maxTurned);
     }
     this.next = nextStamps(this.stamps);
@@ -228,7 +246,7 @@ export class PassportPage implements OnInit, OnDestroy {
     const s = this.stamps.find((x) => x.id === id);
     if (!s) return -1;
     if (s.element) return this.pages.findIndex((p) => p.kind === 'element' && p.element?.slug === s.element);
-    if (s.family === 'milestone') return this.pages.findIndex((p) => p.kind === 'milestones' && this.milestones(p.levels).some((m) => m.id === id));
+    if (s.family === 'milestone') return this.pages.findIndex((p) => p.kind === 'milestones' && this.milestones(p).some((m) => m.id === id));
     if (s.family === 'challenge') return this.pages.findIndex((p) => p.kind === 'challenges' && this.challengeStamps(p.part).some((c) => c.stamp.id === id));
     return this.pages.findIndex((p) => p.kind === 'visas' && this.visaStamps(p.part).some((v) => v.id === id));
   }
@@ -358,8 +376,12 @@ export class PassportPage implements OnInit, OnDestroy {
     this.turnTo(1);
   }
 
-  milestones(levels: number[] | undefined): Stamp[] {
-    return milestoneStamps(this.stamps, levels || []);
+  /** One milestone page's stamps: its shape's, split evenly over that shape's pages. */
+  milestones(page: BookPage): Stamp[] {
+    const all = milestoneStamps(this.stamps, page.levels || []);
+    const per = Math.ceil(all.length / (page.parts || 1));
+    const part = page.part || 0;
+    return all.slice(part * per, (part + 1) * per);
   }
 
   /** One visa page's stamps: up to four. */
@@ -412,17 +434,17 @@ export class PassportPage implements OnInit, OnDestroy {
 
   // ---- The booklet ----
 
-  private buildPages(visaPages: number, challengePages: number): BookPage[] {
+  private buildPages(visaPages: number, challengePages: number, milestonePages: number[]): BookPage[] {
     const elements = JOURNEY_ELEMENTS.map((e) => ({ slug: e.slug, name: e.name, icon: e.icon, ink: PASSPORT_INK[e.slug] }));
     const pages: BookPage[] = [
       { kind: 'cover', label: 'Cover' },
       { kind: 'inside', label: 'Inside cover' },
       { kind: 'identity', label: 'Holder' },
-      { kind: 'milestones', levels: [0, 3], sub: '● ▲', label: 'Milestones' },
-      // One shape per page from here: at most four stamps a page, so each stays large.
-      { kind: 'milestones', levels: [4], sub: '■', label: 'Milestones' },
-      { kind: 'milestones', levels: [5], sub: '⬟', label: 'Milestones' },
-      { kind: 'milestones', levels: [6], sub: '⬢', label: 'Milestones' },
+      // One shape per page (or more pages, when it has more than five), so each stamp stays large.
+      ...MILESTONE_GROUPS.flatMap((g, i) => Array.from({ length: milestonePages[i] || 0 }, (_, part) => ({
+        kind: 'milestones' as const, levels: g.levels, part, parts: milestonePages[i],
+        sub: part ? `${g.sub} · ${part + 1}` : g.sub, label: 'Milestones'
+      }))),
       ...Array.from({ length: visaPages }, (_, part) => ({ kind: 'visas' as const, part, label: 'Journey visas' })),
       ...Array.from({ length: challengePages }, (_, part) => ({ kind: 'challenges' as const, part, label: 'Challenges' })),
       ...elements.map((element) => ({ kind: 'element' as const, element, label: element.name })),
@@ -433,6 +455,8 @@ export class PassportPage implements OnInit, OnDestroy {
     // On a spread the back cover must be the back of the last leaf (an odd index), or the
     // closed book shows its outside as a right-hand page and then a blank one. An inside
     // back cover, as a real passport has, evens the count whenever a page is added.
+    const milestonePagesBuilt = pages.filter((p) => p.kind === 'milestones');
+    if (milestonePagesBuilt.length) milestonePagesBuilt[milestonePagesBuilt.length - 1].lastMilestones = true;
     if (pages.length % 2 === 0) pages.push({ kind: 'insideBack', label: 'Inside back cover' });
     pages.push({ kind: 'back', label: 'Back cover' });
     let num = 1;

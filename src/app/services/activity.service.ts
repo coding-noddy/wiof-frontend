@@ -119,6 +119,13 @@ export interface PassportLadder {
   elementLastDay: { [element: string]: string };
   actionWeeks: { [actionId: string]: number };
   actionLastWeek: { [actionId: string]: string };
+  /** Weeks / months in a row with any action: the current run and the best one (catalogue 6). */
+  weekRun?: number;
+  lastRunWeek?: number | null;
+  bestWeekRun?: number;
+  monthRun?: number;
+  lastRunMonth?: number | null;
+  bestMonthRun?: number;
 }
 
 /**

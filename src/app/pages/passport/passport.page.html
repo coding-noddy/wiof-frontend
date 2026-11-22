@@ -268,13 +268,13 @@
     @case ('milestones') {
       <div class="page paper milestones" [class.is-open]="isOpen(index)">
         <div class="page-head"><span>Milestones</span><span aria-hidden="true">{{ page.sub }}</span></div>
-        <div class="stamp-grid" [class.six]="milestones(page.levels).length > 4" [class.three]="milestones(page.levels).length === 3">
-          @for (s of milestones(page.levels); track s.id; let k = $index) {
+        <div class="stamp-grid" [class.six]="milestones(page).length > 4" [class.five]="milestones(page).length === 5" [class.three]="milestones(page).length === 3">
+          @for (s of milestones(page); track s.id; let k = $index) {
             <app-passport-stamp [stamp]="s" [index]="k" [interactive]="true" (open)="openDetail($event)"></app-passport-stamp>
           }
         </div>
-        @if (page.levels?.includes(6)) {
-          <p class="small corners">A milestone has as many corners as the number it counts: three for ▲, four for ■, five for ⬟, six for ⬢.</p>
+        @if (page.lastMilestones) {
+          <p class="small corners">A milestone has as many corners as the number it counts: three for ▲, four for ■, five for ⬟, six for ⬢, up to eight.</p>
         }
         <span class="page-num">{{ page.number }}</span>
       </div>

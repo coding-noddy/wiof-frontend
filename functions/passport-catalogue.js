@@ -13,7 +13,7 @@
 /** Bumped when the meaning of a rule type changes (passport.js). */
 const RULES_VERSION = 1;
 /** Bumped whenever this file changes. */
-const CATALOGUE_VERSION = 5; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light)
+const CATALOGUE_VERSION = 6; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row
 
 const ELEMENTS = [
   { slug: 'air', name: 'Air' },
@@ -36,6 +36,8 @@ const INK = {
 const RULE_TYPES = new Set([
   'first_steps', 'element_visit', 'stories_read', 'videos_finished', 'conversations_watched', 'polls_voted', 'eq_taken',
   'different_actions', 'elements_acted', 'element_action_days', 'action_weeks', 'visit_streak',
+  // Consistency (catalogue 6): the longest run of weeks, or months, in a row with any action (passport.js ladderAfter).
+  'weeks_in_a_row', 'months_in_a_row',
   // Admin → Passport: one particular action, done N times (user_metrics.actionCompletions).
   'specific_action'
 ]);
@@ -56,10 +58,10 @@ const ACTION_RULES = new Set(['specific_action', 'window_specific_action']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Milestones: the number of corners is the number the milestone counts. */
-const MILESTONE_SHAPE = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon' };
+const MILESTONE_SHAPE = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon' };
 
 const FAMILY_SHAPES = {
-  milestone: new Set(['circle', 'triangle', 'square', 'pentagon', 'hexagon']),
+  milestone: new Set(['circle', 'triangle', 'square', 'pentagon', 'hexagon', 'heptagon', 'octagon']),
   travel: new Set(['oval', 'rect']),
   streak: new Set(['rosette']),
   challenge: new Set(['circle', 'oval', 'rect'])
@@ -85,7 +87,7 @@ const ARRIVAL = {
 };
 
 /** Names that are one word, split over two lines on the stamp. */
-const ONE_WORD_NAMES = { earthrise: 'Earthrise', evergreen: 'Evergreen', snowflake: 'Snowflake', honeycomb: 'Honeycomb' };
+const ONE_WORD_NAMES = { earthrise: 'Earthrise', evergreen: 'Evergreen', snowflake: 'Snowflake', honeycomb: 'Honeycomb', saptarishi: 'Saptarishi' };
 
 function def(fields) {
   return {
@@ -109,6 +111,37 @@ const LADDER = [
     weeks: ['evergreen', ['Ever', 'green'], 'One action, five weeks: it stays green.'] },
   { target: 6, actions: ['snowflake', ['Snow', 'flake'], 'Six different actions, and no two the same.'],
     weeks: ['honeycomb', ['Honey', 'comb'], 'One action on six different weeks, built cell by cell.'] }
+];
+
+/**
+ * Catalogue 6 (2026-11-22): the ladders go on to 7 and 8 (heptagon, octagon),
+ * and two consistency ladders, 3 to 8 weeks in a row and 3 to 8 months in a
+ * row, with any action. Added after the streaks, so the order of every
+ * earlier stamp stays the same (sync-passport-catalogue.js compares it).
+ */
+const MORE_LEVELS = [
+  { target: 3,
+    weekRun: ['ripple', ['Ripple'], 'Ripple: three weeks in a row, and it is starting to spread.'],
+    monthRun: ['seedling', ['Seedling'], 'Seedling: three months in a row. Something has started to grow.'] },
+  { target: 4,
+    weekRun: ['stream', ['Stream'], 'Stream: four weeks in a row, and it keeps flowing.'],
+    monthRun: ['sapling', ['Sapling'], 'Sapling: four months in a row, growing taller.'] },
+  { target: 5,
+    weekRun: ['river', ['River'], 'River: five weeks in a row, steady and strong.'],
+    monthRun: ['blossom', ['Blossom'], 'Blossom: five months in a row, and it shows.'] },
+  { target: 6,
+    weekRun: ['tide', ['Tide'], 'Tide: six weeks in a row. It comes back every week, like the tide.'],
+    monthRun: ['harvest', ['Harvest'], 'Harvest: six months in a row, half a year of care.'] },
+  { target: 7,
+    actions: ['rainbow', ['Rainbow'], 'Seven different actions, like the seven colours of a rainbow.'],
+    weeks: ['saptarishi', ['Sapta', 'rishi'], 'Saptarishi: seven stars that always come back. One action on seven different weeks.'],
+    weekRun: ['monsoon', ['Monsoon'], 'Monsoon: seven weeks in a row, and the land turns green.'],
+    monthRun: ['canopy', ['Canopy'], 'Canopy: seven months in a row, with shade for others too.'] },
+  { target: 8,
+    actions: ['lotus', ['Lotus'], 'Eight different actions, opening like an eight-petalled lotus.'],
+    weeks: ['deep-roots', ['Deep', 'Roots'], 'One action on eight different weeks: the roots go deep now.'],
+    weekRun: ['ocean', ['Ocean'], 'Ocean: eight weeks in a row. Thank you for staying with it.'],
+    monthRun: ['banyan', ['Banyan'], 'Banyan: eight months in a row. Like the great tree, it puts down new roots as it grows.'] }
 ];
 
 function buildCatalogue() {
@@ -173,6 +206,28 @@ function buildCatalogue() {
   add({ id: 'thirty-dawns', family: 'streak', shape: 'rosette', ink: INK.spirit, title: ['Thirty', 'Dawns'], caption: 'THANK YOU',
     meaning: 'Thirty days in a row. Thank you for coming back.', unit: 'days', hint: 'Visit 30 days in a row', rule: { type: 'visit_streak', target: 30 } });
 
+  // Catalogue 6: more milestones (see MORE_LEVELS).
+  for (const level of MORE_LEVELS) {
+    const shape = MILESTONE_SHAPE[level.target];
+    const n = level.target;
+    if (level.actions) {
+      const [id, title, meaning] = level.actions;
+      add({ id, family: 'milestone', shape, title, caption: 'MILESTONE', meaning, unit: 'actions',
+        hint: `Do ${n} different actions, on ${n} different days`, rule: { type: 'different_actions', target: n } });
+    }
+    if (level.weeks) {
+      const [id, title, meaning] = level.weeks;
+      add({ id, family: 'milestone', shape, title, caption: 'MILESTONE', meaning, unit: 'weeks',
+        hint: `Keep one action going in ${n} different weeks`, rule: { type: 'action_weeks', target: n } });
+    }
+    const [wid, wtitle, wmeaning] = level.weekRun;
+    add({ id: wid, family: 'milestone', shape, ink: INK.water, title: wtitle, caption: 'EVERY WEEK', meaning: wmeaning, unit: 'weeks',
+      hint: `Take an action every week, ${n} weeks in a row`, rule: { type: 'weeks_in_a_row', target: n } });
+    const [mid, mtitle, mmeaning] = level.monthRun;
+    add({ id: mid, family: 'milestone', shape, ink: INK.earth, title: mtitle, caption: 'EVERY MONTH', meaning: mmeaning, unit: 'months',
+      hint: `Take an action every month, ${n} months in a row`, rule: { type: 'months_in_a_row', target: n } });
+  }
+
   return stamps;
 }
 
@@ -214,7 +269,7 @@ function validateCatalogue(stamps) {
     if (rule.element !== undefined && rule.element !== s.element) problems.push(`${where}: rule element differs from stamp element`);
     if (s.family === 'milestone') {
       const expected = rule.type === 'first_steps' ? 'circle' : MILESTONE_SHAPE[rule.target];
-      if (s.shape !== expected) problems.push(`${where}: a milestone counting ${rule.target} must be a ${expected || 'polygon of 3-6 corners'}`);
+      if (s.shape !== expected) problems.push(`${where}: a milestone counting ${rule.target} must be a ${expected || 'polygon of 3-8 corners'}`);
     }
   }
   return problems;

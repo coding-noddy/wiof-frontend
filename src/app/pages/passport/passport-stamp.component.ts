@@ -30,9 +30,9 @@ export class PassportStampComponent {
 
   readonly uid = `stamp-${nextId++}`;
 
-  /** A regular polygon's corners around (80, cy): a vertex on top, except the square and hexagon, which sit flat. */
+  /** A regular polygon's corners around (80, cy): a vertex on top, except the square, hexagon and octagon, which sit flat. */
   polygonPoints(sides: number, r: number, cy = 80): string {
-    const offset = sides === 4 ? Math.PI / 4 : sides === 6 ? 0 : -Math.PI / 2;
+    const offset = sides === 4 ? Math.PI / 4 : sides === 6 ? 0 : sides === 8 ? Math.PI / 8 : -Math.PI / 2;
     return Array.from({ length: sides }, (_, i) => {
       const a = offset + (2 * Math.PI * i) / sides;
       return `${(80 + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
@@ -62,7 +62,7 @@ export class PassportStampComponent {
     const lines = this.stamp.title.length;
     const lineGap = this.isTriangle ? 16 : 19;
     // Lower in a triangle and a pentagon, where those shapes are widest.
-    const base = this.isTriangle ? 98 : this.stamp.shape === 'pentagon' ? 90 : 80;
+    const base = this.isTriangle ? 98 : this.stamp.shape === 'pentagon' ? 90 : this.stamp.shape === 'heptagon' ? 86 : 80;
     return base + (i - (lines - 1) / 2) * lineGap - (this.stamp.earned ? 6 : 8);
   }
 

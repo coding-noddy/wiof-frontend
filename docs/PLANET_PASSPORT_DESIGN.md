@@ -115,6 +115,28 @@ Nature and sustainability words that are general, not tied to one element. Where
 | ⬟ | **Evergreen** | one action kept up 5 weeks | it stays green through the season |
 | ⬢ | **Snowflake** | 6 different actions | six-sided, and no two the same |
 | ⬢ | **Honeycomb** | one action kept up 6 weeks | six-sided cells, built steadily, week by week |
+| 7 | **Rainbow** | 7 different actions | the seven colours |
+| 7 | **Saptarishi** | one action kept up 7 weeks | the seven stars that always come back |
+| 8 | **Lotus** | 8 different actions | the eight-petalled lotus |
+| 8 | **Deep Roots** | one action kept up 8 weeks | Taking Root, grown deep |
+
+**Consistency (catalogue 6, 2026-11-22): weeks and months in a row, any action**
+
+Milestones, so the corners still count: 3 (triangle) to 8 (octagon). Water ink for weeks, earth ink for months; caption EVERY WEEK / EVERY MONTH.
+
+| Corners | Weeks in a row | Months in a row |
+|---|---|---|
+| 3 | **Ripple** | **Seedling** |
+| 4 | **Stream** | **Sapling** |
+| 5 | **River** | **Blossom** |
+| 6 | **Tide** | **Harvest** |
+| 7 | **Monsoon** | **Canopy** |
+| 8 | **Ocean** | **Banyan** |
+
+- Any action counts, so they reward showing up; the "kept up N weeks" ladder rewards sticking with one action.
+- Weeks are Monday to Sunday, India time; months are calendar months, India time.
+- Earned on the **best** run (`ladder.bestWeekRun`, `bestMonthRun`): a missed week ends the current run but takes nothing away. Wording thanks, never warns.
+- Milestone pages hold up to five stamps, one shape per page; a shape with more continues on the next page.
 
 **Element Guardians (pentagon, 5 actions in the element)**
 

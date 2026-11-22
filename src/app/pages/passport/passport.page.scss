@@ -624,6 +624,19 @@
       width: calc(var(--pw) * 0.22);
     }
   }
+
+  // Five: three, then two centred under them.
+  &.six.five {
+    grid-template-columns: repeat(6, 1fr);
+
+    app-passport-stamp {
+      grid-column: span 2;
+    }
+
+    app-passport-stamp:nth-child(4) {
+      grid-column: 2 / span 2;
+    }
+  }
 }
 
 .milestones .corners {

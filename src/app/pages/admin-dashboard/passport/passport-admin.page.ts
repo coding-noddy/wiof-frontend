@@ -10,9 +10,9 @@ const ELEMENTS = [
   { slug: 'air', name: 'Air' }, { slug: 'energy', name: 'Energy' }, { slug: 'water', name: 'Water' },
   { slug: 'earth', name: 'Earth' }, { slug: 'spirit', name: 'Spirit' }
 ];
-const MILESTONE_SHAPE: Record<number, StampShape> = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon' };
+const MILESTONE_SHAPE: Record<number, StampShape> = { 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon' };
 const FAMILY_SHAPES: Record<StampFamily, StampShape[]> = {
-  milestone: ['circle', 'triangle', 'square', 'pentagon', 'hexagon'],
+  milestone: ['circle', 'triangle', 'square', 'pentagon', 'hexagon', 'heptagon', 'octagon'],
   travel: ['oval', 'rect'],
   streak: ['rosette'],
   challenge: ['oval', 'rect', 'circle']
@@ -140,6 +140,8 @@ export class PassportAdminPage implements OnInit {
       milestone('square', '■ Milestones: 4'),
       milestone('pentagon', '⬟ Milestones: 5'),
       milestone('hexagon', '⬢ Milestones: 6'),
+      milestone('heptagon', '7 corners · Milestones: 7'),
+      milestone('octagon', '8 corners · Milestones: 8'),
       { key: 'travel', label: 'Travel stamps', defs: shown.filter((d) => d.family === 'travel') },
       { key: 'streak', label: 'Streak stamps', defs: shown.filter((d) => d.family === 'streak') },
       { key: 'challenge', label: 'Challenges', defs: shown.filter((d) => d.family === 'challenge') }
@@ -273,7 +275,7 @@ export class PassportAdminPage implements OnInit {
     if (!f) return '';
     if (!Number.isInteger(f.target) || f.target < 1) return 'The target is a whole number from 1.';
     if (this.rule?.maxTarget && f.target > this.rule.maxTarget) return `This rule can't go above ${this.rule.maxTarget}.`;
-    if (f.family === 'milestone' && f.ruleType !== 'first_steps' && !MILESTONE_SHAPE[f.target]) return 'A milestone counts 3, 4, 5 or 6: its shape has that many corners.';
+    if (f.family === 'milestone' && f.ruleType !== 'first_steps' && !MILESTONE_SHAPE[f.target]) return 'A milestone counts 3 to 8: its shape has that many corners.';
     return '';
   }
 

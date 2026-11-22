@@ -9,12 +9,12 @@
  * worked out here from the member's trusted user_metrics, with the same
  * rules as functions/passport.js progressFor; it never awards anything.
  */
-import type { EngagementMetrics } from '../services/activity.service';
+import type { EngagementMetrics, PassportLadder } from '../services/activity.service';
 import type { UserProfile } from '../services/user-profile.service';
 import { ElementSlug, JOURNEY_ELEMENTS, preferredElements } from './Journey';
 
 export type StampFamily = 'milestone' | 'travel' | 'streak' | 'challenge';
-export type StampShape = 'circle' | 'triangle' | 'square' | 'pentagon' | 'hexagon' | 'oval' | 'rect' | 'rosette';
+export type StampShape = 'circle' | 'triangle' | 'square' | 'pentagon' | 'hexagon' | 'heptagon' | 'octagon' | 'oval' | 'rect' | 'rosette';
 
 /** passport_stamp_defs/{id}: display data and the rule's type/target for the hint. */
 export interface StampDef {
@@ -156,7 +156,7 @@ export function firstStepsDone(input: PassportInput): number {
 /** A display hint: how far a member is towards a rule (functions/passport.js progressFor). */
 export function progressFor(rule: StampDef['rule'], input: PassportInput): number {
   const m: Partial<EngagementMetrics> = input.metrics || {};
-  const ladder = m.ladder || { actionDays: 0, elementDays: {}, actionWeeks: {} };
+  const ladder: Partial<PassportLadder> = m.ladder || { actionDays: 0, elementDays: {}, actionWeeks: {} };
   const acted = Object.entries(m.actionsByElement || {}).filter(([e, c]) => SLUGS.has(e) && n(c) > 0).length;
   switch (rule.type) {
     case 'first_steps': return firstStepsDone(input);
@@ -170,6 +170,8 @@ export function progressFor(rule: StampDef['rule'], input: PassportInput): numbe
     case 'elements_acted': return Math.min(acted, n(ladder.actionDays));
     case 'element_action_days': return n((ladder.elementDays || {})[rule.element || '']);
     case 'action_weeks': return Object.values<number>(ladder.actionWeeks || {}).reduce((max: number, c) => Math.max(max, n(c)), 0);
+    case 'weeks_in_a_row': return n(ladder.bestWeekRun);
+    case 'months_in_a_row': return n(ladder.bestMonthRun);
     case 'visit_streak': return n(input.profile?.longestStreak);
     default: return 0;
   }
@@ -312,9 +314,9 @@ export function isLargeAward(count: number | null): boolean {
   return count !== null && count >= LARGE_AWARD;
 }
 
-const SHAPE_LEVEL: Partial<Record<StampShape, number>> = { circle: 0, triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+const SHAPE_LEVEL: Partial<Record<StampShape, number>> = { circle: 0, triangle: 3, square: 4, pentagon: 5, hexagon: 6, heptagon: 7, octagon: 8 };
 
-/** Milestones of the given levels (0 = Earthrise, 3 = triangles … 6 = hexagons), not the element Guardians. */
+/** Milestones of the given levels (0 = Earthrise, 3 = triangles … 8 = octagons), not the element Guardians. */
 export function milestoneStamps(stamps: Stamp[], levels: number[]): Stamp[] {
   return stamps.filter((s) => s.family === 'milestone' && !s.element && levels.includes(SHAPE_LEVEL[s.shape] ?? -1));
 }
@@ -363,6 +365,8 @@ export const RULE_OPTIONS: RuleOption[] = [
   { type: 'conversations_watched', label: 'Coffee Conversations watched to the end', families: ['travel', 'milestone'], element: 'none', action: false, unit: 'conversations' },
   { type: 'polls_voted', label: 'Polls voted in', families: ['travel', 'milestone'], element: 'none', action: false, unit: 'polls' },
   { type: 'eq_taken', label: 'EQ reflection taken', families: ['travel'], element: 'none', action: false, maxTarget: 1, unit: 'reflection' },
+  { type: 'weeks_in_a_row', label: 'Weeks in a row with an action (any action)', families: ['milestone'], element: 'none', action: false, unit: 'weeks' },
+  { type: 'months_in_a_row', label: 'Months in a row with an action (any action)', families: ['milestone'], element: 'none', action: false, unit: 'months' },
   { type: 'visit_streak', label: 'Visit streak (days in a row)', families: ['streak'], element: 'none', action: false, unit: 'days' },
   { type: 'window_actions', label: 'Different actions done in the window', families: ['challenge'], element: 'optional', action: false, unit: 'actions' },
   { type: 'window_stories', label: 'Stories read in the window', families: ['challenge'], element: 'optional', action: false, unit: 'stories' },
@@ -399,6 +403,8 @@ export function earnedWhen(def: Pick<StampDef, 'rule'> & { window?: { start: str
     case 'conversations_watched': return `Watch ${plural(n, 'Coffee Conversation')} to the end`;
     case 'polls_voted': return n === 1 ? 'Vote in a poll' : `Vote in ${plural(n, 'poll')}`;
     case 'eq_taken': return 'Take the EQ reflection';
+    case 'weeks_in_a_row': return `Take an action every week, ${n} weeks in a row`;
+    case 'months_in_a_row': return `Take an action every month, ${n} months in a row`;
     case 'visit_streak': return `Visit ${n} days in a row`;
     case 'window_actions': return `Do ${plural(n, `different ${el ? el + ' ' : ''}action`)}${inWindow}`;
     case 'window_stories': return `Read ${plural(n, `${el ? el + ' ' : ''}story`, `${el ? el + ' ' : ''}stories`)} to the end${inWindow}`;
@@ -443,6 +449,8 @@ export function earnedBecause(stamp: Pick<Stamp, 'rule' | 'evidence' | 'window' 
     case 'conversations_watched': return `You watched ${plural(n, 'Coffee Conversation')} to the end.`;
     case 'polls_voted': return n === 1 ? 'You had your say in a poll.' : `You voted in ${plural(n, 'poll')}.`;
     case 'eq_taken': return 'You took the EQ reflection.';
+    case 'weeks_in_a_row': return `You took an action every week, ${n} weeks in a row.`;
+    case 'months_in_a_row': return `You took an action every month, ${n} months in a row.`;
     case 'visit_streak': return `You visited ${n} days in a row.`;
     case 'window_actions': return `You did ${plural(n, `different ${el ? el + ' ' : ''}action`)}${during}.`;
     case 'window_stories': return `You read ${plural(n, `${el ? el + ' ' : ''}story`, `${el ? el + ' ' : ''}stories`)} to the end${during}.`;

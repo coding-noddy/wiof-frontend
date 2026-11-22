@@ -43,7 +43,13 @@ On an environment where badges **have** been edited in Admin → Passport (stagi
 
 **Catalogue v5 (2026-11-22):** the Spirit arrival stamp (`spirit-arrival`) is now **First Reflection**, was First Light. Only its title and name changed. Where badges were edited in Admin → Passport, change its title to `First` / `Reflection` there and save.
 
-Staging got exactly these changes on 2026-11-22, by a one-off script that used the same checks and audit records as Admin → Passport.
+**Catalogue v6 (2026-11-22): 7 and 8 corners, weeks and months in a row.** 16 new milestones (design doc §3a): Rainbow, Lotus, Saptarishi, Deep Roots, and Ripple … Ocean (weeks in a row), Seedling … Banyan (months in a row). New rule types `weeks_in_a_row` and `months_in_a_row` read new ladder fields (docs/METRICS.md), so:
+1. **Deploy the functions first** (the evaluator, the ladder and the new shapes in `savePassportStamp`).
+2. Add the 16 badges. They come after every existing badge in the catalogue, so on an environment never edited in Admin → Passport (prod) the sync adds them without changing any other badge's order. Where badges were edited, add them as published badges with the same fields instead (staging: one-off script `consistency-defs.js`, same checks and audit records).
+3. **Recompute** user metrics (fills the runs from past completions). Its writes don't award, by design.
+4. **Backfill**: dates the new stamps from history. On staging this added Rainbow and Lotus for one member; a second dry run added 0.
+
+Staging got the v4 and v5 changes on 2026-11-22, by a one-off script that used the same checks and audit records as Admin → Passport.
 
 ## Checks after release
 

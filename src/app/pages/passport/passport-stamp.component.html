@@ -48,9 +48,19 @@
           <polygon [attr.points]="polygonPoints(6, 67)" class="frame thin" />
           <text class="cap" x="80" y="40">{{ stamp.caption }}</text>
         }
+        @case ('heptagon') {
+          <polygon [attr.points]="polygonPoints(7, 78, 84)" class="frame" />
+          <polygon [attr.points]="polygonPoints(7, 69, 84)" class="frame thin" />
+          <text class="cap" x="80" y="52">{{ stamp.caption }}</text>
+        }
+        @case ('octagon') {
+          <polygon [attr.points]="polygonPoints(8, 80)" class="frame" />
+          <polygon [attr.points]="polygonPoints(8, 71)" class="frame thin" />
+          <text class="cap" x="80" y="40">{{ stamp.caption }}</text>
+        }
       }
       @for (line of stamp.title; track $index) {
-        <text class="title" x="80" [attr.y]="lineY($index) + 6" [class.single]="stamp.title.length === 1" [class.small]="isTriangle">{{ line }}</text>
+        <text class="title" x="80" [attr.y]="lineY($index) + 6" [class.single]="stamp.title.length === 1" [class.small]="isTriangle" [class.long]="isTriangle && line.length > 6">{{ line }}</text>
       }
       @if (stamp.earned) {
         <text class="date" x="80" [attr.y]="lineY(stamp.title.length) + (isTriangle ? 8 : 10)">{{ dateText }}</text>
