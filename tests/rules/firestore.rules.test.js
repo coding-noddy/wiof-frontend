@@ -189,6 +189,21 @@ describe('users/{userId}', () => {
     );
   });
 
+  it('denies the owner setting their own streak time zone or longest streak (recordUserVisit only, Passport streak stamps)', async () => {
+    await seed((db) => db.collection('users').doc('alice').set(validProfile('alice')));
+    const db = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(db.collection('users').doc('alice').update({ visitTimezone: 'Pacific/Kiritimati' }));
+    await assertFails(db.collection('users').doc('alice').update({ longestStreak: 30 }));
+  });
+
+  it('lets the owner mark their new badges seen, with the server clock only (Passport §6a)', async () => {
+    await seed((db) => db.collection('users').doc('alice').set(validProfile('alice')));
+    const db = testEnv.authenticatedContext('alice').firestore();
+    await assertSucceeds(db.collection('users').doc('alice').update({ passportSeenAt: serverTimestamp() }));
+    await assertFails(db.collection('users').doc('alice').update({ passportSeenAt: new Date('2030-01-01') }));
+    await assertFails(testEnv.authenticatedContext('mallory').firestore().collection('users').doc('alice').update({ passportSeenAt: serverTimestamp() }));
+  });
+
   it("denies a user reading another user's profile", async () => {
     await seed((db) => db.collection('users').doc('alice').set(validProfile('alice')));
     const db = testEnv.authenticatedContext('mallory').firestore();
@@ -343,6 +358,7 @@ describe('activity_log/{docId}', () => {
     poll_vote: ['alice_poll_vote_poll-1', { contentId: 'poll-1', contentTitle: 'Poll?', selectedOption: 'Yes', userEmail: 'alice@test.com' }],
     daily_visit: ['alice_daily_visit_2026-11-04', {}],
     widget_usage: [null, { widgetName: 'AQI' }],
+    element_visit: ['alice_element_visit_water', { element: 'water' }],
     suggestion_click: ['alice_suggestion_click_explore_next_blog_blog-1_2026-11-04', { via: 'explore_next', contentType: 'blog', contentId: 'blog-1', position: 2 }]
   };
 
@@ -370,6 +386,14 @@ describe('activity_log/{docId}', () => {
     await assertFails(log(alice()).doc('alice_blog_read_blog-2').set(activityEvent('blog_read', { contentId: 'blog-1' })));
   });
 
+  it('denies an element visit at another element\'s ID, for an unknown element, or a second time', async () => {
+    await assertFails(log(alice()).doc('alice_element_visit_air').set(activityEvent('element_visit', { element: 'water' })));
+    await assertFails(log(alice()).doc('alice_element_visit_fire').set(activityEvent('element_visit', { element: 'fire' })));
+    await assertFails(log(alice()).add(activityEvent('element_visit', { element: 'water' })));
+    await assertSucceeds(log(alice()).doc('alice_element_visit_earth').set(activityEvent('element_visit', { element: 'earth' })));
+    await assertFails(log(alice()).doc('alice_element_visit_earth').set(activityEvent('element_visit', { element: 'earth' })));
+  });
+
   it('denies a daily visit at the ID of a different day', async () => {
     await assertFails(log(alice()).doc('alice_daily_visit_2026-11-05').set(activityEvent('daily_visit')));
   });
@@ -381,7 +405,7 @@ describe('activity_log/{docId}', () => {
   });
 
   it('denies a create with a non-server timestamp (backdating)', async () => {
-    await assertFails(log(alice()).doc('alice_blog_read_blog-1').set(activityEvent('blog_read', { contentId: 'blog-1', timestamp: new Date() })));
+    await assertFails(log(alice()).doc('alice_blog_read_blog-1').set(activityEvent('blog_read', { contentId: 'blog-1', timestamp: new Date(Date.now() - 60000) })));
   });
 
   it('denies a malformed calendarDay or an unknown schemaVersion', async () => {
@@ -515,6 +539,109 @@ describe('user_metrics/{uid} (materialized dashboard summary)', () => {
   it('denies a client write, even from the owner (onActivityLogCreated / backfillUserMetrics via Admin SDK only)', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
     await assertFails(db.collection('user_metrics').doc('alice').set({ blogsRead: 999999 }));
+  });
+});
+
+describe('Planet Passport (passport_stamps, passport_holders, passport_stamp_defs)', () => {
+  const stamp = (uid = 'alice', stampId = 'good-watch') => ({
+    userId: uid, stampId, defVersion: 1, ruleVersion: 1, evidence: { rule: 'videos_finished', target: 3, value: 3 },
+    earnedAt: new Date(), dateKnown: true, source: 'trigger'
+  });
+  const seedPassport = () => seed(async (db) => {
+    await db.collection('passport_stamps').doc('alice_good-watch').set(stamp());
+    await db.collection('passport_holders').doc('alice').set({ userId: 'alice', issuedAt: new Date(), catalogueVersion: 1 });
+    await db.collection('passport_stamp_defs').doc('good-watch').set({ title: ['Good', 'Watch'], status: 'active' });
+  });
+  const as = (uid) => testEnv.authenticatedContext(uid).firestore();
+
+  it('lets a member read their own stamps (one by one, and as a query on their userId) and holder record', async () => {
+    await seedPassport();
+    await assertSucceeds(as('alice').collection('passport_stamps').doc('alice_good-watch').get());
+    await assertSucceeds(as('alice').collection('passport_stamps').where('userId', '==', 'alice').get());
+    await assertSucceeds(as('alice').collection('passport_holders').doc('alice').get());
+  });
+
+  it('reading a stamp not yet earned is allowed (it is simply missing)', async () => {
+    await assertSucceeds(as('alice').collection('passport_stamps').doc('alice_snowflake').get());
+  });
+
+  it("denies reading another member's stamps or holder record, and guests", async () => {
+    await seedPassport();
+    await assertFails(as('mallory').collection('passport_stamps').doc('alice_good-watch').get());
+    await assertFails(as('mallory').collection('passport_stamps').where('userId', '==', 'alice').get());
+    await assertFails(as('mallory').collection('passport_stamps').get());
+    await assertFails(as('mallory').collection('passport_holders').doc('alice').get());
+    await assertFails(testEnv.unauthenticatedContext().firestore().collection('passport_stamps').doc('alice_good-watch').get());
+  });
+
+  it('lets an admin read any member\'s stamps', async () => {
+    await seedPassport();
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    await assertSucceeds(as('root').collection('passport_stamps').doc('alice_good-watch').get());
+  });
+
+  it('denies every client write to stamps and holder records, the owner and admins included', async () => {
+    await seedPassport();
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    for (const uid of ['alice', 'root']) {
+      await assertFails(as(uid).collection('passport_stamps').doc('alice_snowflake').set(stamp('alice', 'snowflake')));
+      await assertFails(as(uid).collection('passport_stamps').doc('alice_good-watch').update({ earnedAt: new Date(0) }));
+      await assertFails(as(uid).collection('passport_stamps').doc('alice_good-watch').delete());
+      await assertFails(as(uid).collection('passport_holders').doc('alice').set({ userId: 'alice', issuedAt: new Date() }));
+      await assertFails(as(uid).collection('passport_holders').doc('alice').delete());
+    }
+    await assertFails(as('mallory').collection('passport_stamps').doc('alice_snowflake').set(stamp('alice', 'snowflake')));
+  });
+
+  it('published definitions are public; drafts are for admins only', async () => {
+    await seedPassport();
+    await seed(async (db) => {
+      await db.collection('admins').doc('root').set({ role: 'admin' });
+      await db.collection('passport_stamp_defs').doc('secret-draft').set({ title: ['Draft'], status: 'draft' });
+    });
+    const guest = testEnv.unauthenticatedContext().firestore().collection('passport_stamp_defs');
+    await assertSucceeds(guest.where('status', 'in', ['active', 'retired']).get());
+    await assertSucceeds(guest.doc('good-watch').get());
+    await assertFails(guest.doc('secret-draft').get());
+    await assertFails(guest.get()); // an unfiltered query could include drafts
+    await assertFails(as('alice').collection('passport_stamp_defs').doc('secret-draft').get());
+    await assertSucceeds(as('root').collection('passport_stamp_defs').get());
+  });
+
+  it('no client writes a definition, admins included (only the savePassportStamp function does)', async () => {
+    await seedPassport();
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    await assertFails(as('root').collection('passport_stamp_defs').doc('good-watch').set({ title: ['Forged'], status: 'active' }));
+    await assertFails(as('root').collection('passport_stamp_defs').doc('good-watch').delete());
+    await assertFails(as('alice').collection('passport_stamp_defs').doc('new').set({ title: ['Mine'], status: 'active' }));
+  });
+
+  it('the audit trail is admin-only and written by no client', async () => {
+    await seed(async (db) => {
+      await db.collection('admins').doc('root').set({ role: 'admin' });
+      await db.collection('passport_stamp_audit').doc('e1').set({ stampId: 'good-watch', action: 'save', by: 'root' });
+    });
+    await assertSucceeds(as('root').collection('passport_stamp_audit').get());
+    await assertFails(as('alice').collection('passport_stamp_audit').get());
+    await assertFails(as('root').collection('passport_stamp_audit').doc('e2').set({ stampId: 'x' }));
+  });
+
+  it('challenge progress is readable by its member only, and written by no client', async () => {
+    await seed((db) => db.collection('passport_challenge_progress').doc('alice_water-day').set({ userId: 'alice', challengeId: 'water-day', keys: ['a'], count: 1 }));
+    await assertSucceeds(as('alice').collection('passport_challenge_progress').doc('alice_water-day').get());
+    await assertSucceeds(as('alice').collection('passport_challenge_progress').where('userId', '==', 'alice').get());
+    await assertFails(as('mallory').collection('passport_challenge_progress').doc('alice_water-day').get());
+    await assertFails(as('alice').collection('passport_challenge_progress').doc('alice_water-day').set({ userId: 'alice', keys: ['a', 'b', 'c'], count: 3 }));
+  });
+
+  it('only an admin can switch awards on or off, with exactly { awardsEnabled: bool }', async () => {
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    const settings = (uid) => as(uid).collection('site_settings').doc('passport');
+    await assertSucceeds(settings('root').set({ awardsEnabled: true }));
+    await assertFails(settings('root').set({ awardsEnabled: 'yes' }));
+    await assertFails(settings('root').set({ awardsEnabled: true, extra: 1 }));
+    await assertFails(settings('alice').set({ awardsEnabled: true }));
+    await assertSucceeds(testEnv.unauthenticatedContext().firestore().collection('site_settings').doc('passport').get());
   });
 });
 
@@ -1186,8 +1313,8 @@ describe('user_actions/{userActionId} (product source of truth for completion)',
   it('denies a create with a non-server timestamp (anti-backdating)', async () => {
     await seed((db) => seedAction(db, 'action-1'));
     const db = testEnv.authenticatedContext('alice').firestore();
-    await assertFails(ref(db).set(validComplete({ completedAt: new Date() })));
-    await assertFails(ref(db).set(validStart({ createdAt: new Date(), updatedAt: new Date() })));
+    await assertFails(ref(db).set(validComplete({ completedAt: new Date(Date.now() - 60000) })));
+    await assertFails(ref(db).set(validStart({ createdAt: new Date(Date.now() - 60000), updatedAt: new Date(Date.now() - 60000) })));
   });
 
   it('denies a create with an extra, unlisted field', async () => {
@@ -1323,8 +1450,11 @@ describe('user_actions/{userActionId} (product source of truth for completion)',
       await ref(db).set(storedDoc());
     });
     const db = testEnv.authenticatedContext('alice').firestore();
-    await assertFails(ref(db).set(completionUpdate({ completedAt: new Date() }), { merge: true }));
-    await assertFails(ref(db).set(completionUpdate({ updatedAt: new Date() }), { merge: true }));
+    // A minute in the past: `new Date()` could land on the very millisecond of request.time
+    // (the emulator runs on this machine) and pass the rule, which made this test flaky.
+    const backdated = new Date(Date.now() - 60 * 1000);
+    await assertFails(ref(db).set(completionUpdate({ completedAt: backdated }), { merge: true }));
+    await assertFails(ref(db).set(completionUpdate({ updatedAt: backdated }), { merge: true }));
   });
 
   it("denies another user updating alice's action record", async () => {
@@ -1437,7 +1567,7 @@ describe('user_action_completions/{docId} (per-day dedup guard for DAILY actions
 
   it('denies a non-server createdAt', async () => {
     const db = testEnv.authenticatedContext('alice').firestore();
-    await assertFails(db.collection('user_action_completions').doc(guardId).set(validGuard({ createdAt: new Date() })));
+    await assertFails(db.collection('user_action_completions').doc(guardId).set(validGuard({ createdAt: new Date(Date.now() - 60000) })));
   });
 
   it("denies pre-claiming a future day's slot", async () => {

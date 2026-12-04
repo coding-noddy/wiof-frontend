@@ -14,14 +14,18 @@
  */
 const { VALIDATOR_VERSION, validateActivityEvent } = require('./activity-validation');
 const { completionEventId, computeImpact, impactSnapshot } = require('./impact');
+const { emptyLadder, ladderAfter } = require('./passport');
 
 /** The user_metrics fields this module owns, in report order. */
 const METRIC_FIELDS = [
-  'blogsRead', 'qualityReads', 'videosWatched', 'videosCompleted', 'pollsVoted', 'lastEqScore',
+  'blogsRead', 'qualityReads', 'videosWatched', 'videosCompleted', 'conversationsWatched', 'pollsVoted', 'lastEqScore',
   'totalActionsCompleted', 'uniqueActionsCompleted'
 ];
-/** Maps replaced whole by the recompute, compared key by key in the report. */
-const MAP_FIELDS = ['qualityReadsByElement', 'impactTotals', 'impactByMonth'];
+/**
+ * Maps replaced whole by the recompute, compared key by key in the report
+ * (numbers only: the ladder's day and week keys aren't compared, its counts are).
+ */
+const MAP_FIELDS = ['qualityReadsByElement', 'impactTotals', 'impactByMonth', 'elementVisits', 'ladder', 'actionCompletions'];
 
 const ELEMENTS = new Set(['air', 'water', 'earth', 'energy', 'spirit']);
 
@@ -56,6 +60,9 @@ function makeContentLookups(db, { cache = false } = {}) {
       return byId.exists ? { ...byId.data(), id: byId.id } : null;
     }),
     pollExists: (id) => remember(`poll:${id}`, async () => (await db.collection('Poll').doc(String(id)).get()).exists),
+    // Is this YouTube video a Coffee Conversation's? (CoffeeConversations.videoLink holds the video ID.)
+    isConversationVideo: (videoId) => remember(`conversation:${videoId}`, async () => !!videoId &&
+      !(await db.collection('CoffeeConversations').where('videoLink', '==', String(videoId)).limit(1).get()).empty),
     actionExists: (id) => remember(`action:${id}`, async () => (await db.collection('actions').doc(String(id)).get()).exists),
     getAction: (id) => remember(`actionDoc:${id}`, async () => {
       const snap = await db.collection('actions').doc(String(id)).get();
@@ -79,6 +86,7 @@ function emptyUser() {
     qualityReadsByElement: {},
     videosWatched: new Set(),
     videosCompleted: new Set(),
+    conversationsWatched: new Set(),
     pollsVoted: new Set(),
     lastEqScore: null,
     lastEqDate: null,
@@ -86,10 +94,13 @@ function emptyUser() {
     totalActionsCompleted: 0,
     uniqueActionsCompleted: 0,
     actionsByElement: {},
+    actionCompletions: {},
     lastActionAt: null,
     // Personal impact (8.14.0): accepted completions, and reported amounts by completion.
     completions: [],
-    reported: new Map()
+    reported: new Map(),
+    // Planet Passport: elements visited (Arrival stamps).
+    elementVisits: {}
   };
 }
 
@@ -147,6 +158,7 @@ async function computeUserMetrics(activityDocs, actionDocs, lookups) {
         break;
       case 'video_watch_complete':
         u.videosCompleted.add(data.contentId);
+        if (lookups.isConversationVideo && await lookups.isConversationVideo(data.contentId)) u.conversationsWatched.add(data.contentId);
         break;
       case 'poll_vote':
         u.pollsVoted.add(data.contentId);
@@ -156,6 +168,9 @@ async function computeUserMetrics(activityDocs, actionDocs, lookups) {
         break;
       case 'impact_reported':
         u.reported.set(completionEventId(data), data.amount);
+        break;
+      case 'element_visit':
+        if (ELEMENTS.has(data.element)) u.elementVisits[data.element] = 1;
         break;
       case 'eq_completion':
         if (isNewer(data.timestamp, u.lastEqDate)) {
@@ -176,6 +191,7 @@ async function computeUserMetrics(activityDocs, actionDocs, lookups) {
     const u = getUser(data.userId);
     u.totalActionsCompleted += completionCount;
     u.uniqueActionsCompleted += 1;
+    if (data.actionId) u.actionCompletions[data.actionId] = (u.actionCompletions[data.actionId] || 0) + completionCount;
     if (isNewer(data.lastCompletedAt, u.lastActionAt)) u.lastActionAt = data.lastCompletedAt;
     const elements = Array.isArray(data.elementIdsSnapshot) ? data.elementIdsSnapshot : [];
     new Set(elements).forEach((element) => {
@@ -193,15 +209,24 @@ async function computeUserMetrics(activityDocs, actionDocs, lookups) {
     impactByUser.set(uid, await computeImpact(u.completions, u.reported, snapshotFor));
   }
 
+  // The Passport ladder, replayed in time order through the same code the
+  // onUserActionWritten trigger uses (passport.js ladderAfter).
+  const ladderOf = (completions) => [...completions]
+    .sort((a, b) => toMillis(a.data.timestamp) - toMillis(b.data.timestamp))
+    .reduce((ladder, { data }) => ladderAfter(ladder, { actionId: data.contentId, elements: data.elementIds, timestamp: data.timestamp }), emptyLadder());
+
   const metrics = new Map();
   perUser.forEach((u, uid) => {
     metrics.set(uid, {
       ...impactByUser.get(uid),
+      elementVisits: u.elementVisits,
+      ladder: ladderOf(u.completions),
       blogsRead: u.blogsRead.size,
       qualityReads: u.qualityReads.size,
       qualityReadsByElement: u.qualityReadsByElement,
       videosWatched: u.videosWatched.size,
       videosCompleted: u.videosCompleted.size,
+      conversationsWatched: u.conversationsWatched.size,
       pollsVoted: u.pollsVoted.size,
       lastEqScore: u.lastEqScore,
       lastEqDate: u.lastEqDate,
@@ -209,6 +234,7 @@ async function computeUserMetrics(activityDocs, actionDocs, lookups) {
       totalActionsCompleted: u.totalActionsCompleted,
       uniqueActionsCompleted: u.uniqueActionsCompleted,
       actionsByElement: u.actionsByElement,
+      actionCompletions: u.actionCompletions,
       lastActionAt: u.lastActionAt
     });
   });
@@ -296,14 +322,19 @@ async function recomputeUserMetrics(db, { apply = false, FieldValue }) {
       ops = 0;
     }
   };
+  // Each write carries a new recomputeRun value, so the Passport award
+  // trigger skips it (passport-awards.js shouldEvaluateMetricsWrite): stamps
+  // for recomputed history come from scripts/backfill-passport.js, with
+  // their real dates, not from a recompute dated today.
+  const runId = new Date().toISOString();
   for (const [uid, fields] of metrics) {
     // merge: onActivityLogCreated / onUserActionWritten also write this doc.
     // A merge set merges nested maps key by key, so the per-element maps are
     // replaced whole first: a stale key must not survive the recompute.
     const ref = db.collection('user_metrics').doc(uid);
-    batch.set(ref, { ...fields, ...Object.fromEntries(MAP_FIELDS.map((f) => [f, FieldValue.delete()])), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    batch.set(ref, { ...fields, ...Object.fromEntries(MAP_FIELDS.map((f) => [f, FieldValue.delete()])), recomputeRun: `${runId}:1`, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     await flushIfFull();
-    batch.set(ref, Object.fromEntries(MAP_FIELDS.map((f) => [f, fields[f] || {}])), { merge: true });
+    batch.set(ref, { ...Object.fromEntries(MAP_FIELDS.map((f) => [f, fields[f] || {}])), recomputeRun: `${runId}:2` }, { merge: true });
     await flushIfFull();
   }
   for (const verdict of newVerdicts) {

@@ -7,6 +7,31 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.0.0] - 2026-12-04
+
+**Planet Passport.** Needs the backend deploy (`deploy:prod -- -Backend`) and the data steps in docs/PASSPORT_RELEASE_RUNBOOK.md.
+
+### Added
+- **Planet Passport** (`/passport`, My Passport in the menus): a booklet of stamps the server awards from trusted counts only (docs/PLANET_PASSPORT_DESIGN.md).
+  - 50 badges: milestones whose corners count (Earthrise, then 3 to 8 corners: different actions, elements, one action on different weeks, and **weeks and months in a row**), element Guardians, travel stamps (Arrivals, Explorers, Good Watch, Samvaad, Your Voice, Inner Weather) and streak rosettes.
+  - Earned on the best run: a missed week ends a run but takes nothing away. Wording thanks, never warns.
+  - Past activity is dated from history by a one-time backfill; unknown dates say "Earned before launch".
+  - The new-badge moment (one modal, even for several badges), tap a stamp for why it was earned, share a badge as an image.
+  - The booklet: hold-and-drag page turns, a glance panel beside the closed book, the site header, fits small laptops and tablets.
+- **Admin → Passport**: badges live in Firestore (`passport_stamp_defs`), changed through `savePassportStamp` with versions, retire-never-delete and an audit trail; seasonal **challenges** with a date window; typed confirmation for large awards.
+- **Clear my Passport** in Settings (Delete my data).
+- **Coffee Conversations watched** is counted (`user_metrics.conversationsWatched`), for Samvaad.
+- **Pull to refresh** on every page on touch screens (not on the admin pages or sign-in).
+- **Videos: server-side playlist cache** (`/api/youtube-playlist`, `youtube_cache`): YouTube is asked at most once an hour per playlist, and the last copy is served if YouTube fails. Needs `YOUTUBE_API_KEY` in `functions/.env.<project>`.
+
+### Changed
+- Privacy policy: contact email worldisonefamily1@gmail.com; Passport data explained.
+- Streaks: switching time zones can no longer add a streak day.
+- Air widget: correct pollutant labels, reading time and source.
+
+### Functions
+- New: `awardPassportOnMetrics`, `awardPassportOnProfile`, `savePassportStamp`, `passportStampStats`, `youtubePlaylist`. None removed. No new indexes.
+
 ## [8.17.2] - 2026-11-06
 
 Hosting only.

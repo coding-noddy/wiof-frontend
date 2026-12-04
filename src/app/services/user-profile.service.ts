@@ -81,6 +81,8 @@ export interface UserProfile {
     welcomeDoneAt?: firebase.firestore.Timestamp;
     checklistDismissedAt?: firebase.firestore.Timestamp;
   };
+  /** The new-badge moment (Passport §6a): stamps earned after this are celebrated once. Server clock only. */
+  passportSeenAt?: firebase.firestore.Timestamp;
 }
 
 /** Result of the resetEngagementData Cloud Function — see UserProfileService.resetEngagementData(). */
@@ -91,6 +93,9 @@ export interface ResetEngagementDataResult {
   deletedActivityCount: number;
   deletedSavedContentCount: number;
   deletedActionCount?: number;
+  /** Planet Passport stamps removed ("Also clear my Planet Passport"). */
+  includePassport?: boolean;
+  deletedStampCount?: number;
   /** Raw poll votes that lost their email and IP address. */
   anonymisedVoteCount?: number;
 }
@@ -285,6 +290,14 @@ export class UserProfileService {
   }
 
   /** Hides the first-steps checklist for good, on every device. */
+  /** The new-badge moment was shown: stamps up to now are seen (server clock, firestore.rules). */
+  async markPassportSeen(uid: string): Promise<void> {
+    await this.firestore
+      .collection(FIREBASE_COLLECTION.USERS)
+      .doc(uid)
+      .update({ passportSeenAt: firebase.firestore.FieldValue.serverTimestamp() });
+  }
+
   async dismissFirstSteps(uid: string): Promise<void> {
     await this.firestore
       .collection(FIREBASE_COLLECTION.USERS)
@@ -365,12 +378,12 @@ export class UserProfileService {
    * identity. The `uid` param is unused server-side (identity comes from the
    * caller's auth token) but kept so call sites don't need to change.
    */
-  async resetEngagementData(uid: string, includeActions = false): Promise<ResetEngagementDataResult> {
-    const resetEngagementData = httpsCallable<{ includeActions: boolean }, ResetEngagementDataResult>(
+  async resetEngagementData(uid: string, includeActions = false, includePassport = false): Promise<ResetEngagementDataResult> {
+    const resetEngagementData = httpsCallable<{ includeActions: boolean; includePassport: boolean }, ResetEngagementDataResult>(
       getWiofFunctions(),
       'resetEngagementData'
     );
-    const result = await resetEngagementData({ includeActions });
+    const result = await resetEngagementData({ includeActions, includePassport });
     return result.data;
   }
 }

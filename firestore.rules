@@ -36,11 +36,13 @@ service cloud.firestore {
     // profile documents may not have every field (e.g. 'role'), and reading a
     // missing map key directly throws and denies the whole request.
     function isValidOwnProfileUpdate() {
-      let allowedKeys = ['displayName', 'firstName', 'lastName', 'photoURL', 'preferredElements', 'onboarding'];
+      let allowedKeys = ['displayName', 'firstName', 'lastName', 'photoURL', 'preferredElements', 'onboarding', 'passportSeenAt'];
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return changed.hasOnly(allowedKeys)
         && (!changed.hasAny(['preferredElements']) || isValidPreferredElements(request.resource.data.preferredElements))
         && (!changed.hasAny(['onboarding']) || isValidOnboarding())
+        // The new-badge moment (Passport §6a): "seen up to now", always the server's clock.
+        && (!changed.hasAny(['passportSeenAt']) || request.resource.data.passportSeenAt == request.time)
         && request.resource.data.get('role', null) == resource.data.get('role', null)
         && request.resource.data.get('uid', null) == resource.data.get('uid', null)
         && request.resource.data.get('email', null) == resource.data.get('email', null)
@@ -206,6 +208,11 @@ service cloud.firestore {
           || (type == 'daily_visit'
             && data.keys().hasOnly(base)
             && docId == request.auth.uid + '_daily_visit_' + data.calendarDay)
+          // Planet Passport Arrival stamps (v1): the first visit to an element, once per element.
+          || (type == 'element_visit'
+            && data.keys().hasOnly(base.concat(['element']))
+            && data.element in ['air', 'energy', 'water', 'earth', 'spirit']
+            && docId == request.auth.uid + '_element_visit_' + data.element)
           || (type == 'widget_usage'
             && data.keys().hasOnly(base.concat(['widgetName']))
             && data.widgetName in ['AQI', 'Energy Calculator', 'Food pH', 'Water Rainfall'])
@@ -311,8 +318,58 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['minMembers'])
           && request.resource.data.minMembers is int
           && request.resource.data.minMembers >= 1
-          && request.resource.data.minMembers <= 1000));
+          && request.resource.data.minMembers <= 1000)
+        // Planet Passport v1: the server awards stamps only while this is true.
+        || (settingId == 'passport'
+          && request.resource.data.keys().hasOnly(['awardsEnabled'])
+          && request.resource.data.awardsEnabled is bool));
       allow delete: if isAdmin();
+    }
+
+    // ─── Planet Passport (docs/PLANET_PASSPORT_V1_PROPOSAL.md) ──────────────
+    // Stamps are decided and written only by the server (the awardPassport*
+    // triggers and scripts/backfill-passport.js, Admin SDK): no client can
+    // create, change or delete an earned stamp or a holder record, its own
+    // included. "Also clear my Passport" deletes them through the
+    // resetEngagementData function.
+
+    // One per earned stamp, {uid}_{stampId}, written once with earnedAt.
+    // `resource == null`: reading a stamp not yet earned returns "missing"
+    // instead of permission-denied (same guard as user_actions).
+    match /passport_stamps/{docId} {
+      allow read: if isAdmin()
+        || (isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid));
+      allow write: if false;
+    }
+
+    // One per member whose Passport is issued (with Earthrise), doc ID == uid.
+    match /passport_holders/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // The stamp definitions: the source of truth since Admin → Passport.
+    // Changed only through the savePassportStamp function (admin-checked,
+    // validated, versioned, audited), never by a client write, admins'
+    // included. Public read of published ones (members see what they could
+    // earn); drafts are for admins only, so a member query must filter on
+    // status in ['active', 'retired'].
+    match /passport_stamp_defs/{stampId} {
+      allow read: if isAdmin() || resource.data.status != 'draft';
+      allow write: if false;
+    }
+
+    // Who changed which badge, when, before and after (savePassportStamp).
+    match /passport_stamp_audit/{entryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Challenge progress, per member and challenge (server-written).
+    match /passport_challenge_progress/{docId} {
+      allow read: if isAdmin()
+        || (isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid));
+      allow write: if false;
     }
 
     // ClimatEnlighten workshops (Admin → Workshops). The public reads only

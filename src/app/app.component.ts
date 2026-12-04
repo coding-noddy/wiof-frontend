@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Meta, MetaDefinition } from '@angular/platform-browser';
-import { distinctUntilChanged, filter } from 'rxjs/operators';
+import { NavigationEnd, Router } from '@angular/router';
+import { combineLatest } from 'rxjs';
+import { distinctUntilChanged, filter, map, startWith } from 'rxjs/operators';
 import { ActivityService } from './services/activity.service';
 import { AuthService } from './services/auth.service';
 import { UserProfileService } from './services/user-profile.service';
@@ -8,7 +10,9 @@ import { IdleTimeoutService } from './services/idle-timeout.service';
 import { SingleVideoPlaybackService } from './services/single-video-playback.service';
 import { ChunkLoadRecoveryService } from './services/chunk-load-recovery.service';
 import { PageTrackingService } from './services/page-tracking.service';
+import { PullToRefreshService } from './services/pull-to-refresh.service';
 import { AnalyticsService } from './services/analytics.service';
+import { elementOfUrl } from './models/Journey';
 
 @Component({
     selector: 'app-root',
@@ -26,7 +30,9 @@ export class AppComponent implements OnInit {
     private singleVideoPlayback: SingleVideoPlaybackService,
     private chunkLoadRecovery: ChunkLoadRecoveryService,
     private pageTracking: PageTrackingService,
-    private analyticsService: AnalyticsService
+    private pullToRefresh: PullToRefreshService,
+    private analyticsService: AnalyticsService,
+    private router: Router
   ) {
     // this.addMetaTags();
   }
@@ -43,6 +49,9 @@ export class AppComponent implements OnInit {
 
     // Page titles and one GA page_view per navigation.
     this.pageTracking.start();
+
+    // Pull down from the top of a page to reload it (touch screens).
+    this.pullToRefresh.start();
 
     // GA user type, so reports can leave out the team's own visits.
     this.authService.currentUser$.pipe(
@@ -69,6 +78,22 @@ export class AppComponent implements OnInit {
       this.activityService.logDailyVisit(user!.uid).catch(err => {
         console.warn('Daily visit logging failed:', err);
       });
+    });
+
+    // Planet Passport Arrival stamps: a signed-in member's first visit to
+    // each element (any page under /element/{slug}), once per element.
+    combineLatest([
+      this.router.events.pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        map((e) => e.urlAfterRedirects),
+        startWith(this.router.url)
+      ),
+      this.authService.currentUser$
+    ]).subscribe(([url, user]) => {
+      const element = elementOfUrl(url);
+      if (user && element) {
+        this.activityService.logElementVisit(user.uid, element);
+      }
     });
   }
 

@@ -1,0 +1,398 @@
+<app-header></app-header>
+<ion-content class="passport-content">
+  <div class="page-breadcrumb-bar">
+    <div class="breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="sep">/</span>
+      <span class="current">Planet Passport</span>
+    </div>
+  </div>
+  <!-- The ink texture every earned stamp uses. -->
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <filter id="wiof-ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" result="rough" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.9 1.78" result="speckle" />
+      <feComposite in="rough" in2="speckle" operator="in" />
+    </filter>
+  </svg>
+
+  <div class="scene">
+  <!-- Behind the book: the illustration of the element you're on, faded into the page. -->
+  <div class="backdrop" aria-hidden="true">
+    @for (h of heroes; track h) {
+      <img [src]="'assets/banners/' + h + '-hero.webp'" alt="" [class.on]="h === hero" />
+    }
+  </div>
+  @if (spread) {
+    <div class="desk left" aria-hidden="true">
+      <app-passport-stamp [stamp]="deskStamps[0]" date="★ ★ ★"></app-passport-stamp>
+      <app-passport-stamp [stamp]="deskStamps[1]" date="★ ★ ★"></app-passport-stamp>
+    </div>
+    <div class="desk right" aria-hidden="true">
+      <app-passport-stamp [stamp]="deskStamps[2]" date="★ ★ ★"></app-passport-stamp>
+      <app-passport-stamp [stamp]="deskStamps[3]" date="★ ★ ★"></app-passport-stamp>
+    </div>
+  }
+  <div class="passport-wrap">
+    <header class="passport-intro">
+      @if (demo) { <p class="eyebrow">Admin preview · sample stamps</p> }
+      <h1>Planet Passport</h1>
+      @if (issued) {
+        <p class="sub">Every stamp is earned by something you really did on WIOF. Turn the pages to see yours.</p>
+      } @else if (!loading) {
+        <p class="sub">Your Planet Passport is waiting. Complete your first steps to receive it, with your first stamp.</p>
+      }
+    </header>
+
+    @if (welcome && issued) {
+      <section class="welcome" role="status">
+        <h2>Welcome to your Planet Passport</h2>
+        <p>Your first steps are done, and your first stamp, <strong>Earthrise</strong>, is in. Every stamp from now on is something you really did.</p>
+        <button type="button" class="welcome-open" (click)="openToEarthrise()">Open my Passport</button>
+      </section>
+    }
+
+    @if (!issued && !loading) {
+      <section class="waiting" aria-label="Your Planet Passport is waiting">
+        <div class="waiting-cover" aria-hidden="true">
+          <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: pages[0], index: -1 }"></ng-container>
+        </div>
+        <div class="waiting-steps">
+          <h2>Your first steps <span>{{ stepsDone }} of {{ steps.length }}</span></h2>
+          <ol>
+            @for (s of steps; track s.key) {
+              <li [class.done]="s.done">
+                <ion-icon [name]="s.done ? 'checkmark-circle' : 'ellipse-outline'" aria-hidden="true"></ion-icon>
+                @if (s.done) {
+                  <span>{{ s.title }}<span class="sr-only"> (done)</span></span>
+                } @else {
+                  <a [href]="s.link + (s.fragment ? '#' + s.fragment : '')">{{ s.title }}</a>
+                  <small>{{ s.hint }}</small>
+                }
+              </li>
+            }
+          </ol>
+          <p class="waiting-note">When all five are done, your Passport is issued with its first stamp, Earthrise. Anything else you earn meanwhile is kept for you.</p>
+        </div>
+      </section>
+    }
+
+    @if (issued) {
+    <div class="stage" [style.--pw]="pageWidth + 'px'" [class.is-spread]="spread" [class.is-single]="!spread" [class.closed]="turned === 0">
+      <div class="book" [style.--shift]="shift" (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)" (pointercancel)="pointerCancel()" [class.holding]="!!drag">
+        @for (leaf of leaves; track leaf.front; let i = $index) {
+          <div class="leaf" [class.turned]="i < turned" [class.buried]="i < turned - 1 || i > turned" [class.held]="drag?.leaf === i" [style.transform]="dragAngle(i)" [style.--lift]="dragLift(i)" [style.z-index]="zIndex(i)" (click)="tapLeaf(i, $event)">
+            <div class="face front" [attr.inert]="isOpen(leaf.front) ? null : ''" [attr.aria-hidden]="isOpen(leaf.front) ? null : 'true'">
+              <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: pages[leaf.front], index: leaf.front }"></ng-container>
+            </div>
+            <div class="face back" [attr.inert]="isOpen(leaf.back) ? null : ''" [attr.aria-hidden]="isOpen(leaf.back) ? null : 'true'">
+              @if (leaf.back !== null) {
+                <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: pages[leaf.back], index: leaf.back }"></ng-container>
+              } @else {
+                <div class="page paper"></div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      @if (turned === 0) {
+        <aside class="glance beside" aria-label="Your Passport at a glance"><ng-container *ngTemplateOutlet="glanceTpl"></ng-container></aside>
+      }
+    </div>
+
+    <nav class="controls" aria-label="Turn the pages">
+      <button type="button" class="turn-btn" (click)="backward()" [disabled]="turned === 0" aria-label="Previous page">
+        <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
+      </button>
+      <span class="where" aria-live="polite">{{ position }}</span>
+      <button type="button" class="turn-btn" (click)="forward()" [disabled]="turned >= maxTurned" aria-label="Next page">
+        <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+      </button>
+    </nav>
+    <p class="hint">Tap a page, swipe, or use the ← → keys.
+      @if (demo) { <a href="/passport">See my own stamps</a> }
+    </p>
+    @if (turned === 0) {
+      <aside class="glance below" aria-label="Your Passport at a glance"><ng-container *ngTemplateOutlet="glanceTpl"></ng-container></aside>
+    }
+    }
+  </div>
+  </div>
+
+  @if (detail; as s) {
+    <div class="detail-backdrop" (click)="closeDetail()"></div>
+    <div id="stamp-detail" class="stamp-detail" role="dialog" aria-modal="true" aria-labelledby="stamp-detail-name" tabindex="-1" [style.--ink]="s.ink">
+      <button type="button" class="detail-close" (click)="closeDetail()" aria-label="Close">
+        <ion-icon name="close" aria-hidden="true"></ion-icon>
+      </button>
+      <div class="detail-stamp page" [class.is-open]="s.earned"><app-passport-stamp [stamp]="s"></app-passport-stamp></div>
+      <p class="detail-family">{{ s.family === 'challenge' ? 'Challenge' : s.family === 'milestone' ? 'Milestone' : s.family === 'streak' ? 'Thank you' : 'Travel stamp' }}</p>
+      <h2 id="stamp-detail-name">{{ s.name }}</h2>
+      <p class="detail-meaning">{{ s.meaning }}</p>
+      @if (s.earned) {
+        <p class="detail-date">{{ detailDate }}</p>
+        <p class="detail-why"><strong>Why:</strong> {{ detailWhy }}</p>
+        @if (detailVersionNote) {
+          <p class="detail-note">{{ detailVersionNote }}</p>
+        }
+        <div class="detail-actions">
+          @if (!demo) {
+            <button type="button" class="detail-primary" (click)="badgeShare.share(s)" [disabled]="badgeShare.busy">
+              <ion-icon name="share-social-outline" aria-hidden="true"></ion-icon> {{ badgeShare.busy ? 'Making the image…' : 'Share this badge' }}
+            </button>
+          }
+          <button type="button" class="detail-secondary" (click)="closeDetail()">Close</button>
+        </div>
+      } @else {
+        <p class="detail-why"><strong>How to earn it:</strong> {{ s.hint }}</p>
+        @if (s.target > 1) {
+          <div class="detail-progress">
+            <span class="bar" role="progressbar" [attr.aria-valuenow]="s.progress" aria-valuemin="0" [attr.aria-valuemax]="s.target" [attr.aria-label]="s.name + ' progress'">
+              <span [style.width.%]="(s.progress / s.target) * 100"></span>
+            </span>
+            <span>{{ s.progress }} of {{ s.target }} {{ s.unit }}</span>
+          </div>
+        }
+        <div class="detail-actions">
+          <button type="button" class="detail-secondary" (click)="closeDetail()">Close</button>
+        </div>
+      }
+    </div>
+  }
+</ion-content>
+
+<!-- Beside the closed book (below it on narrow screens): the member's Passport at a glance. -->
+<ng-template #glanceTpl>
+  <p class="glance-count"><strong>{{ earnedCount }}</strong> of {{ stamps.length }} stamps</p>
+  <span class="bar glance-bar" aria-hidden="true"><span [style.width.%]="stamps.length ? (earnedCount / stamps.length) * 100 : 0"></span></span>
+  <ul class="glance-list">
+    @if (latestStamp; as s) {
+      <li>
+        <button type="button" (click)="openDetail(s)" [style.--ink]="s.ink">
+          <app-passport-stamp class="glance-stamp" [stamp]="s"></app-passport-stamp>
+          <span><small>Latest stamp</small><b>{{ s.name }}</b><small>{{ latestDate(s) }}</small></span>
+        </button>
+      </li>
+    }
+    @if (next[0]; as s) {
+      <li>
+        <button type="button" (click)="openDetail(s)" [style.--ink]="s.ink">
+          <app-passport-stamp class="glance-stamp" [stamp]="s"></app-passport-stamp>
+          <span><small>Next stamp</small><b>{{ s.name }}</b><small>{{ s.progress }} of {{ s.target }} {{ s.unit }}</small></span>
+        </button>
+      </li>
+    }
+    @if (openChallenge; as s) {
+      <li>
+        <button type="button" (click)="openDetail(s)" [style.--ink]="s.ink">
+          <app-passport-stamp class="glance-stamp" [stamp]="s"></app-passport-stamp>
+          <span><small>Challenge open now</small><b>{{ s.name }}</b><small>{{ s.hint }}</small></span>
+        </button>
+      </li>
+    }
+  </ul>
+  <button type="button" class="glance-open" (click)="openBook()">Open my Passport</button>
+</ng-template>
+
+<ng-template #pageTpl let-page let-index="index">
+  @switch (page.kind) {
+    @case ('cover') {
+      <div class="page cover" [class.is-open]="isOpen(index)">
+        <div class="cover-logo" role="img" aria-label="World Is One Family"></div>
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" />
+            <circle cx="60" cy="60" r="34" />
+            <ellipse cx="60" cy="60" rx="14" ry="34" />
+            <line x1="26" y1="60" x2="94" y2="60" />
+            <path d="M30 46 Q60 54 90 46 M30 74 Q60 66 90 74" />
+          </svg>
+          @for (e of ['cloud', 'flash', 'water', 'leaf', 'sparkles']; track e; let k = $index) {
+            <ion-icon [name]="e" [style.--k]="k"></ion-icon>
+          }
+        </div>
+        <h2 class="cover-title">Planet<br />Passport</h2>
+        <!-- The e-passport chip mark, for realism. -->
+        <svg class="chip" viewBox="0 0 40 26" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="24" rx="3" />
+          <circle cx="20" cy="13" r="6" />
+          <line x1="1" y1="13" x2="14" y2="13" />
+          <line x1="26" y1="13" x2="39" y2="13" />
+        </svg>
+        <p class="cover-open">Tap to open</p>
+      </div>
+    }
+    @case ('inside') {
+      <div class="page paper inside" [class.is-open]="isOpen(index)">
+        <p class="request">
+          World Is One Family requests all whom it may concern to let the bearer pass freely through every forest, river and
+          city, and to give the bearer such help as one member of a family gives another.
+        </p>
+        <hr />
+        <p class="small">
+          This passport records small actions. Every stamp is earned from what you really did on WIOF, worked out on our
+          side, never bought, traded or guessed. Actions are the ones you marked done: we trust you.
+        </p>
+        <p class="tree-mark" aria-hidden="true"><img src="assets/brand/logos/WIOF-full-logo.png" alt="" /></p>
+      </div>
+    }
+    @case ('identity') {
+      <div class="page paper identity" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Planet Passport</span><span>Type P · Code EARTH</span></div>
+        <div class="id-grid">
+          <div class="photo" aria-hidden="true">
+            @if (profile?.photoURL) {
+              <img [src]="profile!.photoURL" alt="" referrerpolicy="no-referrer" />
+            } @else {
+              <span>{{ initial }}</span>
+            }
+          </div>
+          <dl class="fields">
+            <div><dt>Name</dt><dd>{{ fullName || 'Member' }}</dd></div>
+            <div><dt>Nationality</dt><dd>Planet Earth</dd></div>
+            <div><dt>Member since</dt><dd>{{ joinedText }}</dd></div>
+            <div><dt>Home elements</dt><dd>{{ homeElements }}</dd></div>
+            <div><dt>Passport no.</dt><dd class="mono">{{ memberNo }}</dd></div>
+            <div><dt>Issued</dt><dd>{{ issuedText }}</dd></div>
+          </dl>
+        </div>
+        <div class="tally">
+          <strong>{{ earnedCount }}</strong> of {{ stamps.length }} stamps
+        </div>
+        <div class="signature"><span>{{ fullName || 'Member' }}</span><small>Signature of bearer</small></div>
+        <div class="mrz" aria-hidden="true"><div>{{ mrz[0] }}</div><div>{{ mrz[1] }}</div></div>
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('milestones') {
+      <div class="page paper milestones" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Milestones</span><span aria-hidden="true">{{ page.sub }}</span></div>
+        <div class="stamp-grid" [class.six]="milestones(page).length > 4" [class.five]="milestones(page).length === 5" [class.three]="milestones(page).length === 3">
+          @for (s of milestones(page); track s.id; let k = $index) {
+            <app-passport-stamp [stamp]="s" [index]="k" [interactive]="true" (open)="openDetail($event)"></app-passport-stamp>
+          }
+        </div>
+        @if (page.lastMilestones) {
+          <p class="small corners">A milestone has as many corners as the number it counts: three for ▲, four for ■, five for ⬟, six for ⬢, up to eight.</p>
+        }
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('visas') {
+      <div class="page paper visas" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Visas</span><span>Journey{{ page.part ? ' · ' + (page.part + 1) : '' }}</span></div>
+        <div class="stamp-grid" [class.three]="visaStamps(page.part).length === 3">
+          @for (s of visaStamps(page.part); track s.id; let k = $index) {
+            <app-passport-stamp [stamp]="s" [index]="k" [interactive]="true" (open)="openDetail($event)"></app-passport-stamp>
+          }
+        </div>
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('challenges') {
+      <div class="page paper challenges" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Challenges</span><span>Seasonal{{ page.part ? ' · ' + (page.part + 1) : '' }}</span></div>
+        @if (challengeStamps(page.part).length) {
+          <div class="stamp-grid" [class.three]="challengeStamps(page.part).length === 3">
+            @for (c of challengeStamps(page.part); track c.stamp.id) {
+              @if (c.upcoming) {
+                <app-passport-stamp class="upcoming" [stamp]="c.stamp" [interactive]="true" (open)="openDetail($event)"></app-passport-stamp>
+              } @else {
+                <app-passport-stamp [stamp]="c.stamp" [index]="c.index" [interactive]="true" (open)="openDetail($event)"></app-passport-stamp>
+              }
+            }
+          </div>
+        } @else {
+          <p class="empty">No challenge right now. New ones appear here a week before they open, often on days from the Environment Calendar.</p>
+        }
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('element') {
+      <div class="page paper element" [class.is-open]="isOpen(index)" [style.--ink]="page.element.ink">
+        <ion-icon class="watermark" [name]="page.element.icon" aria-hidden="true"></ion-icon>
+        <div class="page-head">
+          <span><ion-icon [name]="page.element.icon" aria-hidden="true"></ion-icon> {{ page.element.name }}</span>
+          <span>{{ earnedIn(page.element.slug) }} / {{ elementStamps(page.element.slug).length }}</span>
+        </div>
+        <div class="stamp-grid three">
+          @for (s of elementStamps(page.element.slug); track s.id; let k = $index) {
+            <app-passport-stamp [stamp]="s" [index]="k" [interactive]="true" (open)="openDetail($event)"></app-passport-stamp>
+          }
+        </div>
+        <a class="go" [href]="'/element/' + page.element.slug">Explore {{ page.element.name }} →</a>
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('impact') {
+      <div class="page paper impact" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Declaration</span><span>Goods carried</span></div>
+        <p class="declare">The bearer declares the following saved, avoided or not wasted, from the actions they marked done:</p>
+        @if (impact.length) {
+          <ul class="declared">
+            @for (t of impact; track t.measure) {
+              <li [style.--c]="t.color">
+                <ion-icon [name]="t.icon" aria-hidden="true"></ion-icon>
+                <span class="amount">{{ t.number }}<small>{{ t.unit }}</small></span>
+                <span class="what">{{ t.label }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">Nothing declared yet. Your first action's savings will appear here.</p>
+        }
+        <p class="small">Estimates, on the low side.</p>
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('next') {
+      <div class="page paper next" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Next stamps</span><span>Closest to you</span></div>
+        @if (next.length) {
+          <ul class="next-list">
+            @for (s of next; track s.id) {
+              <li [style.--ink]="s.ink">
+                <app-passport-stamp class="next-stamp" [stamp]="s"></app-passport-stamp>
+                <span class="next-title">{{ s.name }}</span>
+                <span class="next-hint">{{ s.hint }}</span>
+                <span class="bar" role="progressbar" [attr.aria-valuenow]="s.progress" aria-valuemin="0" [attr.aria-valuemax]="s.target"><span [style.width.%]="(s.progress / s.target) * 100"></span></span>
+                <span class="next-count">{{ s.progress }} of {{ s.target }} {{ s.unit }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">Every stamp earned. New ones are coming.</p>
+        }
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('notes') {
+      <div class="page paper notes" [class.is-open]="isOpen(index)">
+        <div class="page-head"><span>Travel notes</span><span></span></div>
+        <blockquote>“Drop by drop, the ocean fills.”</blockquote>
+        <div class="lines" aria-hidden="true"></div>
+        <span class="page-num">{{ page.number }}</span>
+      </div>
+    }
+    @case ('insideBack') {
+      <div class="page paper inside inside-back" [class.is-open]="isOpen(index)">
+        <p class="small">
+          A passport is never finished. New stamps and challenges arrive as WIOF grows, and every one is earned by
+          something you really did.
+        </p>
+        <p class="tree-mark" aria-hidden="true"><img src="assets/brand/logos/WIOF-full-logo.png" alt="" /></p>
+      </div>
+    }
+    @case ('back') {
+      <div class="page cover back-cover" [class.is-open]="isOpen(index)">
+        <svg class="chip small-emblem" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" />
+          <ellipse cx="60" cy="60" rx="20" ry="54" />
+          <line x1="6" y1="60" x2="114" y2="60" />
+        </svg>
+        <p class="cover-top">worldisonefamily.com</p>
+      </div>
+    }
+  }
+</ng-template>

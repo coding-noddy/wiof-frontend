@@ -18,6 +18,11 @@ const { EQ_DAILY_LIMIT, VALIDATOR_VERSION, eqCalendarDay, eqSlotIds, scoreEqResp
 const { elementOfBlog, makeContentLookups, recomputeUserMetrics } = require('./user-metrics');
 const { completionEventId, impactIncrement, impactSnapshot, monthKey, reportedValue } = require('./impact');
 const { rebuildRelatedContent } = require('./related-content');
+const { ladderAfter, progressFor } = require('./passport');
+const { awardStamps, shouldEvaluateMetricsWrite, shouldEvaluateProfileWrite } = require('./passport-awards');
+const { visitTimezones } = require('./visit-timezone');
+const { auditSnapshot, cleanInput, loadDefinitions, planChange, resetDefinitionsCache } = require('./passport-definitions');
+const { recordChallengeEvent } = require('./passport-challenges');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -98,6 +103,7 @@ async function getBlog(blogParam) {
   return null;
 }
 
+const { ALLOWED_PLAYLISTS, cachedPlaylist } = require('./youtube-cache');
 const { metaHtml, conversationMeta } = require('./social-meta');
 
 /** A story's preview (escaped: see social-meta.js). */
@@ -302,7 +308,7 @@ exports.recordUserVisit = functions
       throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
     }
 
-    const timezone = (data && data.timezone) ? String(data.timezone) : 'UTC';
+    const supplied = (data && data.timezone) ? String(data.timezone) : 'UTC';
     const userRef = db.collection('users').doc(context.auth.uid);
 
     await db.runTransaction(async (tx) => {
@@ -317,10 +323,14 @@ exports.recordUserVisit = functions
         ? profile.lastLogin.toDate()
         : new Date(profile.lastLogin || 0);
 
-      const today = toCalendarDay(now, timezone);
-      const lastDay = toCalendarDay(lastLoginDate, timezone);
+      // The stored zone decides the day; a new zone is adopted only on a new
+      // day, so switching zones can't add a streak day (visit-timezone.js).
+      const zones = visitTimezones(profile.visitTimezone, supplied);
+      const today = toCalendarDay(now, zones.countIn);
+      const lastDay = toCalendarDay(lastLoginDate, zones.countIn);
 
       const update = { lastLogin: admin.firestore.FieldValue.serverTimestamp() };
+      update.visitTimezone = today !== lastDay ? zones.storeIfNewDay : zones.storeIfSameDay;
 
       if (today !== lastDay) {
         const daysDiff = diffCalendarDays(today, lastDay);
@@ -463,8 +473,15 @@ exports.resetEngagementData = functions
     const uid = context.auth.uid;
     // "Also clear my Take Action progress" (8.16.0): off unless the member ticks it.
     const includeActions = !!(data && data.includeActions === true);
+    // "Also clear my Passport" (Passport v1, D2): off unless ticked; earned stamps are kept otherwise.
+    const includePassport = !!(data && data.includePassport === true);
 
     const deletedActivityCount = await resetActivity(uid, includeActions);
+    let deletedStampCount = 0;
+    if (includePassport) {
+      deletedStampCount = await deleteAllOwnedBy('passport_stamps', uid);
+      await db.collection('passport_holders').doc(uid).delete();
+    }
     const deletedSavedContentCount = await deleteAllOwnedBy('user_saved_content', uid);
     const anonymisedVoteCount = await anonymiseVotes(context.auth.token && context.auth.token.email);
     let deletedActionCount = 0;
@@ -488,17 +505,23 @@ exports.resetEngagementData = functions
       qualityReads: 0,
       videosWatched: 0,
       videosCompleted: 0,
+      conversationsWatched: 0,
       pollsVoted: 0,
       lastEqScore: null,
       lastEqDate: null,
       lastBlogReadDate: null,
       // delete(), not {}: a merge set would keep the old per-element keys.
       qualityReadsByElement: admin.firestore.FieldValue.delete(),
+      // Element visits (Passport Arrival stamps): their events are deleted above.
+      elementVisits: admin.firestore.FieldValue.delete(),
       // Take Action progress and impact, only when the member chose to clear it.
       ...(includeActions ? {
         totalActionsCompleted: 0,
         uniqueActionsCompleted: 0,
         actionsByElement: admin.firestore.FieldValue.delete(),
+        // The Passport ladder and per-action counts are derived from the completions cleared here.
+        ladder: admin.firestore.FieldValue.delete(),
+        actionCompletions: admin.firestore.FieldValue.delete(),
         lastActionAt: null,
         impactTotals: admin.firestore.FieldValue.delete(),
         impactByMonth: admin.firestore.FieldValue.delete()
@@ -506,7 +529,7 @@ exports.resetEngagementData = functions
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 
-    return { ok: true, includeActions, deletedActivityCount, deletedSavedContentCount, deletedActionCount, anonymisedVoteCount };
+    return { ok: true, includeActions, includePassport, deletedActivityCount, deletedSavedContentCount, deletedActionCount, deletedStampCount, anonymisedVoteCount };
   }));
 
 /**
@@ -587,9 +610,17 @@ async function metricsUpdateFor(entry) {
       break;
     case 'video_watch_complete':
       update.videosCompleted = admin.firestore.FieldValue.increment(1);
+      // A Coffee Conversation's video, wherever it was watched (Passport conversation stamps).
+      if (await activityLookups.isConversationVideo(entry.contentId)) {
+        update.conversationsWatched = admin.firestore.FieldValue.increment(1);
+      }
       break;
     case 'poll_vote':
       update.pollsVoted = admin.firestore.FieldValue.increment(1);
+      break;
+    case 'element_visit':
+      // Planet Passport Arrival stamps: set, not incremented (one event per element).
+      update.elementVisits = { [entry.element]: 1 };
       break;
     case 'eq_completion':
       update.lastEqScore = entry.score !== undefined ? entry.score : null;
@@ -667,6 +698,14 @@ exports.onActivityLogCreated = functions
         tx.set(db.collection('user_metrics').doc(entry.userId), update, { merge: true });
       }
     });
+    // Passport challenges: a story read to the end inside an open challenge's window.
+    if (verdict.status === 'accepted' && entry.userId && entry.activityType === 'blog_read_complete' && (await passportAwardsEnabled())) {
+      const blog = await activityLookups.getBlog(entry.contentId);
+      await recordChallengeEvent(db, entry.userId, {
+        kind: 'story', id: blog && blog.id ? blog.id : entry.contentId, element: elementOfBlog(blog),
+        timestamp: entry.timestamp || admin.firestore.Timestamp.now()
+      }, { defs: await loadDefinitions(db), FieldValue: admin.firestore.FieldValue });
+    }
     return null;
   }));
 
@@ -723,7 +762,9 @@ exports.onUserActionWritten = functions
 
     const update = {
       totalActionsCompleted: admin.firestore.FieldValue.increment(delta),
-      lastActionAt: admin.firestore.FieldValue.serverTimestamp()
+      lastActionAt: admin.firestore.FieldValue.serverTimestamp(),
+      // Completions per action, for Passport "a specific action done N times" badges.
+      actionCompletions: { [after.actionId]: admin.firestore.FieldValue.increment(delta) }
     };
 
     // Unique count only grows on an action's very first completion, not on
@@ -783,14 +824,161 @@ exports.onUserActionWritten = functions
     }
 
     const eventRef = db.collection('activity_log').doc(`${uid}_action_completed_${after.actionId}_${afterCount}`);
-    await db.runTransaction(async (tx) => {
+    const metricsRef = db.collection('user_metrics').doc(uid);
+    const recorded = await db.runTransaction(async (tx) => {
       if ((await tx.get(eventRef)).exists) {
-        return; // trigger redelivered: this completion is already recorded and counted
+        return false; // trigger redelivered: this completion is already recorded and counted
       }
+      // Planet Passport ladder (functions/passport.js): days with an action,
+      // days per element and weeks per action, from this completion's server
+      // time. Read in the same transaction, so two completions can't lose a day.
+      const metricsSnap = await tx.get(metricsRef);
+      update.ladder = ladderAfter(metricsSnap.exists ? metricsSnap.get('ladder') : null, {
+        actionId: after.actionId,
+        elements: event.elementIds,
+        timestamp: after.lastCompletedAt || admin.firestore.Timestamp.now()
+      });
       tx.create(eventRef, event);
-      tx.set(db.collection('user_metrics').doc(uid), update, { merge: true });
+      tx.set(metricsRef, update, { merge: true });
+      return true;
     });
+    // Passport challenges: a completion inside an open challenge's window counts there too.
+    if (recorded && (await passportAwardsEnabled())) {
+      await recordChallengeEvent(db, uid, {
+        kind: 'action', id: after.actionId, elements: event.elementIds, completionNumber: afterCount,
+        timestamp: after.lastCompletedAt || admin.firestore.Timestamp.now()
+      }, { defs: await loadDefinitions(db), FieldValue: admin.firestore.FieldValue });
+    }
     return null;
+  }));
+
+/**
+ * Planet Passport v1 (docs/PLANET_PASSPORT_V1_PROPOSAL.md): the server
+ * awards stamps when a member's trusted state changes. Off until an admin
+ * sets site_settings/passport.awardsEnabled (rollout: deploy, recompute,
+ * backfill, then switch on). Read at most once a minute per instance.
+ */
+let passportFlag = { value: false, readAt: 0 };
+async function passportAwardsEnabled() {
+  if (Date.now() - passportFlag.readAt > 60 * 1000) {
+    const snap = await db.collection('site_settings').doc('passport').get();
+    passportFlag = { value: snap.exists && snap.get('awardsEnabled') === true, readAt: Date.now() };
+  }
+  return passportFlag.value;
+}
+
+async function awardPassport(fn, uid) {
+  if (!(await passportAwardsEnabled())) return null;
+  const catalogue = await loadDefinitions(db);
+  const result = await awardStamps(db, uid, { FieldValue: admin.firestore.FieldValue, catalogue });
+  if (result.awarded.length || result.issued) {
+    console.log(JSON.stringify({ fn, uid, awarded: result.awarded, issued: result.issued }));
+  }
+  return null;
+}
+
+/** Throws unless the caller is signed in and in the admins collection. */
+async function requireAdmin(context) {
+  if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
+  const adminDoc = await db.collection('admins').doc(context.auth.uid).get();
+  if (!adminDoc.exists) throw new functions.https.HttpsError('permission-denied', 'Admin privileges required.');
+}
+
+/**
+ * Admin → Passport (docs/PLANET_PASSPORT_ADMIN_PROPOSAL.md): the only way a
+ * stamp definition changes. Admin-checked, validated and versioned
+ * (passport-definitions.js planChange), written with its audit record in
+ * one transaction. data: { action: save|publish|retire|reactivate|delete, id, def? }.
+ */
+exports.savePassportStamp = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('savePassportStamp', async (data, context) => {
+    await requireAdmin(context);
+    const action = String((data && data.action) || '');
+    const id = String((data && data.id) || (data && data.def && data.def.id) || '').trim().toLowerCase();
+    if (!/^[a-z0-9-]{2,40}$/.test(id)) throw new functions.https.HttpsError('invalid-argument', 'A badge ID is 2–40 lowercase letters, numbers or dashes.');
+    const ref = db.collection('passport_stamp_defs').doc(id);
+    // A new badge goes after the others in the badge map.
+    const last = await db.collection('passport_stamp_defs').orderBy('order', 'desc').limit(1).get();
+    const nextOrder = last.empty ? 1 : (Number(last.docs[0].get('order')) || 0) + 1;
+
+    const result = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const existing = snap.exists ? { ...snap.data(), id } : null;
+      if (action === 'save' && !existing && data.def && data.def.id && data.def.id !== id) {
+        throw new functions.https.HttpsError('invalid-argument', 'The badge ID does not match.');
+      }
+      const input = action === 'save' ? { ...(data.def || {}), id, order: existing ? existing.order : nextOrder } : null;
+      const plan = planChange(existing, input, action);
+      if (!plan.ok) throw new functions.https.HttpsError('failed-precondition', plan.error);
+      const stamp = admin.firestore.FieldValue.serverTimestamp();
+      if (plan.deleted) {
+        tx.delete(ref);
+      } else {
+        tx.set(ref, { ...plan.def, updatedAt: stamp, updatedBy: context.auth.uid });
+      }
+      tx.set(db.collection('passport_stamp_audit').doc(), {
+        stampId: id, action, versionBumped: plan.versionBumped, by: context.auth.uid,
+        byEmail: (context.auth.token && context.auth.token.email) || null, at: stamp,
+        before: auditSnapshot(existing), after: auditSnapshot(plan.def)
+      });
+      return { ok: true, id, status: plan.def ? plan.def.status : 'deleted', version: plan.def ? plan.def.version : null, versionBumped: plan.versionBumped };
+    });
+    resetDefinitionsCache(); // this instance sees the change at once; others within a minute
+    return result;
+  }));
+
+/**
+ * Admin → Passport: how many members have earned each badge, and, for a
+ * badge being edited, how many already meet its rule ("would earn it now").
+ * Counts only, never names. data: { def? }.
+ */
+exports.passportStampStats = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 120, ...APP_CHECK })
+  .https.onCall(withErrorLogging('passportStampStats', async (data, context) => {
+    await requireAdmin(context);
+    const defsSnap = await db.collection('passport_stamp_defs').get();
+    const earned = {};
+    await Promise.all(defsSnap.docs.map(async (d) => {
+      const agg = await db.collection('passport_stamps').where('stampId', '==', d.id).count().get();
+      earned[d.id] = agg.data().count;
+    }));
+    let wouldEarn = null;
+    const def = data && data.def;
+    if (def && def.rule && def.family !== 'challenge') {
+      const clean = cleanInput(def);
+      const [metricsSnap, usersSnap] = await Promise.all([db.collection('user_metrics').limit(20000).get(), db.collection('users').limit(20000).get()]);
+      const profiles = new Map(usersSnap.docs.map((u) => [u.id, u.data()]));
+      wouldEarn = metricsSnap.docs.filter((m) => {
+        const p = profiles.get(m.id) || {};
+        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [] } }) >= clean.rule.target;
+      }).length;
+    }
+    return { earned, wouldEarn };
+  }));
+
+/** user_metrics changed (a read, a video, an action, a visit…). Skips the metrics recompute's own writes (R2). */
+exports.awardPassportOnMetrics = functions
+  .region(REGION)
+  .firestore.document('user_metrics/{uid}')
+  .onWrite(withTriggerErrorLogging('awardPassportOnMetrics', async (change, context) => {
+    const before = change.before.exists ? change.before.data() : null;
+    const after = change.after.exists ? change.after.data() : null;
+    if (!shouldEvaluateMetricsWrite(before, after)) return null;
+    return awardPassport('awardPassportOnMetrics', context.params.uid);
+  }));
+
+/** The profile's streak or chosen elements changed (Seven Sunrises, Thirty Dawns, Earthrise). */
+exports.awardPassportOnProfile = functions
+  .region(REGION)
+  .firestore.document('users/{uid}')
+  .onWrite(withTriggerErrorLogging('awardPassportOnProfile', async (change, context) => {
+    const before = change.before.exists ? change.before.data() : null;
+    const after = change.after.exists ? change.after.data() : null;
+    if (!shouldEvaluateProfileWrite(before, after)) return null;
+    return awardPassport('awardPassportOnProfile', context.params.uid);
   }));
 
 /**
@@ -1097,6 +1285,40 @@ exports.subscribe = functions
 
     return { ok: true };
   }));
+
+/**
+ * The element video playlists, cached (youtube-cache.js): served at
+ * /api/youtube-playlist?id=… through Firebase Hosting, so the CDN keeps each
+ * response for an hour and YouTube is asked at most once an hour per
+ * playlist, not once per visitor. Same region on both projects, like
+ * socialMetaTags, so firebase.json's rewrite works for both.
+ *
+ * Needs YOUTUBE_API_KEY (and optionally YOUTUBE_REFERER, the site address the
+ * key is restricted to) in functions/.env.<project>. Without it, or when
+ * YouTube fails with nothing cached, it answers 503 and the app asks YouTube
+ * directly, as before.
+ */
+exports.youtubePlaylist = functions
+  .region(SOCIAL_META_TAGS_REGION)
+  .runWith({ memory: '256MB', timeoutSeconds: 30 })
+  .https.onRequest(async (req, res) => {
+    const id = String(req.query.id || '');
+    if (req.method !== 'GET' || !ALLOWED_PLAYLISTS.has(id)) {
+      res.status(404).json({ error: 'Unknown playlist' });
+      return;
+    }
+    try {
+      const referer = process.env.YOUTUBE_REFERER || (process.env.GCLOUD_PROJECT === 'wiof-staging' ? 'https://wiof-staging.web.app/' : 'https://worldisonefamily.com/');
+      const result = await cachedPlaylist(db, id, { key: process.env.YOUTUBE_API_KEY, referer });
+      // Browsers keep it 10 minutes, the CDN an hour (a stale copy only 5 minutes, so a fresh one follows soon).
+      res.set('Cache-Control', result.source === 'stale' ? 'public, max-age=60, s-maxage=300' : 'public, max-age=600, s-maxage=3600');
+      res.json({ videos: result.videos, fetchedAt: result.fetchedAt });
+    } catch (error) {
+      console.error('youtubePlaylist', id, error.message);
+      res.set('Cache-Control', 'no-store');
+      res.status(503).json({ error: 'Playlist unavailable' });
+    }
+  });
 
 exports.socialMetaTags = functions
   .region(SOCIAL_META_TAGS_REGION)
