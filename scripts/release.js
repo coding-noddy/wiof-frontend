@@ -304,7 +304,7 @@ async function verify() {
   if (meta) check('Hosting serves a new version', hosting.versionId !== meta.hostingVersion, `${meta.hostingVersion} -> ${hosting.versionId}`);
   else info(`Hosting live version ${hosting.versionId} (pass --snapshot to check it changed)`);
 
-  for (const page of ['/', '/home', '/privacy-policy', '/take-action']) {
+  for (const page of ['/', '/home', '/privacy-policy', '/take-action', '/passport']) {
     const res = await fetch(PROJECTS[TARGET].url + page).catch(() => null);
     check(`page ${page} loads`, !!res && res.ok, res ? String(res.status) : 'no response');
   }
@@ -333,6 +333,27 @@ async function verify() {
   const readers = metrics.docs.filter((d) => (d.get('qualityReads') || 0) > 0);
   const stale = readers.filter((d) => !d.get('qualityReadsByElement'));
   check('per-element reads are recomputed (run recompute-user-metrics.js --apply)', stale.length === 0, `${readers.length - stale.length}/${readers.length} readers`);
+
+  // Planet Passport (docs/PLANET_PASSPORT_V1_RUNBOOK.md).
+  const { CATALOGUE } = require('../functions/passport-catalogue');
+  const defs = await store.collection('passport_stamp_defs').get();
+  const defIds = new Set(defs.docs.map((d) => d.id));
+  const missingDefs = CATALOGUE.filter((c) => !defIds.has(c.id)).map((c) => c.id);
+  check('every Passport badge is in passport_stamp_defs (run sync-passport-catalogue.js --apply)', missingDefs.length === 0,
+    missingDefs.length ? `missing ${missingDefs.length}: ${missingDefs.slice(0, 6).join(', ')}${missingDefs.length > 6 ? ' …' : ''}` : `${defs.size} badges, ${defs.docs.filter((d) => d.get('status') === 'active').length} active`);
+  const actors = metrics.docs.filter((d) => (d.get('totalActionsCompleted') || 0) > 0);
+  const noRuns = actors.filter((d) => typeof (d.get('ladder') || {}).bestWeekRun !== 'number');
+  check('the Passport ladder is recomputed, with weeks and months in a row (run recompute-user-metrics.js --apply)', noRuns.length === 0, `${actors.length - noRuns.length}/${actors.length} members with actions`);
+  const switchDoc = await store.doc('site_settings/passport').get();
+  check('Passport awards are switched on (site_settings/passport.awardsEnabled)', switchDoc.get('awardsEnabled') === true, String(switchDoc.exists ? switchDoc.get('awardsEnabled') : 'not set'));
+  const [holders, stamps] = await Promise.all([store.collection('passport_holders').count().get(), store.collection('passport_stamps').count().get()]);
+  info(`${holders.data().count} Passports issued, ${stamps.data().count} stamps recorded`);
+  const { ALLOWED_PLAYLISTS } = require('../functions/youtube-cache');
+  const playlist = [...ALLOWED_PLAYLISTS][0];
+  const yt = await fetch(`${PROJECTS[TARGET].url}/api/youtube-playlist?id=${playlist}`).catch(() => null);
+  const ytBody = yt && yt.ok ? await yt.json().catch(() => null) : null;
+  check('the video playlist cache answers (YOUTUBE_API_KEY in functions/.env.<project>)', !!ytBody && Array.isArray(ytBody.videos) && ytBody.videos.length > 0,
+    yt ? `${yt.status}${ytBody ? `, ${ytBody.videos.length} videos` : ''}` : 'no response');
 
   const envcal = await store.collection('Envcal').get();
   const withFact = envcal.docs.filter((d) => (d.get('fact') || '').trim());
