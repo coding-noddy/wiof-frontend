@@ -7,6 +7,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.0.1] - 2026-12-04
+
+Hosting only.
+
+### Changed
+- **Admin → Site Settings** (was Launch Ceremony): every site-wide switch in one place. Planet Passport awards on/off (until now only in the Firebase console), the member minimum for "Together this month" (was in Analytics) and the launch ceremony. The old address redirects.
+
 ## [9.0.0] - 2026-12-04
 
 **Planet Passport.** Needs the backend deploy (`deploy:prod -- -Backend`) and the data steps in docs/PASSPORT_RELEASE_RUNBOOK.md.

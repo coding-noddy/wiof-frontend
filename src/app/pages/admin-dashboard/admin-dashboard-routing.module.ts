@@ -219,12 +219,14 @@ const routes: Routes = [
       )
   },
   {
-    path: 'launch-ceremony',
+    path: 'site-settings',
     loadChildren: () =>
-      import('./launch-ceremony/launch-ceremony.module').then(
-        (m) => m.LaunchCeremonyPageModule
+      import('./site-settings/site-settings.module').then(
+        (m) => m.SiteSettingsPageModule
       )
   },
+  // Its old address, before it held every setting (9.0.1).
+  { path: 'launch-ceremony', redirectTo: 'site-settings' },
   {
     path: 'subscribers',
     loadChildren: () =>

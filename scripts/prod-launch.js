@@ -26,7 +26,7 @@
  *                   site_settings/launch_ceremony { enabled }. Safe before
  *                   the deploy — the old app never reads it. --locked keeps
  *                   the ribbon uncuttable until an admin unlocks it
- *                   (--unlocked, or Admin → Launch Ceremony); --opens-at
+ *                   (--unlocked, or Admin → Site Settings); --opens-at
  *                   "3:30 PM IST" is shown on the curtain while locked
  *   backfill-polls  rebuild poll_results from the raw Polls votes
  *                   (run AFTER the functions deploy — see runbook)
@@ -569,7 +569,7 @@ async function backfillPolls() {
 // ── launch-ceremony ─────────────────────────────────────────────────────────
 
 // The launch-day curtain + ribbon (LaunchCurtainComponent). Same doc the
-// Admin → Launch Ceremony page writes. Turned on BEFORE the Hosting deploy so
+// Admin → Site Settings page writes. Turned on BEFORE the Hosting deploy so
 // the very first visitors of the new site get it; the old app ignores it.
 async function launchCeremony() {
   const on = flag('--on');
@@ -642,8 +642,8 @@ async function verify() {
   const ceremony = await db.collection('site_settings').doc('launch_ceremony').get();
   const cer = ceremony.exists ? ceremony.data() : {};
   console.log(`
-INFO  launch ceremony: ${cer.enabled ? 'ON' : 'off'}${cer.enabled && cer.ribbonLocked ? ', ribbon LOCKED (unlock in Admin → Launch Ceremony)' : ''}`
-    + '  (Admin → Launch Ceremony, or: node scripts/prod-launch.js launch-ceremony --off --apply)');
+INFO  launch ceremony: ${cer.enabled ? 'ON' : 'off'}${cer.enabled && cer.ribbonLocked ? ', ribbon LOCKED (unlock in Admin → Site Settings)' : ''}`
+    + '  (Admin → Site Settings, or: node scripts/prod-launch.js launch-ceremony --off --apply)');
 
   const failed = results.filter((ok) => !ok).length;
   console.log(`\n${results.length - failed}/${results.length} checks passed`);

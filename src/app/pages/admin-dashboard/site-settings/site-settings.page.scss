@@ -9,6 +9,35 @@
   border: 1.5px solid var(--wiof-brown-tint-40);
 }
 
+.ceremony-card + .ceremony-card {
+  margin-top: 20px;
+}
+
+.setting-title {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  color: var(--wiof-ink);
+}
+
+.members-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--wiof-ink);
+
+  input {
+    width: 5rem;
+    margin: 0 0.35rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+}
+
 .ceremony-card-skeleton {
   height: 240px;
 }

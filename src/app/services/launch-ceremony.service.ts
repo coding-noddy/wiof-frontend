@@ -24,7 +24,7 @@ const OFF: LaunchCeremonySetting = { enabled: false, ribbonLocked: false };
 
 /**
  * The launch-day curtain + ribbon-cutting overlay, switched on/off from
- * Admin → Launch Ceremony (or directly in the Firestore console:
+ * Admin → Site Settings (or directly in the Firestore console:
  * site_settings/launch_ceremony { enabled, ribbonLocked, opensAtLabel }).
  */
 @Injectable({
