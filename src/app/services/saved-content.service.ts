@@ -10,18 +10,20 @@ import 'firebase/compat/firestore';
 import { FIREBASE_COLLECTION } from '../app.constants';
 import { AnalyticsService } from './analytics.service';
 
-/** What can be saved: stories, videos and (8.12.0) Coffee Conversations. */
-export type SavedContentType = 'blog' | 'video' | 'conversation';
+/** What can be saved: stories, videos, (8.12.0) Coffee Conversations and (9.1.0) Voice posts and petitions. */
+export type SavedContentType = 'blog' | 'video' | 'conversation' | 'voice';
 
 /** Where a saved item opens. Blogs and videos open under any element; the page finds the right one. */
 export function savedContentLink(item: Pick<SavedContentDocument, 'contentType' | 'contentId'>): string {
   if (item.contentType === 'conversation') return `/conversation/${item.contentId}`;
+  if (item.contentType === 'voice') return `/voice/${item.contentId}`;
   return `/element/earth/${item.contentType === 'blog' ? 'blog' : 'video'}/${item.contentId}`;
 }
 
 /** The badge on a saved item. */
 export function savedContentLabel(item: Pick<SavedContentDocument, 'contentType'>): string {
-  return item.contentType === 'blog' ? 'Blog' : item.contentType === 'conversation' ? 'Conversation' : 'Video';
+  const labels: Record<SavedContentType, string> = { blog: 'Blog', video: 'Video', conversation: 'Conversation', voice: 'Voice' };
+  return labels[item.contentType] || 'Video';
 }
 
 export interface SavedContentDocument {

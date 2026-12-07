@@ -87,6 +87,13 @@
         }
       },
       {
+        "source": "/voice/*",
+        "function": {
+          "functionId": "socialMetaTags",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

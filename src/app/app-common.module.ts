@@ -1,3 +1,5 @@
+import { SuggestBandComponent } from './components/suggest-band/suggest-band.component';
+import { PageHeroComponent } from './components/page-hero/page-hero.component';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -25,6 +27,7 @@ import { VideoWidgetComponent } from './components/video-widget/video-widget.com
 import { WaterWidgetComponent } from './components/water-widget/water-widget.component';
 import { WiofFooterComponent } from './components/wiof-footer/wiof-footer.component';
 import { FeedbackDialogComponent } from './components/feedback-dialog/feedback-dialog.component';
+import { VoiceHighlightsComponent } from './components/voice-highlights/voice-highlights.component';
 import { SearchBoxComponent } from './components/search-box/search-box.component';
 import { WiofSpinnerComponent } from './components/wiof-spinner/wiof-spinner.component';
 import { VideoCardComponent } from './components/video-card/video-card.component';
@@ -54,10 +57,13 @@ import { EnumLabelPipe } from './pipes/enum-label.pipe';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 const COMPONENTS = [
+  PageHeroComponent,
+  SuggestBandComponent,
   HeaderComponent,
   LifeElementsComponent,
   WiofFooterComponent,
   FeedbackDialogComponent,
+  VoiceHighlightsComponent,
   BlogCardComponent,
   ElementWelcomeImageComponent,
   EnvCalenderComponent,

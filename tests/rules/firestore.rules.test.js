@@ -890,6 +890,159 @@ describe('workshops/{workshopId} (ClimatEnlighten workshops)', () => {
   });
 });
 
+describe('voice_items/{itemId} (WIOF Voice posts and petitions)', () => {
+  const base = {
+    type: 'post',
+    title: 'Mangroves are coming back in Mumbai',
+    summary: 'Local groups have replanted 20 hectares since 2020.',
+    body: 'A longer note.\nWith a second line.',
+    element: 'water',
+    imageName: '',
+    imageUrl: '',
+    sourceName: 'The Hindu',
+    sourceUrl: 'https://www.thehindu.com/news/a',
+    organiser: '',
+    actionKind: '',
+    actionUrl: '',
+    emailTo: '',
+    emailSubject: '',
+    emailBody: '',
+    closesOn: '',
+    published: true,
+    publishedAt: null,
+    updatedBy: 'admin@test.com'
+  };
+  const post = (overrides = {}) => ({ ...base, ...overrides });
+  const linkPetition = (overrides = {}) => post({
+    type: 'petition', organiser: 'Save Aarey', actionKind: 'link', actionUrl: 'https://www.change.org/p/save-aarey', closesOn: '2026-12-31', ...overrides
+  });
+  const emailPetition = (overrides = {}) => post({
+    type: 'petition', organiser: 'Clean Air Collective', actionKind: 'email', emailTo: 'commissioner@city.gov.in',
+    emailSubject: 'Please publish the air data', emailBody: 'Dear Commissioner,\nPlease…', ...overrides
+  });
+  const asAdmin = async () => {
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    return testEnv.authenticatedContext('root').firestore();
+  };
+
+  it('lets anyone read a published item and list published items (with the published == true filter)', async () => {
+    await seed((db) => db.collection('voice_items').doc('v1').set(post()));
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertSucceeds(db.collection('voice_items').doc('v1').get());
+    await assertSucceeds(db.collection('voice_items').where('published', '==', true).get());
+  });
+
+  it('hides drafts from the public, signed in or not', async () => {
+    await seed((db) => db.collection('voice_items').doc('draft').set(post({ published: false })));
+    for (const db of [testEnv.unauthenticatedContext().firestore(), testEnv.authenticatedContext('alice').firestore()]) {
+      await assertFails(db.collection('voice_items').get());
+      await assertFails(db.collection('voice_items').doc('draft').get());
+    }
+  });
+
+  it('lets an admin read drafts and create a post, a link petition and an email petition', async () => {
+    await seed((db) => db.collection('voice_items').doc('draft').set(post({ published: false })));
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('voice_items').doc('draft').get());
+    await assertSucceeds(db.collection('voice_items').doc('a').set(post({ publishedAt: serverTimestamp(), updatedAt: serverTimestamp() })));
+    await assertSucceeds(db.collection('voice_items').doc('b').set(linkPetition()));
+    await assertSucceeds(db.collection('voice_items').doc('c').set(emailPetition()));
+    await assertSucceeds(db.collection('voice_items').doc('d').set(post({
+      sourceName: '', sourceUrl: '', body: '', element: '',
+      imageName: 'voice_1.webp', imageUrl: 'https://firebasestorage.googleapis.com/v0/b/x/o/voice-images%2Fvoice_1.webp?alt=media'
+    })));
+  });
+
+  it('rejects links and addresses that are not safe or real', async () => {
+    const db = await asAdmin();
+    await assertFails(db.collection('voice_items').doc('a').set(linkPetition({ actionUrl: 'javascript:alert(1)' })));
+    await assertFails(db.collection('voice_items').doc('b').set(linkPetition({ actionUrl: 'change.org/p/x' })));
+    await assertFails(db.collection('voice_items').doc('c').set(post({ sourceUrl: 'data:text/html,hi' })));
+    await assertFails(db.collection('voice_items').doc('d').set(emailPetition({ emailTo: 'not an email' })));
+    await assertFails(db.collection('voice_items').doc('e').set(emailPetition({ emailTo: 'a@b.com?cc=x@y.com' })));
+    await assertFails(db.collection('voice_items').doc('f').set(post({ imageName: 'x.png', imageUrl: 'https://evil.example.com/x.png' })));
+  });
+
+  it('rejects a petition without an organiser or a way to sign, and a post carrying petition fields', async () => {
+    const db = await asAdmin();
+    await assertFails(db.collection('voice_items').doc('a').set(linkPetition({ organiser: '' })));
+    await assertFails(db.collection('voice_items').doc('b').set(linkPetition({ actionKind: '' })));
+    await assertFails(db.collection('voice_items').doc('c').set(emailPetition({ emailBody: '' })));
+    await assertFails(db.collection('voice_items').doc('d').set(linkPetition({ emailTo: 'x@y.com' })));
+    await assertFails(db.collection('voice_items').doc('e').set(post({ actionUrl: 'https://change.org/p/x' })));
+    await assertFails(db.collection('voice_items').doc('f').set(post({ closesOn: '2026-12-31' })));
+  });
+
+  it('rejects an empty title or summary, an unknown type, element or field, a bad date and over-long text', async () => {
+    const db = await asAdmin();
+    await assertFails(db.collection('voice_items').doc('a').set(post({ title: '' })));
+    await assertFails(db.collection('voice_items').doc('b').set(post({ summary: '' })));
+    await assertFails(db.collection('voice_items').doc('c').set(post({ type: 'consultation' })));
+    await assertFails(db.collection('voice_items').doc('d').set(post({ element: 'fire' })));
+    await assertFails(db.collection('voice_items').doc('e').set(post({ signatures: 10 })));
+    await assertFails(db.collection('voice_items').doc('f').set(linkPetition({ closesOn: '31/12/2026' })));
+    await assertFails(db.collection('voice_items').doc('g').set(post({ summary: 'x'.repeat(281) })));
+    await assertFails(db.collection('voice_items').doc('h').set(post({ body: 'x'.repeat(2001) })));
+  });
+
+  it('denies any write from a signed-in non-admin, and lets only an admin delete', async () => {
+    await seed((db) => db.collection('voice_items').doc('v1').set(post()));
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(alice.collection('voice_items').doc('a').set(post()));
+    await assertFails(alice.collection('voice_items').doc('v1').delete());
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('voice_items').doc('v1').delete());
+  });
+
+  describe('likes', () => {
+    const like = (itemId, uid, overrides = {}) => ({ itemId, userId: uid, createdAt: serverTimestamp(), ...overrides });
+    const seedItems = () => seed(async (db) => {
+      await db.collection('voice_items').doc('p1').set(post());
+      await db.collection('voice_items').doc('draft').set(post({ published: false }));
+      await db.collection('voice_items').doc('pet').set(linkPetition());
+      await db.collection('voice_likes').doc('p1_bob').set({ itemId: 'p1', userId: 'bob', createdAt: new Date() });
+    });
+
+    it('lets a member like a published post once, and read and remove only their own like', async () => {
+      await seedItems();
+      const alice = testEnv.authenticatedContext('alice').firestore();
+      await assertSucceeds(alice.collection('voice_likes').doc('p1_alice').get()); // not liked yet: readable as missing
+      await assertSucceeds(alice.collection('voice_likes').doc('p1_alice').set(like('p1', 'alice')));
+      await assertFails(alice.collection('voice_likes').doc('p1_alice').set(like('p1', 'alice'))); // no update
+      await assertSucceeds(alice.collection('voice_likes').doc('p1_alice').delete());
+      await assertFails(alice.collection('voice_likes').doc('p1_bob').get());
+      await assertFails(alice.collection('voice_likes').doc('p1_bob').delete());
+    });
+
+    it('refuses guests, likes for someone else, wrong ids, drafts, petitions and missing items', async () => {
+      await seedItems();
+      await assertFails(testEnv.unauthenticatedContext().firestore().collection('voice_likes').doc('p1_anon').set(like('p1', 'anon')));
+      const alice = testEnv.authenticatedContext('alice').firestore();
+      await assertFails(alice.collection('voice_likes').doc('p1_carol').set(like('p1', 'carol')));
+      await assertFails(alice.collection('voice_likes').doc('random').set(like('p1', 'alice')));
+      await assertFails(alice.collection('voice_likes').doc('draft_alice').set(like('draft', 'alice')));
+      await assertFails(alice.collection('voice_likes').doc('pet_alice').set(like('pet', 'alice')));
+      await assertFails(alice.collection('voice_likes').doc('nope_alice').set(like('nope', 'alice')));
+      await assertFails(alice.collection('voice_likes').doc('p1_alice').set(like('p1', 'alice', { extra: 1 })));
+    });
+
+    it('lets anyone read like counts, and no client write them', async () => {
+      await seed((db) => db.collection('voice_like_counts').doc('p1').set({ count: 3 }));
+      await assertSucceeds(testEnv.unauthenticatedContext().firestore().collection('voice_like_counts').doc('p1').get());
+      const db = await asAdmin();
+      await assertFails(db.collection('voice_like_counts').doc('p1').set({ count: 999 }));
+    });
+  });
+
+  it('lets an admin switch the Voice menu link, with nothing else in the setting', async () => {
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('site_settings').doc('voice').set({ menuEnabled: true }));
+    await assertFails(db.collection('site_settings').doc('voice').set({ menuEnabled: 'yes' }));
+    await assertFails(db.collection('site_settings').doc('voice').set({ menuEnabled: true, extra: 1 }));
+    await assertFails(testEnv.authenticatedContext('alice').firestore().collection('site_settings').doc('voice').set({ menuEnabled: true }));
+  });
+});
+
 describe('Subscriptions/{id}', () => {
   it('denies a direct client sign-up, even with the expected fields (only the subscribe function writes)', async () => {
     const db = testEnv.unauthenticatedContext().firestore();

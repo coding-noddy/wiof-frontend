@@ -152,6 +152,13 @@ const routes: Routes = [
       import('./pages/conversation/conversation.module').then((m) => m.ConversationPageModule)
   },
   {
+    // WIOF Voice (9.1.0): /voice and /voice/:id. socialMetaTags (functions)
+    // serves /voice/* to crawlers for link previews.
+    path: 'voice',
+    loadChildren: () =>
+      import('./pages/voice/voice.module').then((m) => m.VoicePageModule)
+  },
+  {
     path: 'privacy-policy',
     loadChildren: () =>
       import('./pages/privacy-policy/privacy-policy.module').then(

@@ -1,0 +1,226 @@
+@use '../../wiof-custom-theming' as *;
+
+// The hero is the shared app-page-hero (components/page-hero).
+
+// ── Body and sections ──────────────────────────────────────────────────────
+.voice-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+
+  @media (min-width: 768px) {
+    padding: 2rem 1.5rem 3.5rem;
+  }
+}
+
+.voice-section {
+  margin-bottom: 2.75rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    color: var(--wiof-ink);
+  }
+}
+
+.section-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wiof-brown-text);
+}
+
+.section-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--wiof-teal-text);
+}
+
+.section-note {
+  margin: 0;
+  max-width: 380px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--wiof-ink-muted);
+}
+
+.voice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+// The newest item spans the whole row when nothing is filtered.
+.latest-grid .feature-slot {
+  grid-column: 1 / -1;
+}
+
+// "Petitions open now": an Ivory band so the section reads as its own place.
+.petitions-band {
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  padding: 1.75rem 1.25rem;
+  background: var(--wiof-ivory);
+  border-top: 1.5px solid var(--wiof-border);
+  border-bottom: 1.5px solid var(--wiof-border);
+
+  @media (min-width: 1150px) {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.75rem 1.5rem;
+    border: 1.5px solid var(--wiof-border);
+    border-radius: 22px;
+  }
+}
+
+.for-you-prompt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 18px;
+  border: 1.5px dashed var(--wiof-teal-fill);
+  background: var(--wiof-warm-white);
+
+  > ion-icon {
+    flex-shrink: 0;
+    font-size: 30px;
+    color: var(--wiof-marigold-text, var(--wiof-teal-text));
+  }
+
+  > div {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.55;
+    color: var(--wiof-ink);
+  }
+}
+
+.for-you-empty {
+  margin: 0;
+  color: var(--wiof-ink-muted);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: var(--wiof-warm-white);
+  color: var(--wiof-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+
+  &.active {
+    background: var(--wiof-teal-fill);
+    border-color: var(--wiof-teal);
+    color: var(--wiof-warm-white);
+    // The element icons are line art on their own white disc, so they stay as they are.
+  }
+}
+
+.closed-heading {
+  margin: 2.25rem 0 1rem;
+  font-size: 1.1rem;
+  color: var(--wiof-ink-muted);
+}
+
+.voice-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--wiof-ink);
+
+  p {
+    margin: 0 0 1rem;
+  }
+}
+
+// "Know something we should share?" is the shared app-suggest-band.
+.voice-suggest {
+  margin-top: 1rem;
+}
+
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-teal);
+  background: var(--wiof-teal-fill);
+  color: var(--wiof-warm-white);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  &.secondary {
+    background: var(--wiof-warm-white);
+    color: var(--wiof-ink);
+    border-color: var(--wiof-warm-grey);
+  }
+
+}
+
+.skeleton {
+  background: var(--wiof-ivory);
+  animation: voice-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-card {
+  height: 300px;
+  border-radius: 18px;
+}
+
+@keyframes voice-pulse {
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

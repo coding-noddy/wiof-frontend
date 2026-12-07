@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.voice-strip {
+  margin-top: 1.25rem;
+}
+
+.voice-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.voice-strip-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wiof-teal-text);
+}
+
+.voice-strip-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--wiof-teal-text);
+  text-decoration: none;
+}
+
+.voice-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Card convention: Warm White, 1.5px border, 18px radius, no shadow.
+.voice-mini {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.15rem;
+  border-radius: 18px;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: var(--wiof-warm-white);
+  transition: border-color 0.2s ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--wiof-teal-fill);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--wiof-teal-fill);
+    outline-offset: 2px;
+  }
+}
+
+.voice-mini-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wiof-ink-muted);
+}
+
+.type-tag {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--wiof-ivory);
+  color: var(--wiof-teal-text);
+
+  &.petition {
+    background: var(--wiof-teal-fill);
+    color: var(--wiof-warm-white);
+  }
+}
+
+.voice-mini-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+
+  a {
+    color: var(--wiof-ink);
+    text-decoration: none;
+    outline: none;
+  }
+}
+
+.stretched-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+
+.voice-mini-summary {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--wiof-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

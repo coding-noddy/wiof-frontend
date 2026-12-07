@@ -4,26 +4,28 @@
   background-color: var(--wiof-ivory);
 }
 
-.logo-banner {
-  text-align: center;
-  padding: 1.5rem 1.5rem 2.5rem;
+/* The hero is the shared app-page-hero (components/page-hero). */
+.ce-logo-plaque {
+  flex: 0 0 auto;
+  width: min(100%, 360px);
+  padding: 1.1rem 1.4rem;
+  border-radius: 18px;
   background: var(--wiof-warm-white);
-  border-bottom: 1.5px solid var(--wiof-border);
+  border: 1.5px solid var(--wiof-warm-white);
 }
 
-.header-logo {
+.ce-logo-plaque img {
+  display: block;
   width: 100%;
-  max-width: 420px;
   height: auto;
-  display: inline-block;
-  margin-bottom: 1rem;
 }
 
-.tagline {
-  font-size: 1rem;
-  color: rgba(43, 36, 32, 0.7);
-  max-width: 560px;
-  margin: 0 auto;
+@media (max-width: 899px) {
+  .ce-logo-plaque {
+    order: -1;
+    width: min(100%, 300px);
+    padding: 0.8rem 1rem;
+  }
 }
 
 /* ── Upcoming workshops ── */

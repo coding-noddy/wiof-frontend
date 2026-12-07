@@ -11,7 +11,7 @@ const ELEMENT_NAMES: Record<string, string> = { air: 'Air', water: 'Water', eart
 export type PageGroup =
   | 'home' | 'element' | 'stories' | 'story' | 'videos' | 'video' | 'conversation' | 'take_action'
   | 'my_journey' | 'my_library' | 'my_feedback' | 'settings' | 'about' | 'legal'
-  | 'login' | 'admin' | 'passport' | 'not_found';
+  | 'login' | 'admin' | 'passport' | 'voice' | 'not_found';
 
 export interface PageInfo {
   group: PageGroup;
@@ -66,6 +66,8 @@ export function pageInfo(url: string): PageInfo {
 
   if (!segments.length) return info('home', 'Home');
   const [first, second, third] = segments;
+  // WIOF Voice (9.1.0): the list, or an item whose title arrives with the data.
+  if (first === 'voice') return second ? info('voice', 'Voice', null, true) : info('voice', 'Voice');
   if (SIMPLE[first]) return info(SIMPLE[first][0], SIMPLE[first][1]);
   if (first === 'admin-dashboard') return info('admin', adminTitle(segments));
 

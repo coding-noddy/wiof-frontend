@@ -1,0 +1,19 @@
+<section class="page-hero">
+  <span class="page-hero-pattern" aria-hidden="true"></span>
+  <div class="page-hero-inner">
+    <nav class="page-hero-crumbs" aria-label="Breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="current">{{ crumb }}</span>
+    </nav>
+    <div class="page-hero-layout">
+      <div class="page-hero-main">
+        @if (eyebrow) {
+          <p class="page-hero-eyebrow">{{ eyebrow }}</p>
+        }
+        <ng-content></ng-content>
+      </div>
+      <ng-content select="[heroAside]"></ng-content>
+    </div>
+  </div>
+</section>

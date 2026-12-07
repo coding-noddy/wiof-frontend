@@ -22,6 +22,8 @@ describe('Coffee Conversation page (8.12.0)', () => {
     expect(savedContentLink({ contentType: 'video', contentId: 'abc' })).toBe('/element/earth/video/abc');
     expect(savedContentLabel({ contentType: 'conversation' })).toBe('Conversation');
     expect(savedContentLabel({ contentType: 'blog' })).toBe('Blog');
+    expect(savedContentLink({ contentType: 'voice', contentId: 'v1' })).toBe('/voice/v1');
+    expect(savedContentLabel({ contentType: 'voice' })).toBe('Voice');
   });
 
   it('is its own page group in Google Analytics, waiting for the topic', () => {

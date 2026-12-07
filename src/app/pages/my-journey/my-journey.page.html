@@ -637,9 +637,9 @@
                                 [hidden]="item.imageLoadFailed"
                                 />
                             }
-                            @if (item.imageLoadFailed) {
+                            @if (!item.contentThumbnail || item.imageLoadFailed) {
                               <ion-icon aria-hidden="true"
-                                name="image-outline"
+                                [name]="item.contentType === 'voice' ? 'megaphone-outline' : 'image-outline'"
                                 class="thumbnail-fallback">
                               </ion-icon>
                             }

@@ -36,6 +36,11 @@ export class ClimateEnlightenComponent implements OnInit {
       });
   }
 
+  /** Every topic across the learning phases, for the hero's numbers. */
+  get topicCount(): number {
+    return this.cards.reduce((n, c) => n + c.topics.length, 0);
+  }
+
   get hasWorkshops(): boolean {
     return this.upcoming.length > 0 || this.past.length > 0;
   }

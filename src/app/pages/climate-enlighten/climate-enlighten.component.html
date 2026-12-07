@@ -2,10 +2,24 @@
 <ion-content>
   <div class="page-wrapper">
 
-    <header class="logo-banner">
-      <img src="assets/brand/logos/ClimatEnlighten-full-logo.png" alt="ClimatEnlighten Logo" class="header-logo">
-      <p class="tagline">Simplifying climate and sustainability learning, one phase at a time.</p>
-    </header>
+    <app-page-hero crumb="ClimatEnlighten" eyebrow="Climate learning, made simple">
+      <h1 class="page-hero-title">Understand the climate. <span class="page-hero-highlight">Lead the change.</span></h1>
+      <p class="page-hero-intro">
+        Live workshops and step-by-step learning phases that turn climate science, carbon and
+        sustainability reporting into skills you can use at work and at home.
+      </p>
+      <ul class="page-hero-stats" aria-label="ClimatEnlighten at a glance">
+        @if (upcoming.length) {
+          <li class="mine"><ion-icon aria-hidden="true" name="calendar-outline"></ion-icon> <strong>{{ upcoming.length }}</strong> {{ upcoming.length === 1 ? 'workshop' : 'workshops' }} coming up</li>
+        }
+        <li><strong>{{ cards.length }}</strong> learning phases</li>
+        <li><strong>{{ topicCount }}</strong> topics</li>
+      </ul>
+      <!-- The logo is Teal, so it sits on a Warm White plaque on the Teal band. -->
+      <div heroAside class="ce-logo-plaque">
+        <img src="assets/brand/logos/ClimatEnlighten-full-logo.png" alt="ClimatEnlighten: Simplifying Climate Education" />
+      </div>
+    </app-page-hero>
 
     <!-- Upcoming workshops (Admin → Workshops). Each workshop section is
     hidden when it has nothing to show. -->

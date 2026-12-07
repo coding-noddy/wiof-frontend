@@ -1,0 +1,340 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Voice</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="admin-page">
+    <nav class="breadcrumb">
+      <a routerLink="/admin-dashboard">Dashboard</a>
+      <span class="separator">/</span>
+      <span class="current">Voice</span>
+    </nav>
+
+    <div class="admin-page-header">
+      <div>
+        <h1>Manage Voice</h1>
+        <p class="header-meta">
+          Posts and petitions on <a routerLink="/voice" target="_blank">/voice</a>. Save as a draft, open it to check, then publish.
+          The menu link is switched in Site Settings.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" (click)="loadData()">
+          <ion-icon aria-hidden="true" name="refresh-outline"></ion-icon> Refresh
+        </button>
+        <button class="btn-primary" (click)="startAdd()" [disabled]="!!editing">
+          <ion-icon aria-hidden="true" name="add-outline"></ion-icon> Add item
+        </button>
+      </div>
+    </div>
+
+    <!-- Add / edit form -->
+    @if (editing) {
+      <div class="voice-form" id="voice-form">
+        <h2>{{ editing.id ? 'Edit item' : 'New item' }}</h2>
+
+        <form class="fill-from-link" (ngSubmit)="fillFromLink()">
+          <label class="field">
+            <span class="field-label">Fill from link (optional)</span>
+            <div class="fill-row">
+              <input type="url" name="fillUrl" class="field-input" [(ngModel)]="fillUrl"
+                placeholder="Paste a news article, blog or NGO page: https://…" />
+              <button type="submit" class="btn-secondary" [disabled]="filling || !fillUrl.trim()">
+                <ion-icon aria-hidden="true" name="link-outline"></ion-icon>
+                {{ filling ? 'Reading…' : 'Fill' }}
+              </button>
+            </div>
+          </label>
+          @if (fillError) {
+            <span class="field-hint error" role="alert">{{ fillError }}</span>
+          } @else if (fillMessage) {
+            <span class="field-hint" role="status">{{ fillMessage }}</span>
+          } @else {
+            <span class="field-hint">Fills the title, summary and source from the page, only where they are empty. Instagram and Facebook can't be read.</span>
+          }
+          @if (foundImage) {
+            <div class="found-image">
+              <img [src]="foundImage" alt="" referrerpolicy="no-referrer" />
+              <span class="field-hint">
+                The page has this image. It isn't copied: upload it below only if you have the right to use it.
+                <a [href]="foundImage" target="_blank" rel="noopener noreferrer">Open it</a>
+              </span>
+            </div>
+          }
+        </form>
+
+        <div class="type-switch" role="radiogroup" aria-label="Type">
+          <label class="type-option" [class.active]="editing.type === 'post'">
+            <input type="radio" name="voiceType" value="post" [checked]="editing.type === 'post'" (change)="setType('post')" />
+            <strong>Post</strong>
+            <span>Information: an issue, a local effort, good news, a myth corrected</span>
+          </label>
+          <label class="type-option" [class.active]="editing.type === 'petition'">
+            <input type="radio" name="voiceType" value="petition" [checked]="editing.type === 'petition'" (change)="setType('petition')" />
+            <strong>Petition</strong>
+            <span>A cause people support on another site, or by email</span>
+          </label>
+        </div>
+
+        <div class="voice-form-grid">
+          <div class="image-field">
+            <span class="field-label">Image (optional)</span>
+            <div class="image-preview">
+              @if (imagePreview) {
+                <img [src]="imagePreview" alt="Image preview" />
+              } @else {
+                <div class="image-empty">
+                  <ion-icon aria-hidden="true" name="image-outline"></ion-icon>
+                  <span>Wide images work best. Shared links show it too.</span>
+                </div>
+              }
+            </div>
+            <div class="image-buttons">
+              <label class="btn-secondary image-upload">
+                <ion-icon aria-hidden="true" name="cloud-upload-outline"></ion-icon>
+                {{ imagePreview ? 'Change' : 'Upload' }}
+                <input type="file" accept="image/*" (change)="onImageSelected($event)" hidden />
+              </label>
+              @if (imagePreview) {
+                <button type="button" class="btn-secondary" (click)="clearImage()">Remove</button>
+              }
+            </div>
+            <span class="field-hint">Only use images you have the right to use. Compressed when you save.</span>
+          </div>
+
+          <div class="text-fields">
+            <label class="field">
+              <span class="field-label">Title *</span>
+              <input type="text" class="field-input" [(ngModel)]="editing.title" [maxlength]="limits.TITLE"
+                placeholder="e.g. Mangroves are coming back in Mumbai" />
+            </label>
+            <label class="field">
+              <span class="field-label">Summary * — what is happening, and why it matters</span>
+              <textarea class="field-input" rows="3" [(ngModel)]="editing.summary" [maxlength]="limits.SUMMARY"
+                placeholder="Shown on the card and in shared links"></textarea>
+              <span class="field-hint">{{ editing.summary.length }}/{{ limits.SUMMARY }}</span>
+            </label>
+            <label class="field">
+              <span class="field-label">More detail (optional)</span>
+              <textarea class="field-input" rows="6" [(ngModel)]="editing.body" [maxlength]="limits.BODY"
+                placeholder="Plain text. Line breaks are kept."></textarea>
+              <span class="field-hint">{{ editing.body.length }}/{{ limits.BODY }}</span>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">Element</span>
+                <select class="field-input" [(ngModel)]="editing.element">
+                  <option value="">None</option>
+                  @for (e of elements; track e.slug) {
+                    <option [value]="e.slug">{{ e.name }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">Source name</span>
+                <input type="text" class="field-input" [(ngModel)]="editing.sourceName" [maxlength]="limits.SOURCE_NAME"
+                  placeholder="e.g. The Hindu, CPCB report" />
+              </label>
+              <label class="field">
+                <span class="field-label">Source link</span>
+                <input type="url" class="field-input" [class.invalid]="sourceLinkInvalid" [(ngModel)]="editing.sourceUrl"
+                  placeholder="https://…" />
+                @if (sourceLinkInvalid) {
+                  <span class="field-hint error">Paste the full link, starting with https://.</span>
+                }
+              </label>
+            </div>
+
+            @if (editing.type === 'petition') {
+              <fieldset class="petition-fields">
+                <legend>Petition</legend>
+                <label class="field">
+                  <span class="field-label">Run by * — shown as "Run by …, not by WIOF"</span>
+                  <input type="text" class="field-input" [(ngModel)]="editing.organiser" [maxlength]="limits.ORGANISER"
+                    placeholder="e.g. Save Aarey Trust" />
+                </label>
+
+                <div class="type-switch small" role="radiogroup" aria-label="How people sign">
+                  <label class="type-option" [class.active]="editing.actionKind === 'link'">
+                    <input type="radio" name="actionKind" value="link" [checked]="editing.actionKind === 'link'" (change)="editing.actionKind = 'link'" />
+                    <strong>A link</strong>
+                    <span>change.org, a Google Form, the organiser's site</span>
+                  </label>
+                  <label class="type-option" [class.active]="editing.actionKind === 'email'">
+                    <input type="radio" name="actionKind" value="email" [checked]="editing.actionKind === 'email'" (change)="editing.actionKind = 'email'" />
+                    <strong>An email</strong>
+                    <span>People send your text from their own email app</span>
+                  </label>
+                </div>
+
+                @if (editing.actionKind === 'link') {
+                  <label class="field">
+                    <span class="field-label">Petition link *</span>
+                    <input type="url" class="field-input" [class.invalid]="actionLinkInvalid" [(ngModel)]="editing.actionUrl"
+                      placeholder="https://www.change.org/p/…" />
+                    @if (actionLinkInvalid) {
+                      <span class="field-hint error">Paste the full link, starting with https://.</span>
+                    } @else if (host(editing.actionUrl)) {
+                      <span class="field-hint">
+                        The button reads "Sign on {{ host(editing.actionUrl) }}".
+                        <a [href]="editing.actionUrl" target="_blank" rel="noopener noreferrer">Open the link to check it</a>
+                      </span>
+                    }
+                  </label>
+                }
+
+                @if (editing.actionKind === 'email') {
+                  <label class="field">
+                    <span class="field-label">Send to *</span>
+                    <input type="email" class="field-input" [class.invalid]="emailInvalid" [(ngModel)]="editing.emailTo"
+                      placeholder="e.g. commissioner@city.gov.in" />
+                    @if (emailInvalid) {
+                      <span class="field-hint error">One email address, like name&#64;example.org.</span>
+                    }
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Subject *</span>
+                    <input type="text" class="field-input" [(ngModel)]="editing.emailSubject" [maxlength]="limits.EMAIL_SUBJECT" />
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Email text *</span>
+                    <textarea class="field-input" rows="7" [(ngModel)]="editing.emailBody" [maxlength]="limits.EMAIL_BODY"
+                      placeholder="Dear …,&#10;&#10;People change it before sending, so write it as a starting point."></textarea>
+                    <span class="field-hint">{{ editing.emailBody.length }}/{{ limits.EMAIL_BODY }}</span>
+                  </label>
+                }
+
+                <label class="field closes-field">
+                  <span class="field-label">Closes on (optional)</span>
+                  <input type="date" class="field-input" [(ngModel)]="editing.closesOn" />
+                  <span class="field-hint">After this day (India time) it moves to Closed and the button goes.</span>
+                </label>
+
+                <div class="checklist">
+                  <p class="field-label">Before publishing, check:</p>
+                  <ul>
+                    <li>Who runs it, and that they are real.</li>
+                    <li>Who it is addressed to.</li>
+                    <li>Whether it asks for money. If it does, don't publish it.</li>
+                    <li>A source for each claim.</li>
+                    <li>It is not a party or candidate campaign.</li>
+                  </ul>
+                  <label class="publish-toggle">
+                    <input type="checkbox" [(ngModel)]="petitionChecked" />
+                    <span>I've checked all of these</span>
+                  </label>
+                </div>
+              </fieldset>
+            }
+
+            <label class="publish-toggle">
+              <input type="checkbox" [(ngModel)]="editing.published" />
+              <span>Show on the website (untick to keep it as a draft)</span>
+            </label>
+          </div>
+        </div>
+
+        @if (problems.length || needsChecklist) {
+          <ul class="form-problems" aria-live="polite">
+            @for (p of problems; track p) {
+              <li>{{ p }}</li>
+            }
+            @if (needsChecklist) {
+              <li>Tick the checklist to publish a petition, or untick "Show on the website" to save a draft.</li>
+            }
+          </ul>
+        }
+
+        <div class="form-actions">
+          <button class="btn-secondary" (click)="cancelEdit()" [disabled]="saving">Cancel</button>
+          <button class="btn-primary" (click)="save()" [disabled]="!canSave">
+            <ion-icon aria-hidden="true" name="save-outline"></ion-icon>
+            {{ saving ? 'Saving…' : (editing.published ? 'Save and publish' : 'Save draft') }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- List -->
+    @if (loadError) {
+      <div class="empty-state">
+        <ion-icon aria-hidden="true" name="alert-circle-outline"></ion-icon>
+        <p>Couldn't load Voice. Check your connection and refresh.</p>
+      </div>
+    }
+
+    @if (isLoading) {
+      <div class="voice-list">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="voice-row skeleton voice-row-skeleton"></div>
+        }
+      </div>
+    }
+
+    @if (!isLoading && !loadError && items.length === 0) {
+      <div class="empty-state">
+        <ion-icon aria-hidden="true" name="megaphone-outline"></ion-icon>
+        <p>Nothing yet. Use "Add item" to write the first post or petition.</p>
+      </div>
+    }
+
+    @if (!isLoading && !loadError && items.length) {
+      <div class="voice-list">
+        @for (item of items; track item.id) {
+          <div class="voice-row" [class.is-faded]="statusOf(item) !== 'live'">
+            @if (item.imageUrl) {
+              <img class="voice-thumb" [src]="item.imageUrl" alt="" loading="lazy" />
+            } @else {
+              <div class="voice-thumb voice-thumb-empty" aria-hidden="true">
+                <ion-icon [name]="item.type === 'petition' ? 'create-outline' : 'document-text-outline'"></ion-icon>
+              </div>
+            }
+            <div class="voice-info">
+              <span class="cell-title">{{ item.title }}</span>
+              <span class="cell-subtitle">
+                {{ typeLabel(item) }}
+                @if (item.type === 'petition') {
+                  · {{ item.organiser }}
+                }
+                @if (publishedOn(item); as day) {
+                  · Published {{ day | date: 'd MMM y' }}
+                }
+                @if (closesOn(item); as day) {
+                  · Closes {{ day | date: 'd MMM y' }}
+                }
+                @if (item.type === 'post') {
+                  · {{ likes[item.id!] || 0 }} {{ likes[item.id!] === 1 ? 'like' : 'likes' }}
+                }
+              </span>
+              <span class="status-badge"
+                [class.published]="statusOf(item) === 'live'"
+                [class.submitted]="statusOf(item) === 'draft'"
+                [class.inactive]="statusOf(item) === 'closed'">
+                {{ statusLabel(item) }}
+              </span>
+            </div>
+            <div class="action-buttons">
+              <a class="action-btn view" [routerLink]="['/voice', item.id]" target="_blank"
+                [attr.aria-label]="'Open ' + item.title + ' as visitors see it'" title="Open as visitors see it">
+                <ion-icon aria-hidden="true" name="eye-outline"></ion-icon>
+              </a>
+              <button class="action-btn view" (click)="startEdit(item)" [attr.aria-label]="'Edit ' + item.title" title="Edit">
+                <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
+              </button>
+              <button class="action-btn delete" (click)="confirmDelete(item)" [attr.aria-label]="'Delete ' + item.title" title="Delete">
+                <ion-icon aria-hidden="true" name="trash-outline"></ion-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

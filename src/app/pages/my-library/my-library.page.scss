@@ -137,9 +137,37 @@ $accent-color: var(--wiof-teal);
 
     &.blog,
     &.conversation,
-    &.video {
+    &.video,
+    &.voice {
       background: rgba(33, 153, 159, 0.85);
       color: #fff;
+    }
+  }
+
+  // Brand art for an item without a picture: the five element patterns on Teal.
+  .thumb-art {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--wiof-teal-fill) url('/assets/brand/patterns/five-elements-light.svg') center / 260px 260px;
+
+    ion-icon {
+      position: relative;
+      font-size: 44px;
+      padding: 14px;
+      border-radius: 50%;
+      background: var(--wiof-warm-white);
+      color: var(--wiof-teal-text);
+    }
+
+    // The pattern sits behind a Teal veil so it stays a texture.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--wiof-teal-fill) 82%, transparent);
     }
   }
 }
