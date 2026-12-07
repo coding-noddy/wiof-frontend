@@ -528,6 +528,19 @@ $page-padding-mobile:  16px;
     height: 460px;
   }
 
+  // No Voice to show (switched off, or nothing open): the poll alone,
+  // centred at a readable width instead of stretched across the page.
+  // (Wide screens only: in the phone column a 760px basis would be a height.)
+  @media (min-width: 768px) {
+    &:has(app-voice-highlights:empty) {
+      justify-content: center;
+
+      app-polls-widget {
+        flex: 0 1 760px;
+      }
+    }
+  }
+
   @media (max-width: 767px) {
     flex-direction: column;
 

@@ -21,7 +21,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Breaking News**: a lead story and a **More this week** headline list instead of the carousel and ticker. A headline becomes the lead; only the lead's picture or video loads; **More stories** lists four more at a time.
 - **Home sections grouped by what they ask of you**: **Happening now** (Breaking News, to read), then **Have your say** (the weekly poll beside **From Voice**, to act), then your journey and Coffee Conversations, Explore and the calendar.
 - **Brighter banners** on the home page and the five element pages: the artwork shows with a little more colour (15%) and contrast (its own filtered layer; the text isn't filtered), the reading wash behind the text is lighter and ends sooner, and on element pages it carries a faint tint of the element's colour (Teal, Brown or Marigold), so the five pages no longer look alike.
-- **From Voice** is a card beside the poll: each item shows its own image, or its element's icon when it has none, and days left on a petition. Without Voice the poll has the row.
+- **From Voice** is a card beside the poll: each item shows its own image, or its element's icon when it has none, and days left on a petition. Without Voice (switched off, or nothing open) the poll sits alone, centred at a readable width.
 
 ## [9.1.0] - 2026-12-07
 
