@@ -1,0 +1,11 @@
+<aside class="suggest">
+  <span class="suggest-pattern" aria-hidden="true"></span>
+  <div class="suggest-inner">
+    <h2>{{ heading }}</h2>
+    <p>{{ text }}</p>
+    <button type="button" class="suggest-btn" (click)="suggest($event)">
+      <ion-icon aria-hidden="true" name="chatbubble-ellipses-outline"></ion-icon>
+      {{ button }}
+    </button>
+  </div>
+</aside>

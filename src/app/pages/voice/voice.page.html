@@ -161,17 +161,8 @@
       </section>
     }
 
-    <aside class="suggest">
-      <span class="suggest-pattern" aria-hidden="true"></span>
-      <div class="suggest-inner">
-        <h2>Know something we should share?</h2>
-        <p>Tell us about an issue, a local effort or a petition. The team reads every suggestion.</p>
-        <button type="button" class="voice-btn marigold" (click)="suggest($event)">
-          <ion-icon aria-hidden="true" name="chatbubble-ellipses-outline"></ion-icon>
-          Suggest something
-        </button>
-      </div>
-    </aside>
+    <app-suggest-band class="voice-suggest" heading="Know something we should share?"
+      text="Tell us about an issue, a local effort or a petition. The team reads every suggestion."></app-suggest-band>
   </div>
 
   <app-wiof-footer></app-wiof-footer>

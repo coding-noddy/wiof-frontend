@@ -1,27 +1,17 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
 import { Subject, forkJoin, of } from 'rxjs';
 import { catchError, first, switchMap, takeUntil } from 'rxjs/operators';
-import { FeedbackDialogComponent } from 'src/app/components/feedback-dialog/feedback-dialog.component';
-import { JOURNEY_ELEMENTS, preferredElements } from 'src/app/models/Journey';
+import { JOURNEY_ELEMENTS, elementList, preferredElements } from 'src/app/models/Journey';
 import { VoiceItem, VoiceType, isVoiceClosed, itemsForElements } from 'src/app/models/VoiceItem';
 import { AuthService } from 'src/app/services/auth.service';
 import { UserProfileService } from 'src/app/services/user-profile.service';
 import { VoiceService } from 'src/app/services/voice.service';
-
-const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(JOURNEY_ELEMENTS.map((e) => [e.slug, e.name]));
 
 /** "Picked for your elements": a guest, a member who hasn't chosen elements, or the member's picks. */
 export type ForYou =
   | { kind: 'guest' }
   | { kind: 'choose' }
   | { kind: 'picks'; elements: string[]; items: VoiceItem[] };
-
-/** "Waters and Earth", "Air, Energy and Spirit". */
-export function elementList(slugs: string[]): string {
-  const names = slugs.map((s) => ELEMENT_NAMES[s] || s);
-  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
 
 /**
  * WIOF Voice (9.1.0): issues to know about, pass on and speak up for.
@@ -67,8 +57,7 @@ export class VoicePage implements OnInit, OnDestroy {
   constructor(
     private voice: VoiceService,
     private auth: AuthService,
-    private profiles: UserProfileService,
-    private modalCtrl: ModalController
+    private profiles: UserProfileService
   ) {}
 
   ngOnInit(): void {
@@ -180,11 +169,6 @@ export class VoicePage implements OnInit, OnDestroy {
     } catch {
       // Closing the sign-in window is not an error.
     }
-  }
-
-  /** "Know something we should share?": the site's Share feedback form. */
-  suggest(event: MouseEvent): void {
-    void FeedbackDialogComponent.present(this.modalCtrl, event);
   }
 
   ngOnDestroy(): void {

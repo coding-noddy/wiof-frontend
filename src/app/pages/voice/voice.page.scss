@@ -177,40 +177,9 @@
   }
 }
 
-// ── "Know something we should share?" ──────────────────────────────────────
-.suggest {
-  position: relative;
-  overflow: hidden;
+// "Know something we should share?" is the shared app-suggest-band.
+.voice-suggest {
   margin-top: 1rem;
-  border-radius: 22px;
-  background: var(--wiof-teal-fill);
-  color: var(--wiof-warm-white);
-  text-align: center;
-}
-
-.suggest-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: url('/assets/brand/patterns/five-elements-light.svg');
-  background-size: 360px 360px;
-  opacity: 0.13;
-}
-
-.suggest-inner {
-  position: relative;
-  padding: 2rem 1.5rem;
-
-  h2 {
-    margin: 0 0 0.4rem;
-    font-size: 1.35rem;
-    color: var(--wiof-warm-white);
-  }
-
-  p {
-    margin: 0 auto 1.25rem;
-    max-width: 520px;
-    line-height: 1.55;
-  }
 }
 
 .voice-btn {
@@ -234,12 +203,6 @@
     border-color: var(--wiof-warm-grey);
   }
 
-  // The brand's Marigold CTA, on the Teal band.
-  &.marigold {
-    background: var(--wiof-marigold);
-    border-color: var(--wiof-marigold);
-    color: var(--wiof-ink);
-  }
 }
 
 .skeleton {

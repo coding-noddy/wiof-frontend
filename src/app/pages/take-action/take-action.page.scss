@@ -120,11 +120,83 @@
   }
 }
 
-.guest-cta {
-  text-align: center;
-  color: var(--wiof-ink);
-  opacity: 0.75;
+// ── Section labels, "For you" (as on Voice) ───────────────────────────────
+.section-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wiof-brown-text);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.1rem;
+
+  .section-heading {
+    margin: 0;
+  }
+}
+
+.section-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--wiof-teal-text);
+}
+
+.for-you-prompt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 18px;
+  border: 1.5px dashed var(--wiof-teal-fill);
+  background: var(--wiof-warm-white);
+
+  > ion-icon {
+    flex-shrink: 0;
+    font-size: 30px;
+    color: var(--wiof-marigold-text);
+  }
+
+  > div {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+    color: var(--wiof-ink);
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.55;
+    color: var(--wiof-ink);
+  }
+}
+
+.ta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-teal);
+  background: var(--wiof-teal-fill);
+  color: var(--wiof-warm-white);
   font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 @media (max-width: 991px) {

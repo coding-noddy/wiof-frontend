@@ -1,14 +1,16 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
-import { Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, switchMap, takeUntil } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
+import { catchError, distinctUntilChanged, filter, first, map, switchMap, takeUntil } from 'rxjs/operators';
 import { TakeActionDetailComponent } from 'src/app/components/take-action-detail/take-action-detail.component';
 import { ActionItem } from 'src/app/models/ActionItem';
+import { elementList, preferredElements } from 'src/app/models/Journey';
 import { UserAction } from 'src/app/models/UserAction';
 import { ActionService } from 'src/app/services/action.service';
 import { UserActionService } from 'src/app/services/user-action.service';
 import { AuthService } from 'src/app/services/auth.service';
+import { UserProfile, UserProfileService } from 'src/app/services/user-profile.service';
 import { searchItems, searchTerms } from 'src/app/util/text-search';
 
 interface ElementTab {
@@ -21,6 +23,32 @@ interface ElementTab {
  *  manually since LifeElementsComponent's order is a literal array, not an
  *  exported constant. */
 const ELEMENT_TAB_ORDER = ['air', 'energy', 'water', 'earth', 'spirit'];
+
+/** "Picked for your elements": a guest, a member who hasn't chosen elements, or the member's picks. */
+export type ActionsForYou =
+  | { kind: 'guest' }
+  | { kind: 'choose' }
+  | { kind: 'picks'; elements: string[]; actions: ActionItem[] };
+
+/**
+ * Up to `limit` actions in the member's elements that they haven't done yet,
+ * taking turns across the elements (so each one gets a place), featured
+ * actions first within an element. Each action appears once.
+ */
+export function actionsForElements(actions: ActionItem[], elements: string[], doneIds: Set<string>, limit = 4): ActionItem[] {
+  const open = actions.filter((a) => !doneIds.has(a.id!));
+  const byElement = elements.map((el) =>
+    open.filter((a) => (a.elementIds || []).includes(el)).sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured))
+  );
+  const picked: ActionItem[] = [];
+  for (let round = 0; picked.length < limit && byElement.some((list) => list.length > round); round++) {
+    for (const list of byElement) {
+      const action = list[round];
+      if (action && !picked.includes(action) && picked.length < limit) picked.push(action);
+    }
+  }
+  return picked;
+}
 
 @Component({
     selector: 'app-take-action',
@@ -55,6 +83,10 @@ export class TakeActionPage implements OnInit, OnDestroy {
   recentlyCompleted: UserAction[] = [];
   /** Every action the member has completed (the hero's "You've done N"). */
   myCompletedTotal = 0;
+  /** "Picked for your elements"; null until sign-in state is known. */
+  forYou: ActionsForYou | null = null;
+  private profile: UserProfile | null = null;
+  private doneIds = new Set<string>();
 
   constructor(
     private route: ActivatedRoute,
@@ -62,7 +94,8 @@ export class TakeActionPage implements OnInit, OnDestroy {
     private userActionService: UserActionService,
     private authService: AuthService,
     private modalCtrl: ModalController,
-    private router: Router
+    private router: Router,
+    private profiles: UserProfileService
   ) {
     const urlArray = this.route.snapshot['_routerState'].url.split('/');
     this.selectedElement = urlArray[2] || ELEMENT_TAB_ORDER[0];
@@ -76,12 +109,16 @@ export class TakeActionPage implements OnInit, OnDestroy {
       this.buildCategories(actions);
       this.applySearch();
       this.isLoading = false;
+      this.updateForYou();
     });
 
     this.authService.currentUser$.pipe(takeUntil(this.destroy$)).subscribe((user) => {
       this.isAuthenticated = !!user;
       this.userId = user?.uid || null;
+      this.profile = null;
+      this.doneIds = new Set();
       this.loadMyActions();
+      this.loadProfile();
     });
 
     // ?action={id} (Explore next links) opens that action's details.
@@ -180,9 +217,11 @@ export class TakeActionPage implements OnInit, OnDestroy {
     if (!this.isAuthenticated || !this.userId) {
       this.recentlyCompleted = [];
       this.myCompletedTotal = 0;
+      this.updateForYou();
       return;
     }
     this.myActionsLoading = true;
+    let firstHistory = true;
     this.userActionService
       .getUserActionHistory(this.userId)
       .pipe(takeUntil(this.destroy$))
@@ -191,7 +230,50 @@ export class TakeActionPage implements OnInit, OnDestroy {
         const completed = history.filter((h) => h.status === 'COMPLETE');
         this.myCompletedTotal = completed.length;
         this.recentlyCompleted = completed.slice(0, 6);
+        // The picks leave out what was done before the visit, and stay put
+        // while the member marks one done here (no card vanishing mid-tap).
+        if (firstHistory) {
+          firstHistory = false;
+          this.doneIds = new Set(completed.map((c) => c.actionId));
+          this.updateForYou();
+        }
       });
+  }
+
+  /** The member's elements (Settings) decide "Picked for your elements". */
+  private loadProfile(): void {
+    if (!this.userId) return;
+    this.profiles
+      .getProfile(this.userId)
+      .pipe(first(), catchError(() => of(null)), takeUntil(this.destroy$))
+      .subscribe((profile) => {
+        this.profile = profile;
+        this.updateForYou();
+      });
+  }
+
+  private updateForYou(): void {
+    if (!this.isAuthenticated) {
+      this.forYou = { kind: 'guest' };
+      return;
+    }
+    if (!this.profile) return; // still loading
+    const elements = preferredElements(this.profile);
+    this.forYou = elements.length
+      ? { kind: 'picks', elements, actions: actionsForElements(this.allActions, elements, this.doneIds) }
+      : { kind: 'choose' };
+  }
+
+  elementNames(slugs: string[]): string {
+    return elementList(slugs);
+  }
+
+  async signIn(): Promise<void> {
+    try {
+      await this.authService.signInWithGoogle();
+    } catch {
+      // Closing the sign-in window is not an error.
+    }
   }
 
   getActionTitle(actionId: string): string {

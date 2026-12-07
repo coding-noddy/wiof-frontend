@@ -1,3 +1,4 @@
+import { SuggestBandComponent } from './components/suggest-band/suggest-band.component';
 import { PageHeroComponent } from './components/page-hero/page-hero.component';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
@@ -57,6 +58,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 const COMPONENTS = [
   PageHeroComponent,
+  SuggestBandComponent,
   HeaderComponent,
   LifeElementsComponent,
   WiofFooterComponent,

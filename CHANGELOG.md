@@ -33,6 +33,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - My Library and My Journey: an item saved without a picture (a Voice item without an image, or a picture that fails to load) shows the brand art (the five element patterns on Teal, with its icon) instead of a blank grey box; the Voice badge is styled like the others.
 - **One hero band for Voice, Take Action and ClimatEnlighten** (`app-page-hero`): Teal, with all five element patterns, a Warm White eyebrow with a Marigold rule, a headline with a Marigold highlight (large text only: Marigold on Teal is 3.2:1), and live numbers as chips.
   - Take Action: "Small actions. Real change.", with the number of actions and, signed in, how many you've done. The community numbers and the challenge banner follow the band.
+- **Take Action, the Voice way:**
+  - **Picked for your elements**: up to four actions in the member's elements (Settings) that they haven't done, taking turns across the elements, featured first. Members without elements get "See your elements first"; guests get "Make it yours" with Sign in (it replaces the old sign-in note at the bottom).
+  - Section labels above each heading: Start here, Explore, Find your fit, Your progress.
+  - A closing band, "Have an idea for an action?", whose Marigold button opens the Share feedback form. Voice's "Know something we should share?" is the same shared band (`app-suggest-band`).
   - ClimatEnlighten: "Understand the climate. Lead the change.", with upcoming workshops, learning phases and topics; the logo sits on a Warm White plaque, since it is Teal.
 - Voice: the selected element filter keeps its icon (it had turned into a plain white disc).
 - Planet Passport: no page holds more than four stamps. Milestone pages held up to five; five now make three and two.

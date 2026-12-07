@@ -38,6 +38,12 @@ export function preferredElements(profile: Pick<UserProfile, 'preferredElements'
   return JOURNEY_ELEMENTS.map((e) => e.slug).filter((slug) => chosen.has(slug));
 }
 
+/** "Water and Earth", "Air, Energy and Spirit": element slugs as words. */
+export function elementList(slugs: string[]): string {
+  const names = slugs.map((s) => JOURNEY_ELEMENTS.find((e) => e.slug === s)?.name || s);
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 /**
  * Whether to show the welcome after sign-in: not done yet, and no elements
  * chosen (someone who picked elements in Settings already told us).
