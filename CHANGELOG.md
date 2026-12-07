@@ -22,6 +22,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Home sections grouped by what they ask of you**: **Happening now** (Breaking News, to read), then **Have your say** (the weekly poll beside **From Voice**, to act), then your journey and Coffee Conversations, Explore and the calendar.
 - **Brighter banners** on the home page and the five element pages: the artwork shows with a little more colour (15%) and contrast (its own filtered layer; the text isn't filtered), the reading wash behind the text is lighter and ends sooner, and on element pages it carries a faint tint of the element's colour (Teal, Brown or Marigold), so the five pages no longer look alike.
 - **From Voice** is a card beside the poll: each item shows its own image, or its element's icon when it has none, and days left on a petition. Without Voice (switched off, or nothing open) the poll sits alone, centred at a readable width.
+- **Lighter first load**: the favicon (277 KiB, 696px) is now 96px (16 KiB) and the white logo (133 KiB, 2000px) 500px (31 KiB); the home hero image is preloaded, since as a CSS background the browser found it late (it is the page's largest paint). Lighthouse mobile on staging home before this: performance 34 (prod 9.1.0: 26); accessibility, best practices and SEO 100.
 
 ## [9.1.0] - 2026-12-07
 

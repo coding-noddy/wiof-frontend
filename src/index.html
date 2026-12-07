@@ -25,6 +25,9 @@
     <meta property="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <!-- The home hero is the page's largest paint but sits in a CSS background,
+         which the browser only finds once Angular has rendered: fetch it now. -->
+    <link rel="preload" as="image" type="image/webp" href="assets/banners/home-hero.webp" fetchpriority="high" />
 
     <!-- add to homescreen for ios -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
