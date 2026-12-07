@@ -39,13 +39,14 @@
               [attr.aria-label]="label(cell)"
               [attr.title]="label(cell)"
               (click)="pick(cell)">
-              <span class="num">{{ cell.day }}</span>
               @if (cell.occasions.length) {
-                <span class="dots" aria-hidden="true">
-                  @for (o of cell.occasions.slice(0, 3); track o.id) {
-                    <span class="dot"></span>
-                  }
-                </span>
+                <!-- The first occasion's picture fills the day, as before 9.2.0; no background until it has loaded. -->
+                @let photo = cell.occasions[0].image | async;
+                <span class="photo" [style.backgroundImage]="photo ? 'url(' + photo + ')' : null" aria-hidden="true"></span>
+              }
+              <span class="num">{{ cell.day }}</span>
+              @if (cell.occasions.length > 1) {
+                <span class="more" aria-hidden="true">+{{ cell.occasions.length - 1 }}</span>
               }
             </button>
           } @else {
@@ -54,7 +55,7 @@
         }
       </div>
 
-      <p class="month-key"><span class="dot" aria-hidden="true"></span> A day that matters · tap it to see what it is</p>
+      <p class="month-key">Tap a day with a picture to see what it is.</p>
     </div>
 
     <!-- The agenda: this week, or the day picked on the month -->

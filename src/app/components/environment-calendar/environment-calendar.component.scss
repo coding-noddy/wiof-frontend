@@ -1,6 +1,7 @@
 // One card (brand: Warm White, 1.5px border, 18px radius, no shadow). The
 // Brown header bar is the calendar family's documented exception
-// (docs/BRAND_ALIGNMENT.md). Teal marks the days; Marigold only flashes Today.
+// (docs/BRAND_ALIGNMENT.md). Days that matter show their occasion's picture;
+// Teal rings today and the picked day; Marigold only flashes Today.
 :host {
   display: block;
 }
@@ -115,39 +116,79 @@
 
 .cell {
   position: relative;
+  overflow: hidden;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
+  align-items: flex-start;
+  justify-content: flex-start;
   aspect-ratio: 1;
-  max-height: 58px;
+  max-height: 84px;
   width: 100%;
+  padding: 0.3rem;
   border-radius: 12px;
   border: 1.5px solid transparent;
   background: transparent;
   color: var(--wiof-ink);
   font: inherit;
-  padding: 0;
 
   .num {
-    font-size: 0.92rem;
+    position: relative;
+    font-size: 0.88rem;
     font-weight: 600;
     line-height: 1;
+    padding: 0.2rem 0.3rem;
   }
 
-  &.quiet .num {
-    color: var(--wiof-ink-muted);
-    font-weight: 500;
+  &.quiet {
+    align-items: center;
+    justify-content: center;
+
+    .num {
+      color: var(--wiof-ink-muted);
+      font-weight: 500;
+    }
   }
 
+  // A day with an occasion: its picture, the date on a Warm White chip.
   &.has-events {
-    background: color-mix(in srgb, var(--wiof-teal) 9%, var(--wiof-warm-white));
+    background: color-mix(in srgb, var(--wiof-teal) 12%, var(--wiof-warm-white));
     cursor: pointer;
 
-    &:hover {
-      border-color: var(--wiof-teal);
+    .num {
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+      background: var(--wiof-warm-white);
+      font-weight: 700;
     }
+
+    &:hover .photo {
+      transform: scale(1.06);
+    }
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.25s ease;
+  }
+
+  .more {
+    position: absolute;
+    right: 0.3rem;
+    bottom: 0.3rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: var(--wiof-ink);
+    color: var(--wiof-warm-white);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  // Today without an occasion: centred like the other plain days.
+  &.is-today:not(.has-events) {
+    align-items: center;
+    justify-content: center;
   }
 
   &.is-today {
@@ -160,16 +201,31 @@
     }
   }
 
+  // The day shown in the agenda: a thick Teal ring over the picture.
   &.is-picked {
-    background: var(--wiof-teal-fill);
     border-color: var(--wiof-teal-fill);
+    box-shadow: inset 0 0 0 2px var(--wiof-teal-fill);
 
     .num {
+      background: var(--wiof-teal-fill);
       color: var(--wiof-warm-white);
     }
+  }
+}
 
-    .dot {
-      background: var(--wiof-warm-white);
+// Phones: small tiles, so a smaller chip that leaves the picture visible.
+@media (max-width: 599px) {
+  .cell {
+    padding: 0.15rem;
+    border-radius: 10px;
+
+    &.has-events .num {
+      font-size: 0.66rem;
+      padding: 0.1rem 0.28rem;
+    }
+
+    .more {
+      display: none;
     }
   }
 }
@@ -181,23 +237,7 @@ button.cell:focus-visible,
   outline-offset: 2px;
 }
 
-.dots {
-  display: flex;
-  gap: 3px;
-}
-
-.dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--wiof-teal-fill);
-}
-
 .month-key {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
   margin: 0.9rem 0 0;
   font-size: 0.78rem;
   color: var(--wiof-ink-muted);

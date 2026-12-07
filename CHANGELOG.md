@@ -13,9 +13,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 - **Environment Calendar is one card** (`app-environment-calendar`, replacing `app-env-calender` + `app-env-calendar-agenda`):
-  - The month on the left: plain dates, a Teal dot on each day that matters, today ringed. No photo tiles.
+  - The month on the left: each day that matters shows its occasion's picture, with the date on a Warm White chip and "+1" when a day has more than one; today and the picked day are ringed in Teal.
   - The agenda on the right: **Today**, **Tomorrow** and **Later this week**, each occasion with its picture; tapping one opens the calendar's modal at that occasion.
-  - Tapping a dotted day shows that day in the agenda ("This week" goes back). Days with occasions are buttons with a spoken label.
+  - Tapping a day with a picture shows that day in the agenda ("This week" goes back). Days with occasions are buttons with a spoken label.
   - Phones: the agenda first, the month behind **See the month**.
   - The Brown header bar stays (the calendar's documented exception); the old "Environment Calender" spelling is gone.
 - **Breaking News**: a lead story and a **More this week** headline list instead of the carousel and ticker. A headline becomes the lead; only the lead's picture or video loads; **More stories** lists four more at a time.

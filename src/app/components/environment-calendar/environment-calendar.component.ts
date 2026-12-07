@@ -11,7 +11,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 /**
  * The home page's Environment Calendar (9.2.0): one card. The month on the
- * left, with a dot on each day that has an occasion; the agenda on the
+ * left, each day that has an occasion showing its picture; the agenda on the
  * right: Today, Tomorrow and Later this week, or the day picked on the
  * month. An occasion opens the calendar's own modal (fact, source, matches).
  * On phones the agenda comes first and the month folds away.
