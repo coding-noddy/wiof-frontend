@@ -7,6 +7,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.0] - 2026-12-07
+
+Home page: Welcome back. Hosting only (no rules, indexes or functions).
+
+### Changed
+- **Members see Welcome back near the top**, right after the five elements, instead of below the news and the poll. Guests keep the sign-in invite further down, so it doesn't push the day's content away.
+- **Your Passport** in Welcome back: the stamps earned so far and the one closest to earning ("Next: Earthrise, 4 of 5", with its progress bar), live; it opens the Passport at that stamp.
+- **Streak** beside the greeting ("6-day streak", Marigold tint, text in its 5.4:1 shade) from two days in a row; the guest invite already promised it.
+
 ## [9.2.0] - 2026-12-07
 
 **Home page, reorganised.** Hosting only.

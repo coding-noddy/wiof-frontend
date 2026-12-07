@@ -16,6 +16,8 @@ import { ActionItem } from 'src/app/models/ActionItem';
 import { FOLLOW_UP_LATER_KEY, pickFollowUp } from 'src/app/models/FollowUp';
 import { toCalendarDay } from 'src/app/services/activity.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
+import { PassportService } from 'src/app/services/passport.service';
+import { buildStamps, PassportGlance, passportGlance } from 'src/app/models/Passport';
 
 interface LastActivity {
   type: 'blog' | 'video';
@@ -65,6 +67,13 @@ export class HomeJourneyPanelComponent implements OnInit, OnDestroy {
   sheet: 'steps' | 'next' | null = null;
   /** "3 of 5" for the first-steps line; null once they're done or hidden. */
   stepsGlance$: Observable<{ done: number; total: number } | null> = of(null);
+  /**
+   * Welcome back (9.3.0): the Passport's stamps and the closest one to earn,
+   * live, so a stamp earned elsewhere shows on return. Null without a catalogue.
+   */
+  passport$: Observable<PassportGlance | null> = of(null);
+  /** Days in a row, shown from two (one day isn't a streak yet); 0 hides it. */
+  streak$: Observable<number> = of(0);
 
   get pickCount(): number {
     return (this.nextForYou?.read.length || 0) + (this.nextForYou?.act.length || 0);
@@ -91,7 +100,8 @@ export class HomeJourneyPanelComponent implements OnInit, OnDestroy {
     private userProfileService: UserProfileService,
     private blogService: BlogService,
     private nextForYouService: NextForYouService,
-    private uiUtil: UiUtilService
+    private uiUtil: UiUtilService,
+    private passportService: PassportService
   ) {}
 
   /** "Did you try it?" (8.15.0, models/FollowUp.ts): an action started on an earlier day. */
@@ -152,8 +162,17 @@ export class HomeJourneyPanelComponent implements OnInit, OnDestroy {
               return showFirstSteps(profile, steps) ? { done: steps.filter((s) => s.done).length, total: steps.length } : null;
             })
           );
+          this.passport$ = combineLatest([
+            this.passportService.stampDefs(),
+            this.passportService.stamps(user.uid),
+            this.metrics$,
+            this.profile$
+          ]).pipe(map(([defs, records, metrics, profile]) => (defs.length ? passportGlance(buildStamps(defs, records, { metrics, profile })) : null)));
+          this.streak$ = this.profile$.pipe(map((profile) => ((profile?.currentStreak || 0) >= 2 ? profile!.currentStreak : 0)));
           this.loadJourney(user.uid);
         } else {
+          this.passport$ = of(null);
+          this.streak$ = of(0);
           this.isLoading = false;
         }
       });
