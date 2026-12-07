@@ -1,20 +1,23 @@
 <app-header></app-header>
 <ion-content class="take-action-wrapper">
-  <div class="page-breadcrumb-bar">
-    <div class="breadcrumb">
-      <a routerLink="/home">Home</a>
-      <span class="sep">/</span>
-      <span class="current">Take Action</span>
-    </div>
-  </div>
-
-  <section class="hub-hero">
-    <p class="eyebrow">Protect Through Action</p>
-    <h1 class="take-action-title">Small actions, meaningful change</h1>
-    <p class="hub-intro">
-      Browse what WIOF's community is doing for the planet, pick something you can do today,
-      and track your own progress over time.
+  <app-page-hero crumb="Take Action" eyebrow="Protect through action">
+    <h1 class="page-hero-title">Small actions. <span class="page-hero-highlight">Real change.</span></h1>
+    <p class="page-hero-intro">
+      See what the WIOF family is doing for the planet, pick something you can do today,
+      and watch your own impact grow.
     </p>
+    @if (!isLoading && allActions.length) {
+      <ul class="page-hero-stats" aria-label="Take Action at a glance">
+        <li><strong>{{ allActions.length }}</strong> {{ allActions.length === 1 ? 'action' : 'actions' }} to try</li>
+        <li><strong>5</strong> elements</li>
+        @if (isAuthenticated && myCompletedTotal) {
+          <li class="mine"><ion-icon aria-hidden="true" name="checkmark-circle"></ion-icon> You've done <strong>{{ myCompletedTotal }}</strong></li>
+        }
+      </ul>
+    }
+  </app-page-hero>
+
+  <section class="hub-lead">
     <app-community-impact></app-community-impact>
     <!-- Planet Passport challenges: open now, or opening within 7 days. -->
     <app-challenge-banner></app-challenge-banner>

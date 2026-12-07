@@ -14,10 +14,13 @@ import { BadgeShareService } from 'src/app/services/badge-share.service';
 import { PassportHolder, PassportService } from 'src/app/services/passport.service';
 import { UserProfile, UserProfileService } from 'src/app/services/user-profile.service';
 
-/** The most stamps one page holds (two rows of two, so each stays large); more go on to another page. */
+/**
+ * The most stamps any page holds: four (two rows of two), so each stays large
+ * enough to read. A product rule for every page of the book: more go on to another page.
+ */
 const STAMPS_PER_PAGE = 4;
-/** Milestone pages hold up to five (three, then two, smaller), split evenly: six make three and three. */
-const MILESTONES_PER_PAGE = 5;
+/** Milestone pages follow the same rule, split evenly: five make three and two, six make three and three. */
+const MILESTONES_PER_PAGE = STAMPS_PER_PAGE;
 /** Milestone pages, one shape each (Earthrise shares the triangles' page). */
 const MILESTONE_GROUPS: { levels: number[]; sub: string }[] = [
   { levels: [0, 3], sub: '● ▲' }, { levels: [4], sub: '■' }, { levels: [5], sub: '⬟' }, { levels: [6], sub: '⬢' },
@@ -440,7 +443,7 @@ export class PassportPage implements OnInit, OnDestroy {
       { kind: 'cover', label: 'Cover' },
       { kind: 'inside', label: 'Inside cover' },
       { kind: 'identity', label: 'Holder' },
-      // One shape per page (or more pages, when it has more than five), so each stamp stays large.
+      // One shape per page (or more pages, when it has more than four), so each stamp stays large.
       ...MILESTONE_GROUPS.flatMap((g, i) => Array.from({ length: milestonePages[i] || 0 }, (_, part) => ({
         kind: 'milestones' as const, levels: g.levels, part, parts: milestonePages[i],
         sub: part ? `${g.sub} · ${part + 1}` : g.sub, label: 'Milestones'
@@ -627,13 +630,15 @@ export class PassportPage implements OnInit, OnDestroy {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1200;
     const wasSpread = this.spread;
     this.spread = w >= 900;
-    // The whole book and its controls should fit the window's height too (short laptop
-    // and tablet screens): leave room for the site header and the page-turn controls.
+    // The book fills the window's height below the site header, so the stamps are big
+    // enough to read on a small laptop without zooming; the page-turn controls may sit
+    // just below it (a short scroll), and arrows, swipe and drag turn pages too.
     const h = typeof window !== 'undefined' ? window.innerHeight : 900;
     // The site header stays on screen above the scrolling page.
     const header = typeof document !== 'undefined' ? document.querySelector('app-header')?.getBoundingClientRect().height || 64 : 64;
-    const byHeight = Math.max(220, (h - header - 190) / 1.42);
-    const byWidth = this.spread ? Math.min(430, (w - 96) / 2) : Math.min(400, w - 32);
+    const byHeight = Math.max(260, (h - header - 48) / 1.42);
+    // 480px a page at most, so the open book (960px) clears the desk stamps beside it.
+    const byWidth = this.spread ? Math.min(480, (w - 96) / 2) : Math.min(400, w - 32);
     this.pageWidth = Math.floor(Math.min(byWidth, byHeight));
     if (wasSpread !== this.spread) {
       // Keep roughly the same place in the book when the layout changes.

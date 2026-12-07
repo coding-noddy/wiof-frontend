@@ -84,7 +84,15 @@
                           [src]="imgUrl"
                           [alt]="item.contentTitle"
                           loading="lazy"
+                          (error)="item.imageLoadFailed = true"
+                          [hidden]="item.imageLoadFailed"
                           />
+                      }
+                      <!-- No picture (a Voice item without an image, or one that failed): the brand art instead. -->
+                      @if (!item.contentThumbnail || item.imageLoadFailed) {
+                        <div class="thumb-art" aria-hidden="true">
+                          <ion-icon [name]="item.contentType === 'voice' ? 'megaphone-outline' : 'leaf-outline'"></ion-icon>
+                        </div>
                       }
                       <span class="content-type-badge" [ngClass]="item.contentType">
                         {{ typeLabel(item) }}

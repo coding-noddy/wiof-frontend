@@ -59,6 +59,26 @@
         </ul>
       </section>
 
+      <section class="ceremony-card" aria-labelledby="voice-title">
+        <h2 class="setting-title" id="voice-title">Voice in the menu</h2>
+        <div class="ceremony-status-row">
+          <span class="status-badge" [ngClass]="voiceMenu ? 'published' : 'inactive'">
+            {{ voiceMenu ? 'On — Voice is in the menu' : 'Off — not in the menu' }}
+          </span>
+          <button class="btn-primary ceremony-toggle" [class.ceremony-toggle--off]="voiceMenu" (click)="toggleVoiceMenu()" [disabled]="savingVoice">
+            <ion-icon aria-hidden="true" name="power-outline"></ion-icon>
+            {{ savingVoice ? 'Saving…' : (voiceMenu ? 'Turn off' : 'Turn on') }}
+          </button>
+        </div>
+        @if (voiceError) {
+          <p class="ceremony-error" role="alert">{{ voiceError }}</p>
+        }
+        <ul class="ceremony-notes">
+          <li>Adds "Voice" to the header and the mobile menu. Visitors see it on their next page load.</li>
+          <li>The page (<a routerLink="/voice">/voice</a>) and shared links work either way, so you can check it before turning this on.</li>
+        </ul>
+      </section>
+
       <section class="ceremony-card" aria-labelledby="community-title">
         <h2 class="setting-title" id="community-title">Together this month</h2>
         <form class="members-form" (ngSubmit)="saveMinMembers()">

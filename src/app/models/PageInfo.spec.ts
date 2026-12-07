@@ -18,6 +18,8 @@ describe('Page info (titles and GA page groups)', () => {
       ['/element/earth/take-action?action=leak', 'take_action', 'earth', 'Earth · Take Action'],
       ['/element/spirit', 'element', 'spirit', 'Spirit'],
       ['/take-action', 'take_action', null, 'Take Action'],
+      ['/voice', 'voice', null, 'Voice'],
+      ['/voice/abc123', 'voice', null, 'Voice'],
       ['/my-journey', 'my_journey', null, 'My Journey'],
       ['/passport?demo=1', 'passport', null, 'Planet Passport'],
       ['/my-feedback/123', 'my_feedback', null, 'My Feedback'],
@@ -32,6 +34,8 @@ describe('Page info (titles and GA page groups)', () => {
       expect([p.group, p.element, p.title]).withContext(url).toEqual([group, element, title]);
     }
     expect(pageInfo('/element/water/blog/x').waitsForContent).toBeTrue();
+    expect(pageInfo('/voice/abc123').waitsForContent).toBeTrue();
+    expect(pageInfo('/voice').waitsForContent).toBeFalse();
     expect(pageInfo('/element/water/blog/x?a=1#top').path).toBe('/element/water/blog/x');
     expect(pageInfo('/').path).toBe('/home');
   });

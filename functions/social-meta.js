@@ -81,4 +81,22 @@ function conversationMeta(cc, fallbackImage) {
   };
 }
 
-module.exports = { escapeHtml, stripHtml, metaHtml, conversationMeta };
+const STORAGE_URL = /^https:\/\/firebasestorage\.googleapis\.com\//;
+
+/**
+ * A WIOF Voice item's preview fields (/voice/:id, 9.1.0): its title, summary
+ * and image; a petition names who runs it. Only Storage images are used.
+ */
+function voiceMeta(item, fallbackImage) {
+  const organiser = String(item.organiser || '').trim();
+  const image = String(item.imageUrl || '');
+  return {
+    title: item.title,
+    description: String(item.summary || '').replace(/\s+/g, ' ').trim().slice(0, 300) || undefined,
+    author: item.type === 'petition' && organiser ? organiser : 'WIOF',
+    imageUrl: STORAGE_URL.test(image) ? image : fallbackImage,
+    type: 'article'
+  };
+}
+
+module.exports = { escapeHtml, stripHtml, metaHtml, conversationMeta, voiceMeta };

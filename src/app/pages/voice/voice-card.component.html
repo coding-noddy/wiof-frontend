@@ -1,0 +1,79 @@
+<article class="voice-card" [ngClass]="'variant-' + variant" [class.is-closed]="closed" [class.petition]="item.type === 'petition'">
+  <div class="card-art" [ngClass]="'element-' + (item.element || 'none')">
+    @if (item.imageUrl) {
+      <img [src]="item.imageUrl" alt="" loading="lazy" />
+    } @else {
+      <span class="card-pattern" [style.background-image]="'url(/assets/brand/patterns/' + pattern + '.svg)'" aria-hidden="true"></span>
+      @if (item.element) {
+        <img class="card-art-icon" [src]="'/assets/icons/icon_' + item.element + '.svg'" alt="" />
+      } @else {
+        <ion-icon class="card-art-ion" aria-hidden="true" [name]="item.type === 'petition' ? 'megaphone-outline' : 'leaf-outline'"></ion-icon>
+      }
+    }
+    @if (!closed && leftLabel) {
+      <span class="days-left" [class.urgent]="urgent">
+        <ion-icon aria-hidden="true" name="time-outline"></ion-icon> {{ leftLabel }}
+      </span>
+    }
+  </div>
+
+  <div class="card-body">
+    <p class="card-eyebrow">
+      <span class="type-tag" [class.petition]="item.type === 'petition'">{{ typeLabel }}</span>
+      @if (elementName) {
+        <span class="element-tag">
+          <img [src]="'/assets/icons/icon_' + item.element + '.svg'" alt="" />
+          {{ elementName }}
+        </span>
+      }
+    </p>
+    <h3 class="card-title">
+      <a [routerLink]="['/voice', item.id]" class="stretched-link">{{ item.title }}</a>
+    </h3>
+    <p class="card-summary">{{ item.summary }}</p>
+
+    @if (item.type === 'petition') {
+      <p class="card-owner">Run by {{ item.organiser }}</p>
+    }
+
+    @if (variant === 'petition' && !closed) {
+      <div class="card-action">
+        @if (item.actionKind === 'link' && actionHost) {
+          <a class="sign-btn" [href]="item.actionUrl" target="_blank" rel="noopener noreferrer" (click)="onAction()">
+            Sign on {{ actionHost }}
+            <ion-icon aria-hidden="true" name="open-outline"></ion-icon>
+            <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        }
+        @if (item.actionKind === 'email') {
+          <a class="sign-btn" [href]="mailto" (click)="onAction()">
+            <ion-icon aria-hidden="true" name="mail-outline"></ion-icon>
+            Write the email
+          </a>
+        }
+      </div>
+    }
+
+    <div class="card-foot">
+      <span class="card-date">
+        @if (closesOn) {
+          {{ closed ? 'Closed' : 'Closes' }} {{ closesOn | date: 'd MMM' }}
+        } @else if (publishedOn) {
+          {{ publishedOn | date: 'd MMM y' }}
+        }
+      </span>
+      @if (item.type === 'post' && likes) {
+        <span class="card-likes">
+          <ion-icon aria-hidden="true" name="thumbs-up"></ion-icon>
+          {{ likes }}<span class="visually-hidden"> {{ likes === 1 ? 'like' : 'likes' }}</span>
+        </span>
+      }
+      <app-bookmark-icon class="card-save"
+        [contentId]="item.id"
+        contentType="voice"
+        [contentTitle]="item.title"
+        [contentThumbnail]="item.imageUrl">
+      </app-bookmark-icon>
+    </div>
+  </div>
+</article>

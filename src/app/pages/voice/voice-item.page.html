@@ -1,0 +1,170 @@
+<app-header></app-header>
+<ion-content>
+  @if (view$ | async; as view) {
+    @if (view === 'missing') {
+      <div class="voice-missing">
+        <h1>This isn't here any more</h1>
+        <p>It may have been moved or removed.</p>
+        <a routerLink="/voice" class="voice-home-link">See everything in Voice</a>
+      </div>
+    } @else {
+      <div class="page-breadcrumb-bar">
+        <div class="breadcrumb">
+          <a routerLink="/home">Home</a>
+          <span class="sep">/</span>
+          <a routerLink="/voice">Voice</a>
+          <span class="sep">/</span>
+          <span class="current">{{ view.typeLabel }}</span>
+        </div>
+      </div>
+
+      <article class="voice-item">
+        @if (!view.item.published) {
+          <p class="draft-banner" role="status">
+            <ion-icon aria-hidden="true" name="eye-off-outline"></ion-icon>
+            Draft: only admins can see this page.
+          </p>
+        }
+
+        <p class="voice-eyebrow">
+          <span class="type-tag" [class.petition]="view.item.type === 'petition'">{{ view.typeLabel }}</span>
+          @if (view.elementName) {
+            <a [routerLink]="['/element', view.item.element]">{{ view.elementName }}</a>
+          }
+        </p>
+        <h1 class="voice-title">{{ view.item.title }}</h1>
+
+        <div class="voice-meta-row">
+          <p class="voice-date">
+            @if (view.closesOn) {
+              {{ view.closed ? 'Closed' : 'Closes' }} {{ view.closesOn | date: 'EEEE, d MMMM y' }}
+            } @else if (view.publishedOn) {
+              {{ view.publishedOn | date: 'd MMMM y' }}
+            }
+          </p>
+          <div class="voice-actions">
+            @if (view.item.type === 'post' && view.item.published) {
+              <app-voice-like-button [itemId]="view.item.id" [itemTitle]="view.item.title"></app-voice-like-button>
+            }
+            <button type="button" class="share-btn" (click)="share(view)">
+              <ion-icon aria-hidden="true" name="share-social-outline"></ion-icon>
+              Share
+            </button>
+            @if (view.item.published) {
+              <app-bookmark-icon
+                [contentId]="view.item.id"
+                contentType="voice"
+                [contentTitle]="view.item.title"
+                [contentThumbnail]="view.item.imageUrl">
+              </app-bookmark-icon>
+            }
+          </div>
+        </div>
+
+        @if (view.item.imageUrl) {
+          <img class="voice-image" [src]="view.item.imageUrl" alt="" />
+        } @else {
+          <div class="voice-art" [ngClass]="'element-' + (view.item.element || 'none')" aria-hidden="true">
+            <span class="voice-art-pattern" [style.background-image]="'url(/assets/brand/patterns/' + view.pattern + '.svg)'"></span>
+            @if (view.item.element) {
+              <img class="voice-art-icon" [src]="'/assets/icons/icon_' + view.item.element + '.svg'" alt="" />
+            } @else {
+              <ion-icon class="voice-art-icon" [name]="view.item.type === 'petition' ? 'megaphone-outline' : 'leaf-outline'"></ion-icon>
+            }
+          </div>
+        }
+
+        <p class="voice-summary">{{ view.item.summary }}</p>
+        @if (view.item.body) {
+          <p class="voice-text">{{ view.item.body }}</p>
+        }
+
+        @if (view.sourceHost) {
+          <p class="voice-source">
+            Source:
+            <a [href]="view.item.sourceUrl" target="_blank" rel="noopener noreferrer" (click)="onSource(view)">
+              {{ view.item.sourceName || view.sourceHost }}
+              <ion-icon aria-hidden="true" name="open-outline"></ion-icon>
+              <span class="visually-hidden">(opens {{ view.sourceHost }} in a new tab)</span>
+            </a>
+          </p>
+        } @else if (view.item.sourceName) {
+          <p class="voice-source">Source: {{ view.item.sourceName }}</p>
+        }
+
+        @if (view.item.type === 'petition') {
+          <section class="petition-box" aria-labelledby="petition-heading">
+            <h2 id="petition-heading">
+              {{ view.closed ? 'This petition has closed' : (view.item.actionKind === 'email' ? 'Write to them' : 'Add your name') }}
+            </h2>
+            <p class="petition-owner">Run by {{ view.item.organiser }}, not by WIOF.</p>
+
+            @if (!view.closed) {
+              @if (view.item.actionKind === 'link' && view.actionHost) {
+                <a class="voice-btn" [href]="view.item.actionUrl" target="_blank" rel="noopener noreferrer" (click)="onAction(view)">
+                  Sign on {{ view.actionHost }}
+                  <ion-icon aria-hidden="true" name="open-outline"></ion-icon>
+                  <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+                <p class="petition-note">Opens {{ view.actionHost }}. Signing happens there, under its own privacy policy.</p>
+              }
+
+              @if (view.item.actionKind === 'email') {
+                <p class="petition-note">
+                  Your email app opens with the text below filled in. Change anything you like, then send it yourself.
+                </p>
+                <div class="petition-actions">
+                  <a class="voice-btn" [href]="view.mailto" (click)="onAction(view)">
+                    <ion-icon aria-hidden="true" name="mail-outline"></ion-icon>
+                    Write the email
+                  </a>
+                  <button type="button" class="voice-btn secondary" (click)="copyEmail(view)">
+                    <ion-icon aria-hidden="true" name="copy-outline"></ion-icon>
+                    Copy the text
+                  </button>
+                </div>
+                <details class="email-preview">
+                  <summary>See the email</summary>
+                  <dl>
+                    <dt>To</dt>
+                    <dd>{{ view.item.emailTo }}</dd>
+                    <dt>Subject</dt>
+                    <dd>{{ view.item.emailSubject }}</dd>
+                  </dl>
+                  <p class="email-body">{{ view.item.emailBody }}</p>
+                </details>
+              }
+            }
+          </section>
+        }
+
+        <aside class="suggest">
+          <p>Know something we should share?</p>
+          <button type="button" class="link-btn" (click)="suggest($event)">Suggest something</button>
+        </aside>
+      </article>
+
+      @if (more$ | async; as more) {
+        @if (more.length) {
+          <section class="voice-more" aria-labelledby="voice-more-heading">
+            <div class="voice-more-head">
+              <h2 id="voice-more-heading">More from Voice</h2>
+              <a routerLink="/voice">See all</a>
+            </div>
+            <div class="voice-more-grid">
+              @for (item of more; track item.id) {
+                <app-voice-card [item]="item" [likes]="likes[item.id!] || 0"></app-voice-card>
+              }
+            </div>
+          </section>
+        }
+      }
+    }
+  } @else {
+    <div class="voice-loading" aria-hidden="true">
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-text"></div>
+    </div>
+  }
+  <app-wiof-footer></app-wiof-footer>
+</ion-content>

@@ -322,7 +322,11 @@ service cloud.firestore {
         // Planet Passport v1: the server awards stamps only while this is true.
         || (settingId == 'passport'
           && request.resource.data.keys().hasOnly(['awardsEnabled'])
-          && request.resource.data.awardsEnabled is bool));
+          && request.resource.data.awardsEnabled is bool)
+        // WIOF Voice (9.1.0): whether the header and mobile menu link to /voice.
+        || (settingId == 'voice'
+          && request.resource.data.keys().hasOnly(['menuEnabled'])
+          && request.resource.data.menuEnabled is bool));
       allow delete: if isAdmin();
     }
 
@@ -403,6 +407,97 @@ service cloud.firestore {
           && d.posterUrl is string && d.posterUrl.matches('^https://firebasestorage[.]googleapis[.]com/.*')
           && d.published is bool;
       }
+    }
+
+    // WIOF Voice (9.1.0, docs/VOICE_PROPOSAL.md): posts and petitions written
+    // by admins. The public reads published items only, so a public list
+    // query must filter on published == true. A petition only links out (a
+    // web link or an email the visitor sends), so every link and address is
+    // checked: http(s) only, a real-looking host, no spaces. Fields that don't
+    // belong to the type must be empty.
+
+    match /voice_items/{itemId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && isValidVoiceItem(request.resource.data);
+      allow delete: if isAdmin();
+
+      // Same checks as src/app/models/VoiceItem.ts.
+      function isVoiceLink(u) {
+        return u is string && u.size() <= 2000
+          && u.matches('^https?://[A-Za-z0-9-]+([.][A-Za-z0-9-]+)+(:[0-9]+)?([/?#][^ ]*)?$');
+      }
+
+      function isVoiceEmail(e) {
+        return e is string && e.size() <= 254
+          && e.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+([.][A-Za-z0-9-]+)+$');
+      }
+
+      function hasNoPetition(d) {
+        return d.organiser == '' && d.actionKind == '' && d.actionUrl == ''
+          && d.emailTo == '' && d.emailSubject == '' && d.emailBody == '' && d.closesOn == '';
+      }
+
+      function isValidPetition(d) {
+        return d.organiser.size() > 0
+          && ((d.actionKind == 'link' && isVoiceLink(d.actionUrl)
+                && d.emailTo == '' && d.emailSubject == '' && d.emailBody == '')
+            || (d.actionKind == 'email' && d.actionUrl == '' && isVoiceEmail(d.emailTo)
+                && d.emailSubject.size() > 0 && d.emailBody.size() > 0));
+      }
+
+      function isValidVoiceItem(d) {
+        return d.keys().hasOnly(['type', 'title', 'summary', 'body', 'element', 'imageName', 'imageUrl',
+                                 'sourceName', 'sourceUrl', 'organiser', 'actionKind', 'actionUrl',
+                                 'emailTo', 'emailSubject', 'emailBody', 'closesOn', 'published',
+                                 'publishedAt', 'updatedAt', 'updatedBy'])
+          && d.type in ['post', 'petition']
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+          && d.summary is string && d.summary.size() > 0 && d.summary.size() <= 280
+          && d.body is string && d.body.size() <= 2000
+          && d.element in ['', 'air', 'water', 'earth', 'energy', 'spirit']
+          && d.imageName is string && d.imageName.size() <= 200
+          && d.imageUrl is string
+          && (d.imageUrl == '' || d.imageUrl.matches('^https://firebasestorage[.]googleapis[.]com/.*'))
+          && ((d.imageName == '') == (d.imageUrl == ''))
+          && d.sourceName is string && d.sourceName.size() <= 80
+          && d.sourceUrl is string && (d.sourceUrl == '' || isVoiceLink(d.sourceUrl))
+          && d.organiser is string && d.organiser.size() <= 80
+          && d.actionKind is string && d.actionUrl is string && d.emailTo is string
+          && d.emailSubject is string && d.emailSubject.size() <= 150
+          && d.emailBody is string && d.emailBody.size() <= 1500
+          // '' or 'YYYY-MM-DD': a petition closes at the end of that day (IST).
+          && d.closesOn is string && d.closesOn.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+          && ((d.type == 'post' && hasNoPetition(d)) || (d.type == 'petition' && isValidPetition(d)))
+          && d.published is bool
+          && (!('publishedAt' in d) || d.publishedAt == null || d.publishedAt is timestamp)
+          && (!('updatedBy' in d) || (d.updatedBy is string && d.updatedBy.size() <= 320));
+      }
+    }
+
+    // Voice likes (9.1.0): signed-in members like published posts (not
+    // petitions: a count there would read like signatures). One doc per
+    // member and post, {itemId}_{uid}, so nobody can like twice. A member
+    // reads, creates and deletes only their own; `resource == null` lets the
+    // page ask "have I liked this?" before there is a like.
+    match /voice_likes/{likeId} {
+      allow read: if isAuthenticated()
+        && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasOnly(['itemId', 'userId', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.itemId is string
+        && likeId == request.resource.data.itemId + '_' + request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/voice_items/$(request.resource.data.itemId)).data.published == true
+        && get(/databases/$(database)/documents/voice_items/$(request.resource.data.itemId)).data.type == 'post';
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Each post's like count: public, written only by onVoiceLikeWritten.
+    match /voice_like_counts/{itemId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // ─── Take Action ────────────────────────────────────────────────────────

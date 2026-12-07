@@ -129,6 +129,29 @@ export class AnalyticsService {
     this.log('badge_shared', { stamp_id: stampId, method });
   }
 
+  /**
+   * A tap on a Voice item's action (9.1.0): the outside petition link, the
+   * email button or "Copy the text". Taps only: signing happens elsewhere,
+   * so this is never a signature count.
+   */
+  logVoiceAction(itemId: string, method: 'link' | 'email' | 'copy'): void {
+    this.log('voice_action', { content_id: itemId, method });
+  }
+
+  /** A like or unlike on a Voice post. */
+  logVoiceLiked(itemId: string, liked: boolean): void {
+    this.log(liked ? 'voice_liked' : 'voice_unliked', { content_id: itemId });
+  }
+
+  /** "Share" on a Voice item, and taps on its source link. */
+  logVoiceShared(itemId: string): void {
+    this.log('voice_shared', { content_id: itemId });
+  }
+
+  logVoiceSourceOpened(itemId: string): void {
+    this.log('voice_source_opened', { content_id: itemId });
+  }
+
   /** "Share my impact" (8.17.0): which period, and whether the share sheet or a download was used. */
   logImpactShared(period: 'month' | 'total', method: 'share' | 'download'): void {
     this.log('impact_shared', { period, method });

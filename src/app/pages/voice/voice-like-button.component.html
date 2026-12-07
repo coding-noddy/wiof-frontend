@@ -1,0 +1,21 @@
+<div class="like-wrap">
+  <button type="button" class="like-btn" [class.liked]="liked" [disabled]="busy"
+    [attr.aria-pressed]="liked" [attr.aria-label]="label" (click)="toggle()">
+    <ion-icon aria-hidden="true" [name]="liked ? 'thumbs-up' : 'thumbs-up-outline'"></ion-icon>
+    <span>{{ liked ? 'Liked' : 'Like' }}</span>
+    @if (count > 0) {
+      <span class="like-count" aria-hidden="true">{{ count }}</span>
+    }
+  </button>
+  @if (showSignIn) {
+    <div class="like-signin" role="status">
+      <span>Sign in to like posts.</span>
+      <button type="button" class="like-signin-btn" (click)="signIn()">
+        <ion-icon aria-hidden="true" name="logo-google"></ion-icon> Continue with Google
+      </button>
+      <button type="button" class="like-signin-close" aria-label="Close" (click)="showSignIn = false">
+        <ion-icon aria-hidden="true" name="close-outline"></ion-icon>
+      </button>
+    </div>
+  }
+</div>

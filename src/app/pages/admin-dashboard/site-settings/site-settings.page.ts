@@ -26,6 +26,10 @@ export class SiteSettingsPage implements OnInit {
   savingAwards = false;
   awardsError = '';
 
+  voiceMenu = false;
+  savingVoice = false;
+  voiceError = '';
+
   minMembers: number | null = null;
   savingMembers = false;
   membersMessage = '';
@@ -43,12 +47,13 @@ export class SiteSettingsPage implements OnInit {
   async loadData(): Promise<void> {
     this.isLoading = true;
     this.loadError = false;
-    this.awardsError = this.membersMessage = this.saveError = '';
+    this.awardsError = this.membersMessage = this.saveError = this.voiceError = '';
     try {
-      [this.setting, this.awardsEnabled, this.minMembers] = await Promise.all([
+      [this.setting, this.awardsEnabled, this.minMembers, this.voiceMenu] = await Promise.all([
         firstValueFrom(this.launchCeremony.getSetting()),
         this.settings.passportAwardsEnabled(),
-        this.settings.communityMinMembers()
+        this.settings.communityMinMembers(),
+        this.settings.voiceMenuEnabled()
       ]);
     } catch {
       this.loadError = true;
@@ -83,6 +88,24 @@ export class SiteSettingsPage implements OnInit {
       this.awardsError = SAVE_ERROR;
     } finally {
       this.savingAwards = false;
+    }
+  }
+
+  /** The Voice link in the header and mobile menu. No confirmation: it only shows or hides a link. */
+  async toggleVoiceMenu(): Promise<void> {
+    if (this.savingVoice) {
+      return;
+    }
+    const next = !this.voiceMenu;
+    this.savingVoice = true;
+    this.voiceError = '';
+    try {
+      await this.settings.setVoiceMenuEnabled(next);
+      this.voiceMenu = next;
+    } catch {
+      this.voiceError = SAVE_ERROR;
+    } finally {
+      this.savingVoice = false;
     }
   }
 

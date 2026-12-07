@@ -104,7 +104,7 @@ async function getBlog(blogParam) {
 }
 
 const { ALLOWED_PLAYLISTS, cachedPlaylist } = require('./youtube-cache');
-const { metaHtml, conversationMeta } = require('./social-meta');
+const { metaHtml, conversationMeta, voiceMeta } = require('./social-meta');
 
 /** A story's preview (escaped: see social-meta.js). */
 function generateMetaHtml(blog, imageUrl, originalUrl) {
@@ -483,6 +483,8 @@ exports.resetEngagementData = functions
       await db.collection('passport_holders').doc(uid).delete();
     }
     const deletedSavedContentCount = await deleteAllOwnedBy('user_saved_content', uid);
+    // Voice likes (9.1.0): each delete recounts that post's likes (onVoiceLikeWritten).
+    const deletedVoiceLikeCount = await deleteAllOwnedBy('voice_likes', uid);
     const anonymisedVoteCount = await anonymiseVotes(context.auth.token && context.auth.token.email);
     let deletedActionCount = 0;
     if (includeActions) {
@@ -529,7 +531,7 @@ exports.resetEngagementData = functions
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 
-    return { ok: true, includeActions, includePassport, deletedActivityCount, deletedSavedContentCount, deletedActionCount, deletedStampCount, anonymisedVoteCount };
+    return { ok: true, includeActions, includePassport, deletedActivityCount, deletedSavedContentCount, deletedVoiceLikeCount, deletedActionCount, deletedStampCount, anonymisedVoteCount };
   }));
 
 /**
@@ -1016,6 +1018,48 @@ exports.onActionWritten = functions
   }));
 
 /** Calendar occasions are matched too (Today on WIOF), so an edit rebuilds the matches. */
+// ─── WIOF Voice likes (9.1.0, voice-likes.js) ────────────────────────────
+const { deleteLikesOf, likedItemId, recountLikes } = require('./voice-likes');
+
+/** A member liked or unliked a post: recount its likes for voice_like_counts. */
+exports.onVoiceLikeWritten = functions
+  .region(REGION)
+  .firestore.document('voice_likes/{likeId}')
+  .onWrite(withTriggerErrorLogging('onVoiceLikeWritten', async (change) => {
+    const itemId = likedItemId(change.before.data(), change.after.data());
+    if (itemId) await recountLikes(db, itemId, { FieldValue: admin.firestore.FieldValue });
+    return null;
+  }));
+
+/**
+ * Admin → Voice "Fill from link": a web page's title, summary, site name and
+ * image (link-preview.js), to pre-fill the form. Admins only; Instagram and
+ * Facebook are named but not read.
+ */
+const { PreviewError, linkPreview } = require('./link-preview');
+
+exports.voiceLinkPreview = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 30, memory: '256MB', ...APP_CHECK })
+  .https.onCall(withErrorLogging('voiceLinkPreview', async (data, context) => {
+    await requireAdmin(context);
+    try {
+      return await linkPreview(data && data.url);
+    } catch (error) {
+      if (error instanceof PreviewError) throw new functions.https.HttpsError('invalid-argument', error.message);
+      throw error;
+    }
+  }));
+
+/** An admin deleted a Voice item: its likes and count go too. */
+exports.onVoiceItemDeleted = functions
+  .region(REGION)
+  .firestore.document('voice_items/{itemId}')
+  .onDelete(withTriggerErrorLogging('onVoiceItemDeleted', async (snap, context) => {
+    await deleteLikesOf(db, context.params.itemId);
+    return null;
+  }));
+
 exports.onEnvcalWritten = functions
   .region(REGION)
   .firestore.document('Envcal/{occasionId}')
@@ -1363,6 +1407,25 @@ exports.socialMetaTags = functions
       res.status(200).send(html);
     } catch (error) {
       console.error('Error serving conversation meta tags:', error);
+      res.redirect(originalUrl);
+    }
+    return;
+  }
+
+  // A WIOF Voice item: /voice/:id (9.1.0). Drafts get no preview.
+  const voiceMatch = req.path.match(/^\/voice\/([A-Za-z0-9_-]{1,128})\/?$/);
+  if (voiceMatch) {
+    try {
+      const snap = await db.collection('voice_items').doc(voiceMatch[1]).get();
+      if (!snap.exists || snap.data().published !== true) {
+        res.status(404).send('Not found');
+        return;
+      }
+      const html = metaHtml({ ...voiceMeta(snap.data(), FALLBACK_IMAGE_URL), url: originalUrl });
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.status(200).send(html);
+    } catch (error) {
+      console.error('Error serving Voice meta tags:', error);
       res.redirect(originalUrl);
     }
     return;

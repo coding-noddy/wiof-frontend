@@ -1,69 +1,18 @@
 @use '../../wiof-custom-theming' as *;
 
-.page-breadcrumb-bar {
-  width: 100%;
-  padding: 1.1rem 1.25rem;
-  background: var(--wiof-warm-white);
-  border-top: 1.5px solid var(--wiof-border);
-  border-bottom: 1.5px solid var(--wiof-border);
-
-  @media (min-width: 768px) {
-    padding: 1.1rem 6vw;
-  }
-}
-
-.breadcrumb {
-  font-size: 0.9rem;
-  color: var(--wiof-ink);
-
-  a {
-    color: var(--wiof-ink);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .sep {
-    margin: 0 0.5rem;
-    opacity: 0.5;
-  }
-
-  .current {
-    font-weight: 700;
-  }
-}
-
-.hub-hero {
-  padding: 2rem 1.25rem 0.5rem;
+// The hero is the shared app-page-hero (components/page-hero). The community
+// numbers and the challenge banner follow it, on the page's own background.
+.hub-lead {
+  padding: 1.75rem 1.25rem 0.25rem;
   text-align: center;
 
   @media (min-width: 768px) {
-    padding: 2.5rem 6vw 0.5rem;
+    padding: 2rem 6vw 0.25rem;
   }
-}
 
-.eyebrow {
-  margin: 0 0 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--wiof-brown-text);
-}
-
-.take-action-title {
-  margin: 0 0 0.75rem;
-  color: var(--wiof-ink);
-  font-size: 1.9rem;
-  font-weight: 800;
-}
-
-.hub-intro {
-  max-width: 640px;
-  margin: 0 auto;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--wiof-ink);
-  opacity: 0.78;
+  &:empty {
+    display: none;
+  }
 }
 
 .hub-search {

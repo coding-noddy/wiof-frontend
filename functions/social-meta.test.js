@@ -4,7 +4,7 @@
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { conversationMeta, escapeHtml, metaHtml, stripHtml } = require('./social-meta');
+const { conversationMeta, escapeHtml, metaHtml, stripHtml, voiceMeta } = require('./social-meta');
 
 describe('social-meta', () => {
   it('escapes titles so quotes and tags cannot break the page', () => {
@@ -28,6 +28,19 @@ describe('social-meta', () => {
       imageUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
       type: 'video.other'
     });
+  });
+
+  it('a Voice petition previews with its title, summary, image and organiser', () => {
+    const image = 'https://firebasestorage.googleapis.com/v0/b/x/o/voice-images%2Fv.webp?alt=media';
+    const meta = voiceMeta({ type: 'petition', title: 'Save Aarey', summary: 'Keep the\nforest', organiser: 'Save Aarey Trust', imageUrl: image }, 'https://fallback.jpg');
+    assert.deepEqual(meta, { title: 'Save Aarey', description: 'Keep the forest', author: 'Save Aarey Trust', imageUrl: image, type: 'article' });
+  });
+
+  it('a Voice post is by WIOF, and an image from anywhere but Storage falls back', () => {
+    const meta = voiceMeta({ type: 'post', title: 'T', summary: '', organiser: 'Someone', imageUrl: 'https://evil.example.com/x.png' }, 'https://fallback.jpg');
+    assert.equal(meta.author, 'WIOF');
+    assert.equal(meta.imageUrl, 'https://fallback.jpg');
+    assert.equal(meta.description, undefined);
   });
 
   it('falls back to WIOF and the default image when the guest or video is missing', () => {

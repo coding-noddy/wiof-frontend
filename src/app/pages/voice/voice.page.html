@@ -1,0 +1,178 @@
+<app-header></app-header>
+<ion-content>
+  <app-page-hero crumb="Voice" eyebrow="Speak up for the planet">
+    <h1 class="page-hero-title">Know it. Share it. <span class="page-hero-highlight">Speak up.</span></h1>
+    <p class="page-hero-intro">
+      Environmental issues worth knowing about, and causes you can back today.
+      Each one says what is happening, and what you can do about it.
+    </p>
+    @if (hasItems) {
+      <ul class="page-hero-stats" aria-label="Voice right now">
+        <li><strong>{{ stats.posts }}</strong> {{ stats.posts === 1 ? 'issue' : 'issues' }} to know</li>
+        <li><strong>{{ stats.petitions }}</strong> {{ stats.petitions === 1 ? 'petition' : 'petitions' }} open</li>
+        @if (myLikes) {
+          <li class="mine"><ion-icon aria-hidden="true" name="thumbs-up"></ion-icon> You liked <strong>{{ myLikes }}</strong></li>
+        }
+      </ul>
+    }
+  </app-page-hero>
+
+  <div class="voice-body">
+    @if (isLoading) {
+      <div class="voice-grid" aria-hidden="true">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skeleton skeleton-card"></div>
+        }
+      </div>
+    }
+
+    @if (loadError) {
+      <div class="voice-empty" role="alert">
+        <p>Couldn't load Voice. Check your connection and try again.</p>
+        <button type="button" class="voice-btn secondary" (click)="load()">Try again</button>
+      </div>
+    }
+
+    @if (!isLoading && !loadError && !hasItems) {
+      <div class="voice-empty">
+        <p>Nothing here yet. The first issues are on their way.</p>
+      </div>
+    }
+
+    @if (!isLoading && !loadError && hasItems) {
+      <!-- Picked for your elements (Settings → your elements). -->
+      @if (forYou) {
+        <section class="voice-section for-you" aria-labelledby="for-you-heading">
+          @switch (forYou.kind) {
+            @case ('picks') {
+              <div class="section-head">
+                <div>
+                  <p class="section-eyebrow">For you</p>
+                  <h2 id="for-you-heading">Picked for {{ elementNames(forYou.elements) }}</h2>
+                </div>
+                <a routerLink="/settings" class="section-link">Change your elements</a>
+              </div>
+              @if (forYou.items.length) {
+                <div class="voice-grid">
+                  @for (item of forYou.items; track item.id) {
+                    <app-voice-card [item]="item" [likes]="likes[item.id!] || 0"></app-voice-card>
+                  }
+                </div>
+              } @else {
+                <p class="for-you-empty">Nothing open for your elements right now. Here is everything else.</p>
+              }
+            }
+            @case ('choose') {
+              <div class="for-you-prompt">
+                <ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon>
+                <div>
+                  <h2 id="for-you-heading">See your elements first</h2>
+                  <p>Choose the elements you care about, and Voice puts their issues and petitions at the top.</p>
+                </div>
+                <a routerLink="/settings" class="voice-btn">Choose elements</a>
+              </div>
+            }
+            @case ('guest') {
+              <div class="for-you-prompt">
+                <ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon>
+                <div>
+                  <h2 id="for-you-heading">Make Voice yours</h2>
+                  <p>Sign in to see the issues in your elements first, like posts and save them to your library.</p>
+                </div>
+                <button type="button" class="voice-btn" (click)="signIn()">
+                  <ion-icon aria-hidden="true" name="logo-google"></ion-icon> Sign in
+                </button>
+              </div>
+            }
+          }
+        </section>
+      }
+
+      <!-- Petitions open now, with their own sign button. -->
+      @if (petitionsOpen.length) {
+        <section class="voice-section petitions-band" aria-labelledby="petitions-heading">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Add your name</p>
+              <h2 id="petitions-heading">Petitions open now</h2>
+            </div>
+            <p class="section-note">Run by other organisations. You sign on their site, or send the email yourself.</p>
+          </div>
+          <div class="voice-grid">
+            @for (item of petitionsOpen; track item.id) {
+              <app-voice-card [item]="item" variant="petition"></app-voice-card>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Latest, with filters. -->
+      <section class="voice-section" aria-labelledby="latest-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">{{ filtered ? 'Filtered' : 'More to know' }}</p>
+            <h2 id="latest-heading">Latest</h2>
+          </div>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter Voice">
+          <div class="pill-row">
+            @for (t of types; track t.value) {
+              <button type="button" class="pill" [class.active]="typeFilter === t.value"
+                [attr.aria-pressed]="typeFilter === t.value" (click)="setType(t.value)">{{ t.label }}</button>
+            }
+          </div>
+          <div class="pill-row">
+            <button type="button" class="pill" [class.active]="!elementFilter" [attr.aria-pressed]="!elementFilter"
+              (click)="setElement('')">Every element</button>
+            @for (e of elements; track e.slug) {
+              <button type="button" class="pill element-pill" [class.active]="elementFilter === e.slug"
+                [attr.aria-pressed]="elementFilter === e.slug" (click)="setElement(e.slug)">
+                <img [src]="'/assets/icons/icon_' + e.slug + '.svg'" alt="" /> {{ e.name }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (!latest.length && !closed.length && filtered) {
+          <div class="voice-empty">
+            <p>Nothing matches these filters.</p>
+            <button type="button" class="voice-btn secondary" (click)="setType(''); setElement('')">Show everything</button>
+          </div>
+        }
+
+        @if (latest.length) {
+          <div class="voice-grid latest-grid">
+            @for (item of latest; track item.id; let i = $index) {
+              <app-voice-card [class.feature-slot]="i === 0 && !filtered" [item]="item"
+                [likes]="likes[item.id!] || 0" [variant]="i === 0 && !filtered ? 'feature' : 'default'"></app-voice-card>
+            }
+          </div>
+        }
+
+        @if (closed.length) {
+          <h3 class="closed-heading">Closed</h3>
+          <div class="voice-grid">
+            @for (item of closed; track item.id) {
+              <app-voice-card [item]="item" [likes]="likes[item.id!] || 0"></app-voice-card>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <aside class="suggest">
+      <span class="suggest-pattern" aria-hidden="true"></span>
+      <div class="suggest-inner">
+        <h2>Know something we should share?</h2>
+        <p>Tell us about an issue, a local effort or a petition. The team reads every suggestion.</p>
+        <button type="button" class="voice-btn marigold" (click)="suggest($event)">
+          <ion-icon aria-hidden="true" name="chatbubble-ellipses-outline"></ion-icon>
+          Suggest something
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <app-wiof-footer></app-wiof-footer>
+</ion-content>

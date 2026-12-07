@@ -10,7 +10,8 @@ describe('Admin → Site Settings', () => {
     role = 'confirm';
     settings = jasmine.createSpyObj('SiteSettingsService', {
       passportAwardsEnabled: Promise.resolve(true), setPassportAwardsEnabled: Promise.resolve(),
-      communityMinMembers: Promise.resolve(20), setCommunityMinMembers: Promise.resolve(), refreshCommunity: Promise.resolve()
+      communityMinMembers: Promise.resolve(20), setCommunityMinMembers: Promise.resolve(), refreshCommunity: Promise.resolve(),
+      voiceMenuEnabled: Promise.resolve(false), setVoiceMenuEnabled: Promise.resolve()
     });
     const alerts: any = { create: async () => ({ present: async () => undefined, onDidDismiss: async () => ({ role }) }) };
     page = new SiteSettingsPage({ getSetting: () => of({ enabled: false, ribbonLocked: false }) } as any, settings, alerts);
@@ -18,7 +19,17 @@ describe('Admin → Site Settings', () => {
   });
 
   it('loads every setting', () => {
-    expect([page.setting?.enabled, page.awardsEnabled, page.minMembers, page.isLoading]).toEqual([false, true, 20, false]);
+    expect([page.setting?.enabled, page.awardsEnabled, page.minMembers, page.voiceMenu, page.isLoading]).toEqual([false, true, 20, false, false]);
+  });
+
+  it('switches the Voice menu link, and keeps the real state when saving fails', async () => {
+    await page.toggleVoiceMenu();
+    expect(settings.setVoiceMenuEnabled).toHaveBeenCalledOnceWith(true);
+    expect(page.voiceMenu).toBeTrue();
+    settings.setVoiceMenuEnabled.and.rejectWith(new Error('denied'));
+    await page.toggleVoiceMenu();
+    expect(page.voiceMenu).toBeTrue();
+    expect(page.voiceError).toContain("Couldn't save");
   });
 
   it('changes the awards only after a yes', async () => {

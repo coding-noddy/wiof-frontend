@@ -201,7 +201,12 @@ export const FIREBASE_COLLECTION = {
   PASSPORT_HOLDERS: 'passport_holders',
   PASSPORT_STAMP_DEFS: 'passport_stamp_defs',
   WORKSHOPS: 'workshops',
-  WORKSHOP_POSTER_STORAGE: 'workshop-posters'
+  WORKSHOP_POSTER_STORAGE: 'workshop-posters',
+  // WIOF Voice (9.1.0): posts and petitions, written by admins.
+  VOICE_ITEMS: 'voice_items',
+  VOICE_LIKES: 'voice_likes',
+  VOICE_LIKE_COUNTS: 'voice_like_counts',
+  VOICE_IMAGE_STORAGE: 'voice-images'
 };
 
 export const ACTION_TYPE = {

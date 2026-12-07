@@ -1,8 +1,12 @@
 # WIOF Voice: proposal
 
-**Status:** proposal (2026-12-04), waiting for approval. Nothing is built.
+**Status:** approved 2026-12-07 and built in 9.1.0 (branch `feat/voice`). Not yet on staging or production.
 
-**Decided by the user:** Voice spreads environmental information other than breaking news. Petitions only link out, to an email or a third-party site.
+**Decided by the user:** Voice spreads environmental information other than breaking news. Petitions only link out, to an email or a third-party site. On 2026-12-07: the WIOF team posts only (suggestions through feedback), no comments or likes, **no "Have your say" consultations** in the first release, and the name is **Voice**. Who writes items, and how often, is still open.
+
+**Added on 2026-12-07 at the user's request:** save to My Library, "Picked for your elements", a redesigned page (Teal hero, open petitions with their own buttons and days left, element patterns as card art), "More from Voice" on item pages, likes on posts (signed-in members, thumbs-up; none on petitions), "Fill from link" in Admin → Voice (ordinary web pages; Instagram and Facebook are named but not read, and images are never copied), and "From Voice" on the home page under Breaking News.
+
+**Built differently from this proposal:** "Have your say" is left out (see §2). The menu link is behind a switch in Admin → Site Settings, so production can ship with Voice hidden while the first items are written, and hiding it again needs no redeploy (§10). Publishing a petition needs the §6 checklist ticked in the admin form.
 
 ## 1. Objective
 
@@ -103,7 +107,19 @@ There is no data to migrate.
 
 ## 9. Later, if people use it
 
+0. Embedded Instagram and Facebook posts (Meta's embed code), behind the cookie-consent choice, if authors mostly share from there.
+0. "Have your say": official consultations open for public comments, with a closing date (left out of 9.1.0; the closing-date logic is already built for petitions).
+
 1. Members submit posts, and an admin approves each one before it appears.
 2. Events and local drives.
 3. Links between Voice items and related stories and actions (Explore next).
 4. A Voice section in the weekly email, once that exists.
+
+## 10. Release steps (9.1.0)
+
+1. Staging: `npm run deploy:staging -- -Backend` (functions, rules, then hosting; the tests run first). The functions deploy needs `YOUTUBE_API_KEY` in `functions/.env.wiof-staging`, as today.
+2. Samples are on staging (`node scripts/seed-voice-samples.js`; `--delete` removes them). Admin → Voice on staging: write 4–6 real items as drafts, open each with the eye button, publish. Check a shared link's preview (WhatsApp) and the email button on a phone.
+3. Admin → Site Settings → Voice in the menu → Turn on (staging), and check the header on a small laptop.
+4. Production: `npm run deploy:prod -- -Backend`, with your approval. Voice stays out of the menu until an admin turns it on there.
+
+**Rollback:** turn the menu switch off, or unpublish items. No redeploy needed; the data can stay.

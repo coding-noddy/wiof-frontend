@@ -1,0 +1,84 @@
+:host {
+  display: inline-block;
+}
+
+.like-wrap {
+  position: relative;
+}
+
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-warm-grey);
+  background: var(--wiof-warm-white);
+  color: var(--wiof-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wiof-btn-outline-hover-bg);
+    border-color: var(--wiof-teal-fill);
+  }
+
+  &.liked {
+    border-color: var(--wiof-teal-fill);
+    color: var(--wiof-teal-text);
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.like-count {
+  padding-left: 6px;
+  margin-left: 2px;
+  border-left: 1.5px solid var(--wiof-warm-grey);
+}
+
+.like-signin {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(320px, 80vw);
+  padding: 12px 36px 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: var(--wiof-warm-white);
+  font-size: 0.85rem;
+  color: var(--wiof-ink);
+}
+
+.like-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-teal);
+  background: var(--wiof-teal-fill);
+  color: var(--wiof-warm-white);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.like-signin-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--wiof-ink-muted);
+  cursor: pointer;
+}

@@ -53,6 +53,8 @@ export class TakeActionPage implements OnInit, OnDestroy {
   private userId: string | null = null;
   myActionsLoading = false;
   recentlyCompleted: UserAction[] = [];
+  /** Every action the member has completed (the hero's "You've done N"). */
+  myCompletedTotal = 0;
 
   constructor(
     private route: ActivatedRoute,
@@ -177,6 +179,7 @@ export class TakeActionPage implements OnInit, OnDestroy {
   private loadMyActions(): void {
     if (!this.isAuthenticated || !this.userId) {
       this.recentlyCompleted = [];
+      this.myCompletedTotal = 0;
       return;
     }
     this.myActionsLoading = true;
@@ -185,7 +188,9 @@ export class TakeActionPage implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((history) => {
         this.myActionsLoading = false;
-        this.recentlyCompleted = history.filter((h) => h.status === 'COMPLETE').slice(0, 6);
+        const completed = history.filter((h) => h.status === 'COMPLETE');
+        this.myCompletedTotal = completed.length;
+        this.recentlyCompleted = completed.slice(0, 6);
       });
   }
 

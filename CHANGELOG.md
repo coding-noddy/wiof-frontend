@@ -7,6 +7,41 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.1.0] - 2026-12-07
+
+**WIOF Voice.** Needs the backend deploy (Firestore rules, and functions for link previews). Hidden from the menus until an admin turns it on.
+
+### Added
+- **Voice** (`/voice`, `/voice/{id}`): environmental issues to know about, pass on and speak up for, written by the WIOF team (docs/VOICE_PROPOSAL.md).
+  - Two types: **posts** (information, with an optional source) and **petitions**, which only link out: "Sign on {site}", or "Write the email", which opens the visitor's own email app with the text filled in, plus "Copy the text". Every petition says "Run by {organiser}, not by WIOF".
+  - The page: a Teal hero with live numbers (issues, open petitions, and what you liked), **Picked for your elements** (the member's elements from Settings; a prompt to choose them, or to sign in), **Petitions open now** with each sign button on the card and "N days left" (Marigold in the last week), and **Latest** with filters, the newest item shown large. Cards without an image use the element's brand pattern and icon.
+  - Filters by type and element; petitions past their closing date move to Closed.
+  - **Save to My Library** (the heart), on posts and petitions, as for stories, videos and conversations.
+  - Each item's page ends with **More from Voice** (the same element first).
+  - Each item has its own shareable page; shared links preview with its title, summary and image (`socialMetaTags` serves `/voice/*`).
+  - "Know something we should share?" opens the Share feedback form.
+  - **Likes on posts** (signed-in members; a guest's tap offers sign-in): a thumbs-up, since the heart already means "save". Petitions have none, so a count can't read like signatures. The count shows on the cards. Delete my data clears a member's likes.
+  - No comments, signature counts or Passport stamps.
+- **From Voice on the home page**: the three newest open items, under Breaking News and the poll, while Voice is switched on.
+- **Admin → Voice**: **Fill from link** pre-fills the title, summary and source from a web page's preview data (only fields still empty; the page's image is shown for reference, never copied; Instagram and Facebook are named but not read). Write, save as a draft, open it as visitors see it (admins can read drafts), publish. A petition can only be published with the checklist ticked (who runs it, who it is addressed to, no money asked, a source for each claim, no party or candidate campaigns).
+- **Admin → Site Settings → Voice in the menu**: adds Voice to the header and mobile menu. Off until an admin turns it on.
+- Google Analytics: `voice_action` (link, email or copy taps, never counted as signatures), `voice_shared`, `voice_source_opened`, `voice_liked` / `voice_unliked`; page group `voice`.
+- `scripts/seed-voice-samples.js`: four sample items for staging (refuses any other project; `--delete` removes them).
+
+### Changed
+- Privacy policy: petitions are run by others, and WIOF never receives who signed; Voice likes are listed with engagement data.
+- My Library and My Journey: an item saved without a picture (a Voice item without an image, or a picture that fails to load) shows the brand art (the five element patterns on Teal, with its icon) instead of a blank grey box; the Voice badge is styled like the others.
+- **One hero band for Voice, Take Action and ClimatEnlighten** (`app-page-hero`): Teal, with all five element patterns, a Warm White eyebrow with a Marigold rule, a headline with a Marigold highlight (large text only: Marigold on Teal is 3.2:1), and live numbers as chips.
+  - Take Action: "Small actions. Real change.", with the number of actions and, signed in, how many you've done. The community numbers and the challenge banner follow the band.
+  - ClimatEnlighten: "Understand the climate. Lead the change.", with upcoming workshops, learning phases and topics; the logo sits on a Warm White plaque, since it is Teal.
+- Voice: the selected element filter keeps its icon (it had turned into a plain white disc).
+- Planet Passport: no page holds more than four stamps. Milestone pages held up to five; five now make three and two.
+- Planet Passport: the open book is bigger on small laptops. It fills the window's height below the header (the page-turn buttons may need a short scroll) and goes up to 480px a page, up from 430.
+
+### Backend
+- Firestore rules: `voice_items` (public reads published items only; admin writes, every field and link checked), `voice_likes` (a member likes a published post once, and reads or removes only their own), `voice_like_counts` (public read, server-written) and `site_settings/voice`.
+- Functions: new `onVoiceLikeWritten` (recounts a post's likes), `onVoiceItemDeleted` (removes its likes), `voiceLinkPreview` (admins; public addresses only, 8 s, 1.5 MB, 3 redirects). `socialMetaTags` previews `/voice/:id` (drafts get none); `resetEngagementData` also clears Voice likes. No new indexes. Images go to Storage `voice-images/` under the existing rules.
+
 ## [9.0.1] - 2026-12-04
 
 Hosting only.

@@ -212,6 +212,13 @@ const routes: Routes = [
       )
   },
   {
+    path: 'voice',
+    loadChildren: () =>
+      import('./voice/voice-admin.module').then(
+        (m) => m.VoiceAdminPageModule
+      )
+  },
+  {
     path: 'hero-videos',
     loadChildren: () =>
       import('./hero-videos/hero-videos.module').then(

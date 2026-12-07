@@ -11,6 +11,9 @@
       <a routerLink="/our-purpose" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="nav-link">Our Purpose</a>
       <a routerLink="/our-team" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="nav-link">Our Team</a>
       <a routerLink="/take-action" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="nav-link">Take Action</a>
+      @if (voiceMenu$ | async) {
+        <a routerLink="/voice" routerLinkActive="active-link" class="nav-link">Voice</a>
+      }
       <a routerLink="/climatenlighten" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="nav-link">ClimatEnlighten</a>
 
       <!-- Auth-aware -->
@@ -48,6 +51,9 @@
     <a routerLink="/our-purpose" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="mobile-link" (click)="closeMobileMenu()">Our Purpose</a>
     <a routerLink="/our-team" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="mobile-link" (click)="closeMobileMenu()">Our Team</a>
     <a routerLink="/take-action" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="mobile-link" (click)="closeMobileMenu()">Take Action</a>
+    @if (voiceMenu$ | async) {
+      <a routerLink="/voice" routerLinkActive="active-link" class="mobile-link" (click)="closeMobileMenu()">Voice</a>
+    }
     <a routerLink="/climatenlighten" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" class="mobile-link" (click)="closeMobileMenu()">ClimatEnlighten</a>
 
     @if (!(isAuthenticated$ | async)) {

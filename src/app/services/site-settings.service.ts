@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom, from, of } from 'rxjs';
+import { catchError, map, shareReplay } from 'rxjs/operators';
 import { FIREBASE_COLLECTION } from '../app.constants';
 import { getWiofFunctions } from '../util/cloud-functions.util';
 import { AdminWriteGuardService } from './admin-write-guard.service';
@@ -18,6 +19,8 @@ export const DEFAULT_MIN_MEMBERS = 20;
   providedIn: 'root'
 })
 export class SiteSettingsService {
+  private voiceMenu$?: Observable<boolean>;
+
   constructor(private firestore: AngularFirestore, private adminWriteGuard: AdminWriteGuardService) {}
 
   /** Whether the server awards Passport stamps. No document means off (functions/index.js). */
@@ -27,6 +30,29 @@ export class SiteSettingsService {
 
   async setPassportAwardsEnabled(awardsEnabled: boolean): Promise<void> {
     await this.write('passport', { awardsEnabled });
+  }
+
+  /**
+   * Whether the header and mobile menu link to /voice (WIOF Voice, 9.1.0).
+   * Read once per visit; no document means off. The page itself is
+   * reachable either way, so admins can check it before switching the link on.
+   */
+  get voiceMenuEnabled$(): Observable<boolean> {
+    return (this.voiceMenu$ ??= from(this.read('voice')).pipe(
+      map((data) => data?.menuEnabled === true),
+      catchError(() => of(false)),
+      shareReplay(1)
+    ));
+  }
+
+  /** The saved value, read fresh (Admin → Site Settings). */
+  async voiceMenuEnabled(): Promise<boolean> {
+    return (await this.read('voice'))?.menuEnabled === true;
+  }
+
+  async setVoiceMenuEnabled(menuEnabled: boolean): Promise<void> {
+    await this.write('voice', { menuEnabled });
+    this.voiceMenu$ = of(menuEnabled);
   }
 
   /** From how many members "Together this month" shows on Take Action. */

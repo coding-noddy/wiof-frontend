@@ -284,7 +284,8 @@ $streak-color: var(--wiof-marigold);
 
     &.blog,
     &.conversation,
-    &.video {
+    &.video,
+    &.voice {
       background: rgba(33, 153, 159, 0.1);
       color: $accent-color;
     }

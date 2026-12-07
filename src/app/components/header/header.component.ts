@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Platform } from '@ionic/angular';
 import { Observable, Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { SiteSettingsService } from '../../services/site-settings.service';
 import firebase from 'firebase/compat/app';
 
 @Component({
@@ -22,6 +23,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   /** Observable boolean for template *ngIf binding */
   isAuthenticated$: Observable<boolean>;
 
+  /** Whether "Voice" shows in the menus (Admin → Site Settings). */
+  voiceMenu$: Observable<boolean>;
+
   /** Tracks whether mobile menu is open */
   mobileMenuOpen = false;
 
@@ -31,8 +35,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   constructor(
     public platform: Platform,
     private route: ActivatedRoute,
-    private authService: AuthService
+    private authService: AuthService,
+    siteSettings: SiteSettingsService
   ) {
+    this.voiceMenu$ = siteSettings.voiceMenuEnabled$;
     this.getColor();
     this.currentUser$ = this.authService.currentUser$;
     this.isAuthenticated$ = this.authService.isAuthenticated$;
