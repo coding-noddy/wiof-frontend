@@ -194,14 +194,14 @@ This is a live end-to-end Take Action test through the deployed rules and functi
 
 ### Launch ceremony (curtain + ribbon cutting)
 The curtain reads `site_settings/launch_ceremony`, which needs the new Firestore rule. The launch script's backend deploy includes it. Without the rule, or with the switch off, the site simply opens normally.
-- [ ] The launch script turned it on before the deploy (unless you passed `-SkipLaunchCeremony`; then use Admin → **Launch Ceremony** → **Turn on**). Admin → Launch Ceremony should show **On**.
+- [ ] The launch script turned it on before the deploy (unless you passed `-SkipLaunchCeremony`; then use Admin → **Site Settings** → **Turn on**). Admin → Site Settings should show **On**.
 - [ ] In a private window: closed curtains with the ribbon appear on any page; *Cut the ribbon* splits it, the curtains open with confetti, and the welcome modal is underneath. Reload: it doesn't show again. *Skip* also works.
 - [ ] Admins can see it again with **Preview on this browser**.
 
 **If launched with the ribbon locked** (`-LockRibbon`):
 - [ ] In a private window, the curtain shows "Opening today at …", the button reads *Opening soon* and is disabled, and there's no Skip.
 - [ ] Before the opening time, admins sign in at `/login` (email/password). Login and admin pages are never covered by the curtain.
-- [ ] **At the opening time:** Admin → Launch Ceremony → **Unlock ribbon**. Every open page switches to *Cut the ribbon* within seconds, no reload. Fallback from the launch machine: `node scripts/prod-launch.js launch-ceremony --on --unlocked --apply`.
+- [ ] **At the opening time:** Admin → Site Settings → **Unlock ribbon**. Every open page switches to *Cut the ribbon* within seconds, no reload. Fallback from the launch machine: `node scripts/prod-launch.js launch-ceremony --on --unlocked --apply`.
 - [ ] To let everyone straight in instead (skipping the ceremony), **Turn off** the ceremony.
 - If a visitor's browser can't read the setting, the curtain releases them after 8 seconds (fail-safe), so a closed launch isn't watertight for someone on a broken network.
 - Until the end of **12 October 2026 (IST)** the curtain appears instantly and is then confirmed with Firestore; if the switch is off it disappears within a few seconds. After that date it only appears once Firestore confirms it's on (`OPTIMISTIC_UNTIL` in `launch-curtain.component.ts`). If the launch moves, update that date.
@@ -215,7 +215,7 @@ The curtain reads `site_settings/launch_ceremony`, which needs the new Firestore
 - [ ] Delete the extra copy of the production key in your Downloads folder. Keep only `scripts/service-account.prod.json`.
 - [ ] Add any admins who signed in for the first time after launch (`seed-admins --email … --apply`).
 
-- [ ] **Turn off the launch ceremony** when the launch window ends (Admin → Launch Ceremony → **Turn off**). Its text says "Launching today". No deploy needed; it stops on each visitor's next page load.
+- [ ] **Turn off the launch ceremony** when the launch window ends (Admin → Site Settings → **Turn off**). Its text says "Launching today". No deploy needed; it stops on each visitor's next page load.
 
 ### First 48 hours
 - [ ] **Function errors:** Google Cloud Console → Logging, filter `severity>=ERROR`, or `jsonPayload.fn="<functionName>"` for one function. See `docs/OPERATIONAL_MONITORING.md`.

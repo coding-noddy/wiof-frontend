@@ -24,7 +24,7 @@ Run each script as a dry run first and read the output before `--apply`. On this
 2. `node scripts/sync-passport-catalogue.js --project staging` → `--apply`.
 3. `node scripts/recompute-user-metrics.js --project staging` → `--apply`. This builds `ladder`, `elementVisits` and `conversationsWatched` (Coffee Conversation videos finished) for existing members. It never awards stamps.
 4. `node scripts/backfill-passport.js --project staging` → read the list (stamps per member, dates, "before-launch") → `--apply`. Note the run ID it prints.
-5. Switch on: set `site_settings/passport` to `{ awardsEnabled: true }` (an admin, in the Firebase console). The switch takes effect within a minute.
+5. Switch on: Admin → **Site Settings** → Planet Passport awards → **Turn on** (`site_settings/passport.awardsEnabled`). The switch takes effect within a minute.
 6. Check (see "Checks" below).
 
 On prod the user runs steps 2–5 (Claude can't write to prod).
@@ -99,7 +99,7 @@ A new **kind** of rule (for example "joined a workshop") needs code in `progress
 
 | Problem | Do this |
 |---|---|
-| Wrong stamps being awarded | Switch off: `site_settings/passport.awardsEnabled = false`. No deploy needed. |
+| Wrong stamps being awarded | Switch off in Admin → Site Settings (`site_settings/passport.awardsEnabled = false`). No deploy needed. |
 | A bad backfill run | `node scripts/backfill-passport.js --project X --undo RUN_ID` (dry run) → add `--apply`. It removes only the records of that run. |
 | A bad trigger-awarded stamp | Switch off, fix the rule, and remove the specific records by hand (Firebase console); they carry `source: trigger` and `evidence`. Keep a note in the release log. |
 | Booklet broken | Hosting rollback to the previous release (Firebase console → Hosting → release history). `/passport` isn't linked from the menus in v1. |

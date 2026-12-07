@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
     </ion-buttons>
-    <ion-title>Launch Ceremony</ion-title>
+    <ion-title>Site Settings</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -12,13 +12,13 @@
     <nav class="breadcrumb">
       <a routerLink="/admin-dashboard">Dashboard</a>
       <span class="separator">/</span>
-      <span class="current">Launch Ceremony</span>
+      <span class="current">Site Settings</span>
     </nav>
 
     <div class="admin-page-header">
       <div>
-        <h1>Launch Ceremony</h1>
-        <p class="header-meta">The launch-day curtain and ribbon cutting visitors see when they open the site</p>
+        <h1>Site Settings</h1>
+        <p class="header-meta">Switches for the whole site. Changes apply without a release.</p>
       </div>
       <div class="header-actions">
         <button class="btn-secondary" (click)="loadData()">
@@ -30,7 +30,7 @@
     @if (loadError) {
       <div class="empty-state">
         <ion-icon aria-hidden="true" name="alert-circle-outline"></ion-icon>
-        <p>Couldn't load the setting. Check your connection and refresh.</p>
+        <p>Couldn't load the settings. Check your connection and refresh.</p>
       </div>
     }
 
@@ -39,7 +39,47 @@
     }
 
     @if (!isLoading && !loadError && setting) {
-      <div class="ceremony-card">
+      <section class="ceremony-card" aria-labelledby="awards-title">
+        <h2 class="setting-title" id="awards-title">Planet Passport awards</h2>
+        <div class="ceremony-status-row">
+          <span class="status-badge" [ngClass]="awardsEnabled ? 'published' : 'inactive'">
+            {{ awardsEnabled ? 'On — members earn stamps' : 'Off — no new stamps' }}
+          </span>
+          <button class="btn-primary ceremony-toggle" [class.ceremony-toggle--off]="awardsEnabled" (click)="toggleAwards()" [disabled]="savingAwards">
+            <ion-icon aria-hidden="true" name="power-outline"></ion-icon>
+            {{ savingAwards ? 'Saving…' : (awardsEnabled ? 'Turn off' : 'Turn on') }}
+          </button>
+        </div>
+        @if (awardsError) {
+          <p class="ceremony-error" role="alert">{{ awardsError }}</p>
+        }
+        <ul class="ceremony-notes">
+          <li>Changes take effect within a minute. Members always keep the stamps they have.</li>
+          <li>After you turn it back on, a member's next activity also awards the stamps they reached while it was off. Challenges are the exception: activity while it's off doesn't count towards them.</li>
+        </ul>
+      </section>
+
+      <section class="ceremony-card" aria-labelledby="community-title">
+        <h2 class="setting-title" id="community-title">Together this month</h2>
+        <form class="members-form" (ngSubmit)="saveMinMembers()">
+          <label>
+            Show on Take Action from
+            <input type="number" name="minMembers" min="1" max="1000" [(ngModel)]="minMembers" />
+            members
+          </label>
+          <button type="submit" class="btn-secondary" [disabled]="savingMembers">{{ savingMembers ? 'Saving…' : 'Save' }}</button>
+        </form>
+        @if (membersMessage) {
+          <p class="ceremony-updated" role="status">{{ membersMessage }}</p>
+        }
+        <ul class="ceremony-notes">
+          <li>With very few members, someone could guess who did what. 20 is the default.</li>
+          <li>Admins always see a preview on Take Action.</li>
+        </ul>
+      </section>
+
+      <section class="ceremony-card" aria-labelledby="ceremony-title">
+        <h2 class="setting-title" id="ceremony-title">Launch ceremony</h2>
         <div class="ceremony-status-row">
           <div>
             <p class="ceremony-label">Status</p>
@@ -100,7 +140,7 @@
           <span class="ceremony-hint">Opened the home page in a new tab.</span>
         }
       </div>
-    </div>
+    </section>
   }
 </div>
 </ion-content>

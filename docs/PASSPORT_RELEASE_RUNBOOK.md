@@ -68,7 +68,7 @@ The dry run lists, per member, the stamps they already earned and the date each 
 
 ## 7. Switch the awards on
 
-Firebase console → Firestore → `site_settings` → add document `passport` with the field `awardsEnabled` (boolean) `true`. It takes effect within a minute. From then on, the server awards stamps as members act.
+Admin → **Site Settings** → Planet Passport awards → **Turn on** (from 9.0.1). Before 9.0.1: Firebase console → Firestore → `site_settings` → add document `passport` with the field `awardsEnabled` (boolean) `true`. It takes effect within a minute. From then on, the server awards stamps as members act.
 
 ## 8. Verify (read-only, about 1 minute)
 
@@ -105,7 +105,7 @@ node scripts/release.js rollback --project prod --snapshot scripts/backups/prod-
 The functions rollback deletes the 5 functions this release added and redeploys `v8.17.2-prod`'s.
 
 **Passport only:**
-- To stop awarding without a rollback, set `awardsEnabled` to `false`.
+- To stop awarding without a rollback, turn the awards off in Admin → Site Settings.
 - `node scripts/backfill-passport.js --project prod --undo <runId>` (dry run, then `--apply`) removes the backfilled stamps.
 
 **Data needs no rollback.** This release only adds data: the Passport collections, new `user_metrics` fields and `youtube_cache`. The old app ignores all of it.

@@ -1,13 +1,13 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { LaunchCeremonyPage } from './launch-ceremony.page';
+import { SiteSettingsPage } from './site-settings.page';
 
 const routes: Routes = [
-  { path: '', component: LaunchCeremonyPage },
+  { path: '', component: SiteSettingsPage },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class LaunchCeremonyPageRoutingModule {}
+export class SiteSettingsPageRoutingModule {}

@@ -39,12 +39,12 @@
 .PARAMETER LockRibbon
     Start the launch ceremony with the ribbon LOCKED: visitors see the
     curtain but can't cut it (no Skip) until an admin clicks Unlock ribbon
-    in Admin -> Launch Ceremony. Use with -RibbonOpensAt.
+    in Admin -> Site Settings. Use with -RibbonOpensAt.
 .PARAMETER RibbonOpensAt
     Opening time shown on the curtain while locked, e.g. "3:30 PM IST".
 .PARAMETER SkipLaunchCeremony
     Don't turn the launch ceremony on (it can still be turned on later in
-    Admin -> Launch Ceremony).
+    Admin -> Site Settings).
 .PARAMETER StartAt
     Resume from this step after fixing a failure (steps before it are skipped).
 .EXAMPLE
@@ -248,7 +248,7 @@ if (Should-Run "homecoffee") {
 if (Should-Run "ceremony") {
     Show-Step "ceremony" "Launch ceremony (curtain + ribbon)"
     if ($SkipLaunchCeremony) {
-        Write-Host "      Skipped (-SkipLaunchCeremony). Turn on later in Admin -> Launch Ceremony." -ForegroundColor Yellow
+        Write-Host "      Skipped (-SkipLaunchCeremony). Turn on later in Admin -> Site Settings." -ForegroundColor Yellow
     } else {
         $ceremonyArgs = @("launch-ceremony", "--on", "--apply")
         if ($LockRibbon) { $ceremonyArgs += "--locked" } else { $ceremonyArgs += "--unlocked" }
@@ -300,13 +300,13 @@ Write-Host "  a WhatsApp blog share, and the admin dashboard." -ForegroundColor 
 Write-Host ""
 if ($LockRibbon -and -not $SkipLaunchCeremony) {
     Write-Host "  RIBBON IS LOCKED: visitors are waiting behind the curtain." -ForegroundColor Yellow
-    Write-Host "  At the opening time: Admin -> Launch Ceremony -> Unlock ribbon" -ForegroundColor Yellow
+    Write-Host "  At the opening time: Admin -> Site Settings -> Unlock ribbon" -ForegroundColor Yellow
     Write-Host "    (or: node scripts/prod-launch.js launch-ceremony --on --unlocked --apply)" -ForegroundColor Yellow
     Write-Host ""
 }
 if (-not $SkipLaunchCeremony) {
     Write-Host "  Launch ceremony is ON. Check it in a private window (cut the ribbon), and" -ForegroundColor Cyan
-    Write-Host "  TURN IT OFF when the launch window ends: Admin -> Launch Ceremony -> Turn off" -ForegroundColor Cyan
+    Write-Host "  TURN IT OFF when the launch window ends: Admin -> Site Settings -> Turn off" -ForegroundColor Cyan
     Write-Host "    (or: node scripts/prod-launch.js launch-ceremony --off --apply)" -ForegroundColor Cyan
     Write-Host ""
 }
