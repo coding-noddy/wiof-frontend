@@ -1,12 +1,5 @@
 @use "../../wiof-custom-theming" as *;
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
-// Centralise values so every card on the home page is identical
-$card-shadow:       0 14px 36px rgba(0, 0, 0, 0.12);
-$card-radius:       18px;
-$card-title-size:   1.25rem;   // card header "Coffee Conversations", "Breaking News" etc.
-$body-color:        #475569;   // single body-text color used everywhere
-$heading-color:     #10263c;   // h2 inside cards
 
 // Page layout
 $page-padding-desktop: 16px 6vw;
