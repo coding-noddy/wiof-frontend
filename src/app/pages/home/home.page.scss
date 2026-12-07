@@ -59,6 +59,19 @@ $page-padding-mobile:  16px;
     background-position: right center;
   }
 
+  // 9.2.0: the artwork is pale (parchment style), so a copy of the
+  // background on its own layer gets more colour and contrast. The text sits
+  // above it and isn't filtered. `inherit` keeps one source of truth for the
+  // image, position and size.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: inherit;
+    filter: saturate(1.4) contrast(1.08);
+  }
+
   // Soft ivory-to-transparent wash so the headline stays readable over the
   // illustration without hiding the art.
   .hero-scrim {
@@ -85,7 +98,8 @@ $page-padding-mobile:  16px;
     // common laptop widths, so the wash can clear by 60% instead of 75%
     // and reveal more of the illustration without hurting legibility.
     @media (min-width: 1024px) {
-      background: linear-gradient(100deg, var(--wiof-ivory) 0%, rgba(250, 245, 236, 0.88) 25%, rgba(250, 245, 236, 0.3) 45%, rgba(250, 245, 236, 0) 60%);
+      // 9.2.0: lighter and shorter, so more of the coloured art shows.
+      background: linear-gradient(100deg, rgba(250, 245, 236, 0.92) 0%, rgba(250, 245, 236, 0.78) 24%, rgba(250, 245, 236, 0.2) 42%, rgba(250, 245, 236, 0) 54%);
     }
   }
 
