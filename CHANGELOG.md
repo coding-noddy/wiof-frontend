@@ -7,6 +7,23 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.2.0] - 2026-12-07
+
+**Home page, reorganised.** Hosting only.
+
+### Changed
+- **Environment Calendar is one card** (`app-environment-calendar`, replacing `app-env-calender` + `app-env-calendar-agenda`):
+  - The month on the left: each day that matters shows its occasion's picture, with the date on a Warm White chip and "+1" when a day has more than one; today and the picked day are ringed in Teal.
+  - The agenda on the right: **Today**, **Tomorrow** and **Later this week**, each occasion with its picture; tapping one opens the calendar's modal at that occasion.
+  - Tapping a day with a picture shows that day in the agenda ("This week" goes back). Days with occasions are buttons with a spoken label.
+  - Phones: the agenda first, the month behind **See the month**.
+  - The Brown header bar stays (the calendar's documented exception); the old "Environment Calender" spelling is gone.
+- **Breaking News**: a lead story and a **More this week** headline list instead of the carousel and ticker. A headline becomes the lead; only the lead's picture or video loads; **More stories** lists four more at a time.
+- **Home sections grouped by what they ask of you**: **Happening now** (Breaking News, to read), then **Have your say** (the weekly poll beside **From Voice**, to act), then your journey and Coffee Conversations, Explore and the calendar.
+- **Brighter banners** on the home page and the five element pages: the artwork shows with a little more colour (15%) and contrast (its own filtered layer; the text isn't filtered), the reading wash behind the text is lighter and ends sooner, and on element pages it carries a faint tint of the element's colour (Teal, Brown or Marigold), so the five pages no longer look alike.
+- **From Voice** is a card beside the poll: each item shows its own image, or its element's icon when it has none, and days left on a petition. Without Voice (switched off, or nothing open) the poll sits alone, centred at a readable width.
+- **Lighter first load**: the favicon (277 KiB, 696px) is now 96px (16 KiB) and the white logo (133 KiB, 2000px) 500px (31 KiB); the home hero image is preloaded, since as a CSS background the browser found it late (it is the page's largest paint). Lighthouse mobile on staging home before this: performance 34 (prod 9.1.0: 26); accessibility, best practices and SEO 100.
+
 ## [9.1.0] - 2026-12-07
 
 **WIOF Voice.** Needs the backend deploy (Firestore rules, and functions for link previews). Hidden from the menus until an admin turns it on.

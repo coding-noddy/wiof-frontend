@@ -204,7 +204,7 @@ const waitCards = async (page, scope) => {
       await guest.goto(`${BASE}/home`, { waitUntil: 'networkidle2', timeout: 90000 });
       await sleep(3000);
       const clickedOccasion = await guest.evaluate((name) => {
-        const item = [...document.querySelectorAll('app-env-calendar-agenda .agenda-item')].find((li) => li.textContent.includes(name));
+        const item = [...document.querySelectorAll('app-environment-calendar .agenda-day .event')].find((li) => li.textContent.includes(name));
         if (item) item.click();
         return !!item;
       }, OCCASION.name);

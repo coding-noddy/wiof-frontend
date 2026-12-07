@@ -1,12 +1,5 @@
 @use "../../wiof-custom-theming" as *;
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
-// Centralise values so every card on the home page is identical
-$card-shadow:       0 14px 36px rgba(0, 0, 0, 0.12);
-$card-radius:       18px;
-$card-title-size:   1.25rem;   // card header "Coffee Conversations", "Breaking News" etc.
-$body-color:        #475569;   // single body-text color used everywhere
-$heading-color:     #10263c;   // h2 inside cards
 
 // Page layout
 $page-padding-desktop: 16px 6vw;
@@ -59,6 +52,19 @@ $page-padding-mobile:  16px;
     background-position: right center;
   }
 
+  // 9.2.0: the artwork is pale (parchment style), so a copy of the
+  // background on its own layer gets more colour and contrast. The text sits
+  // above it and isn't filtered. `inherit` keeps one source of truth for the
+  // image, position and size.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: inherit;
+    filter: saturate(1.15) contrast(1.03);
+  }
+
   // Soft ivory-to-transparent wash so the headline stays readable over the
   // illustration without hiding the art.
   .hero-scrim {
@@ -85,7 +91,8 @@ $page-padding-mobile:  16px;
     // common laptop widths, so the wash can clear by 60% instead of 75%
     // and reveal more of the illustration without hurting legibility.
     @media (min-width: 1024px) {
-      background: linear-gradient(100deg, var(--wiof-ivory) 0%, rgba(250, 245, 236, 0.88) 25%, rgba(250, 245, 236, 0.3) 45%, rgba(250, 245, 236, 0) 60%);
+      // 9.2.0: lighter and shorter, so more of the coloured art shows.
+      background: linear-gradient(100deg, rgba(250, 245, 236, 0.92) 0%, rgba(250, 245, 236, 0.78) 24%, rgba(250, 245, 236, 0.2) 42%, rgba(250, 245, 236, 0) 54%);
     }
   }
 
@@ -452,45 +459,17 @@ $page-padding-mobile:  16px;
   }
 }
 
-.this-week-row ion-grid,
-.impact-row ion-grid,
-.bottom-row ion-grid {
+.impact-row ion-grid {
   --ion-grid-padding: 0;
 }
 
-.this-week-row ion-row,
-.impact-row ion-row,
-.bottom-row ion-row {
+.impact-row ion-row {
   margin: 0 -0.5rem;
   display: flex;
   align-items: stretch;
 }
 
-// Breaking News and the Poll naturally want very different heights (a
-// fixed-height slider vs. a poll question + options + submit form). Give
-// them one shared height on desktop instead of stretching the whole row
-// to match whichever is taller — Breaking News fills it (its slider grows
-// to match), the poll scrolls internally past it (.polls-container already
-// has overflow:auto), so neither leaves a blank gap or forces the row huge.
-@media (min-width: 768px) {
-  .this-week-row ion-row {
-    height: 460px;
-  }
-
-  // align-items:stretch alone doesn't reliably size ion-col to the row's
-  // height here — the poll's percentage/flex chain resolves against an
-  // indeterminate ancestor during an earlier layout pass and locks in its
-  // full content height before stretch is applied, so the column ends up
-  // matching the poll's unclipped content instead of the row's 460px. A
-  // matching explicit height on the column itself avoids that timing gap.
-  .this-week-row ion-col {
-    height: 460px;
-  }
-}
-
-.this-week-row ion-col,
-.impact-row ion-col,
-.bottom-row ion-col {
+.impact-row ion-col {
   padding: 0 0.5rem;
   margin-bottom: 1rem;
   display: flex;
@@ -499,22 +478,71 @@ $page-padding-mobile:  16px;
 }
 
 // Host elements fill the full col height
-.this-week-row app-breaking-news,
-.this-week-row app-polls-widget,
 .impact-row app-ngo-in-focus,
-.impact-row app-course-in-focus,
-.bottom-row app-env-calender,
-.bottom-row app-env-calendar-agenda {
+.impact-row app-course-in-focus {
   display: flex;
   flex-direction: column;
   flex: 1;
-  // Flex items default to min-height:auto, which sizes them to their
-  // content's min-content height regardless of the flex-basis — without
-  // this, the poll's option list (unclipped) forced the whole This Week
-  // row to grow past its fixed height and spill into the Explore section.
   min-height: 0;
   margin: 0;
   padding: 0;
+}
+
+// ── Have your say (9.2.0): the poll and Voice side by side ───────────────
+// One shared height on desktop: the poll scrolls inside its card
+// (.polls-container), the Voice list scrolls inside its own, so neither
+// stretches the row. Without Voice (switched off or empty) the poll has the row.
+.say-grid {
+  display: flex;
+  gap: 1rem;
+
+  app-polls-widget {
+    display: flex;
+    flex-direction: column;
+    flex: 5 1 0;
+    min-width: 0;
+    // Flex items default to min-height:auto; the poll's unclipped option
+    // list would otherwise grow the row past its height.
+    min-height: 0;
+  }
+
+  app-voice-highlights {
+    flex: 7 1 0;
+    min-width: 0;
+    min-height: 0;
+
+    // Angular leaves only comment anchors when there is nothing to show.
+    &:empty {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    height: 460px;
+  }
+
+  // No Voice to show (switched off, or nothing open): the poll alone,
+  // centred at a readable width instead of stretched across the page.
+  // (Wide screens only: in the phone column a 760px basis would be a height.)
+  @media (min-width: 768px) {
+    &:has(app-voice-highlights:empty) {
+      justify-content: center;
+
+      app-polls-widget {
+        flex: 0 1 760px;
+      }
+    }
+  }
+
+  @media (max-width: 767px) {
+    flex-direction: column;
+
+    // In a column a 0 flex-basis would mean 0 height: each card takes its own.
+    app-polls-widget,
+    app-voice-highlights {
+      flex: none;
+    }
+  }
 }
 
 ion-content {
@@ -540,15 +568,11 @@ ion-row + ion-row {
     padding: 0.25rem 0;
   }
 
-  .this-week-row ion-row,
-  .impact-row ion-row,
-  .bottom-row ion-row {
+  .impact-row ion-row {
     margin: 0;
   }
 
-  .this-week-row ion-col,
-  .impact-row ion-col,
-  .bottom-row ion-col {
+  .impact-row ion-col {
     padding: 0;
     margin-bottom: 0.75rem;
   }

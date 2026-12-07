@@ -137,11 +137,25 @@ ion-content {
     background-position: right bottom;
   }
 
-  &.air    { background-image: url('/assets/banners/air-hero.webp'); }
-  &.water  { background-image: url('/assets/banners/water-hero.webp'); }
-  &.spirit { background-image: url('/assets/banners/spirit-hero.webp'); }
-  &.energy { background-image: url('/assets/banners/energy-hero.webp'); }
-  &.earth  { background-image: url('/assets/banners/earth-hero.webp'); }
+  // --hero-tint: each element's brand colour, faintly in the wash (9.2.0),
+  // so the five pages no longer look alike (Air/Water/Spirit Teal, Earth
+  // Brown, Energy Marigold, as in docs/BRAND_ALIGNMENT.md).
+  &.air    { background-image: url('/assets/banners/air-hero.webp');    --hero-tint: var(--wiof-teal-tint-40, #8fd0d3); }
+  &.water  { background-image: url('/assets/banners/water-hero.webp');  --hero-tint: var(--wiof-teal); }
+  &.spirit { background-image: url('/assets/banners/spirit-hero.webp'); --hero-tint: var(--wiof-teal-tint-20, #4daeb2); }
+  &.energy { background-image: url('/assets/banners/energy-hero.webp'); --hero-tint: var(--wiof-marigold); }
+  &.earth  { background-image: url('/assets/banners/earth-hero.webp');  --hero-tint: var(--wiof-brown); }
+
+  // The artwork on its own layer, with more colour and contrast (see .hero
+  // in home.page.scss); the copy above it isn't filtered.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: inherit;
+    filter: saturate(1.15) contrast(1.03);
+  }
 
   // Ivory scrim so ink text stays legible over the illustration.
   .hero-scrim {
@@ -161,8 +175,14 @@ ion-content {
     // rarely reaches past ~50% of the hero's width even on a typical
     // tablet/laptop viewport, so the wash can end much earlier and still
     // keep the copy legible, revealing more of the illustration.
+    // 9.2.0: lighter and shorter, tinted with the element's colour.
     @media (min-width: 768px) {
-      background: linear-gradient(100deg, var(--wiof-ivory) 0%, rgba(250, 245, 236, 0.88) 25%, rgba(250, 245, 236, 0.3) 45%, rgba(250, 245, 236, 0) 60%);
+      --wash: color-mix(in srgb, var(--hero-tint, var(--wiof-ivory)) 10%, var(--wiof-ivory));
+      background: linear-gradient(100deg,
+        color-mix(in srgb, var(--wash) 94%, transparent) 0%,
+        color-mix(in srgb, var(--wash) 80%, transparent) 26%,
+        color-mix(in srgb, var(--wash) 22%, transparent) 44%,
+        transparent 56%);
     }
   }
 

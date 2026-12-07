@@ -113,7 +113,7 @@ describe('Today on WIOF', () => {
       const heading = document.createElement('h2');
       heading.id = CALENDAR_HEADING_ID;
       heading.tabIndex = -1;
-      const agenda = document.createElement('app-env-calendar-agenda');
+      const agenda = document.createElement('app-environment-calendar');
       agenda.innerHTML = '<div class="agenda-day agenda-today"></div>';
       document.body.append(heading, agenda);
       try {

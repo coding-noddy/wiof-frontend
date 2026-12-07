@@ -18,8 +18,7 @@ import { FoodPhIndicatorMeterComponent } from './components/food-ph-indicator-me
 import { FoodPhIndicatorComponent } from './components/food-ph-indicator/food-ph-indicator.component';
 import { HeaderComponent } from './components/header/header.component';
 import { LifeElementsComponent } from './components/life-elements/life-elements.component';
-import { EnvCalenderComponent } from './components/env-calender/env-calender.component';
-import { EnvCalendarAgendaComponent } from './components/env-calendar-agenda/env-calendar-agenda.component';
+import { EnvironmentCalendarComponent } from './components/environment-calendar/environment-calendar.component';
 import { PollResultComponent } from './components/poll-result/poll-result.component';
 import { PollsWidgetComponent } from './components/polls-widget/polls-widget.component';
 import { SubscribeComponent } from './components/subscribe/subscribe.component';
@@ -66,8 +65,7 @@ const COMPONENTS = [
   VoiceHighlightsComponent,
   BlogCardComponent,
   ElementWelcomeImageComponent,
-  EnvCalenderComponent,
-  EnvCalendarAgendaComponent,
+  EnvironmentCalendarComponent,
   AqiWidgetComponent,
   SubscribeComponent,
   WaterWidgetComponent,

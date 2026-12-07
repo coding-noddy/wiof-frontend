@@ -188,7 +188,7 @@ const closeModal = async (page) => {
       return p.evaluate(() => {
         const h = document.getElementById('environment-calendar');
         const r = h?.getBoundingClientRect();
-        return { inView: !!r && r.top >= 0 && r.top < innerHeight / 2, focused: document.activeElement === h, flash: !!document.querySelector('app-env-calendar-agenda .agenda-today.is-flashing') };
+        return { inView: !!r && r.top >= 0 && r.top < innerHeight / 2, focused: document.activeElement === h, flash: !!document.querySelector('app-environment-calendar .agenda-today.is-flashing') };
       });
     };
     const cal = await toCalendar(page);
