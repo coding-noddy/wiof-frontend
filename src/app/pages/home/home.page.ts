@@ -3,7 +3,7 @@ import { ViewWillEnter } from '@ionic/angular';
 import { CoffeeConversationService } from 'src/app/services/coffee-conversation.service';
 import { NgoInFocusService } from 'src/app/services/ngo-in-focus.service';
 import { Observable, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import {
   COFFEE_CONVERSATION_HOME_CATEGORY,
   HOME_BREAKING_NEWS_LIMIT
@@ -14,6 +14,7 @@ import { CourseInFocusService } from 'src/app/services/course-in-focus.service';
 import { CourseInFocus } from 'src/app/models/CourseInFocus';
 import { NewsService } from 'src/app/services/news.service';
 import { News } from 'src/app/models/News';
+import { AuthService } from 'src/app/services/auth.service';
 import { HomeJourneyPanelComponent } from 'src/app/components/home-journey-panel/home-journey-panel.component';
 
 @Component({
@@ -27,18 +28,27 @@ export class HomePage implements OnInit, ViewWillEnter {
   ngosInFocus$: Observable<NgoInFocus[]>;
   coursesInFocus$: Observable<CourseInFocus[]>;
   newsList$: Observable<News[]>;
+  /**
+   * Members see "Welcome back" (their streak, Passport and picks) near the
+   * top (9.3.0); guests keep the sign-in invite further down, so it doesn't
+   * push the day's content away.
+   */
+  signedIn$: Observable<boolean>;
 
-  // Static: false — the panel is rendered unconditionally, not behind an
-  // *ngIf, so it exists by the time ngAfterViewInit (and ionViewWillEnter,
-  // which fires after) runs.
+  // Static: false. The panel is in one of two places (members near the top,
+  // guests further down), always exactly one of them; a newly placed panel
+  // loads on its own init, and this reaches whichever is there on return.
   @ViewChild(HomeJourneyPanelComponent) journeyPanel?: HomeJourneyPanelComponent;
 
   constructor(
     private newsService: NewsService,
     private coffeeConversationService: CoffeeConversationService,
     private ngoService: NgoInFocusService,
-    private courseService: CourseInFocusService
-  ) {}
+    private courseService: CourseInFocusService,
+    private authService: AuthService
+  ) {
+    this.signedIn$ = this.authService.currentUser$.pipe(map((user) => !!user));
+  }
 
   ngOnInit(): void {
     this.newsList$ = this.newsService.getLatestNews(HOME_BREAKING_NEWS_LIMIT);

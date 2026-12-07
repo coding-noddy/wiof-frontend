@@ -1,7 +1,7 @@
 import { EngagementMetrics } from '../services/activity.service';
 import {
   buildStamps, challengeForOccasion, challengeView, occasionsInWindow, earlierVersionNote, earnedBecause, earnedWhen, elementStamps, firstStepsDone, istToday, previewStamp, journeyStamps, machineLines, memberNumber, milestoneStamps, momentStamps, momentWaitsOn,
-  isLargeAward, LARGE_AWARD, newBadges, nextStamps, progressFor, StampDef, stampDateText
+  isLargeAward, LARGE_AWARD, newBadges, nextStamps, passportGlance, progressFor, StampDef, stampDateText
 } from './Passport';
 
 const metrics = (over: Partial<EngagementMetrics> = {}): EngagementMetrics => ({
@@ -86,6 +86,15 @@ describe('Planet Passport stamps (v1)', () => {
   it('suggests the unearned stamps closest to being earned', () => {
     const stamps = buildStamps(DEFS, [], { metrics: metrics({ videosCompleted: 2, qualityReadsByElement: { water: 2 } }), profile: null });
     expect(nextStamps(stamps, 2).map((s) => s.id)).toEqual(['good-watch', 'water-explorer']);
+  });
+
+  it('sums up the Passport for the home page: stamps earned and the next one', () => {
+    const m = metrics({ videosCompleted: 2, qualityReadsByElement: { water: 2 } });
+    const earnedOne = buildStamps(DEFS, [{ stampId: 'good-watch', earnedAt: new Date(2026, 11, 1), dateKnown: true, source: 'test' }], { metrics: m, profile: null });
+    const glance = passportGlance(earnedOne);
+    expect(glance.earned).toBe(1);
+    expect(glance.next?.id).toBe('water-explorer');
+    expect(passportGlance([])).toEqual({ earned: 0, next: null });
   });
 
   it('tilts each stamp the same way every time, within ±10°', () => {

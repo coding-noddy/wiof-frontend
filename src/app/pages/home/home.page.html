@@ -32,6 +32,15 @@
   <div class="page-container">
     <app-life-elements></app-life-elements>
 
+    <!-- Welcome back (9.3.0): members' streak, Passport and picks, near the top.
+         Guests get the sign-in invite further down instead. -->
+    @let signedIn = signedIn$ | async;
+    @if (signedIn) {
+      <section class="section-block journey-section">
+        <app-home-journey-panel></app-home-journey-panel>
+      </section>
+    }
+
     <!-- Today on WIOF: today's occasion, its fact and source, a story and an action -->
     <section class="section-block today-section">
       <app-today-on-wiof></app-today-on-wiof>
@@ -58,10 +67,12 @@
       </div>
     </section>
 
-    <!-- Continue Your Journey / Guest Invite -->
-    <section class="section-block journey-section">
-      <app-home-journey-panel></app-home-journey-panel>
-    </section>
+    <!-- Guest invite (members see their panel near the top) -->
+    @if (!signedIn) {
+      <section class="section-block journey-section">
+        <app-home-journey-panel></app-home-journey-panel>
+      </section>
+    }
 
     <!-- Coffee Conversation -->
     <section class="section-block conversation-section">

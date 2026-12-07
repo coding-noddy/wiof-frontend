@@ -9,7 +9,8 @@
 
 .footer-columns {
   display: grid;
-  grid-template-columns: 1.3fr 0.8fr 0.9fr 0.9fr 1.1fr;
+  // Brand, four link columns (Elements, Explore, Your WIOF, About), newsletter.
+  grid-template-columns: 1.3fr repeat(4, minmax(0, 0.8fr)) 1.1fr;
   gap: 2rem;
   padding-bottom: 2rem;
 }
@@ -194,6 +195,17 @@
   opacity: 0.7;
 }
 
+// Laptops: the brand blurb takes its own row, the five columns share the next.
+@media (min-width: 992px) and (max-width: 1279px) {
+  .footer-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr);
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 991px) {
   .footer-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -209,8 +221,15 @@
     padding: 2rem 1.25rem 1.25rem;
   }
 
+  // Link groups two to a row (Elements | Explore, Your WIOF | About), so
+  // the footer isn't a long single column; brand and newsletter full width.
   .footer-columns {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  .footer-brand,
+  .footer-newsletter {
+    grid-column: 1 / -1;
   }
 }

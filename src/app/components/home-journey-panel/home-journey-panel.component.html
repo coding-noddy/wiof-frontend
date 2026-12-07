@@ -4,6 +4,12 @@
       <div>
         <p class="eyebrow">Continue Your Journey</p>
         <h2>Welcome back{{ firstName ? ', ' + firstName : '' }}</h2>
+        @if (streak$ | async; as streak) {
+          <span class="streak-chip">
+            <ion-icon aria-hidden="true" name="flame-outline"></ion-icon>
+            {{ streak }}-day streak
+          </span>
+        }
       </div>
       <a routerLink="/my-journey" class="journey-link">View My Journey →</a>
     </div>
@@ -20,7 +26,8 @@
     }
 
     <!-- One quiet line each; the checklist and the picks open in a modal. -->
-    @if ((stepsGlance$ | async) || pickCount) {
+    @let passport = passport$ | async;
+    @if ((stepsGlance$ | async) || pickCount || passport) {
       <div class="journey-glance">
         @if (stepsGlance$ | async; as steps) {
           <button type="button" class="glance-line" (click)="sheet = 'steps'">
@@ -32,6 +39,24 @@
             <span class="glance-bar" aria-hidden="true"><span [style.width.%]="(steps.done / steps.total) * 100"></span></span>
             <ion-icon class="glance-arrow" aria-hidden="true" name="chevron-forward"></ion-icon>
           </button>
+        }
+        <!-- Your Passport (9.3.0): stamps so far, and the one closest to earning. -->
+        @if (passport) {
+          <a class="glance-line" routerLink="/passport" [queryParams]="passport.next ? { stamp: passport.next.id } : {}">
+            <ion-icon class="glance-icon is-passport" aria-hidden="true" name="ribbon-outline"></ion-icon>
+            <span class="glance-text">
+              <span class="glance-title">{{ passport.earned ? 'Your Passport: ' + passport.earned + (passport.earned === 1 ? ' stamp' : ' stamps') : 'Your Planet Passport' }}</span>
+              @if (passport.next; as next) {
+                <span class="glance-meta">{{ passport.earned ? 'Next' : 'First stamp' }}: {{ next.name }}, {{ next.progress }} of {{ next.target }}</span>
+              } @else {
+                <span class="glance-meta">Every stamp earned. Take a look</span>
+              }
+            </span>
+            @if (passport.next; as next) {
+              <span class="glance-bar" aria-hidden="true"><span [style.width.%]="(next.progress / next.target) * 100"></span></span>
+            }
+            <ion-icon class="glance-arrow" aria-hidden="true" name="chevron-forward"></ion-icon>
+          </a>
         }
         @if (pickCount) {
           <button type="button" class="glance-line" (click)="sheet = 'next'">

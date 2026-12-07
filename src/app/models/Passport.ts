@@ -340,6 +340,16 @@ export function nextStamps(stamps: Stamp[], count = 3): Stamp[] {
     .slice(0, count);
 }
 
+/** The home page's Passport line (9.3.0): how many stamps, and the one closest to earning. */
+export interface PassportGlance {
+  earned: number;
+  next: Stamp | null;
+}
+
+export function passportGlance(stamps: Stamp[]): PassportGlance {
+  return { earned: stamps.filter((s) => s.earned).length, next: nextStamps(stamps, 1)[0] || null };
+}
+
 /** A rule in the Admin → Passport pick-list (functions/passport-catalogue.js RULE_TYPES). */
 export interface RuleOption {
   type: string;

@@ -25,6 +25,24 @@ h2 {
   margin-bottom: 1.25rem;
 }
 
+// Days in a row (9.3.0): Marigold as a tint, the words in its text shade (5.4:1).
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wiof-marigold) 22%, var(--wiof-warm-white));
+  color: var(--wiof-marigold-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  ion-icon {
+    font-size: 0.95rem;
+  }
+}
+
 .journey-link {
   font-weight: 700;
   font-size: 0.9rem;
@@ -221,6 +239,7 @@ h2 {
   font: inherit;
   color: var(--wiof-ink);
   text-align: left;
+  text-decoration: none; // the Passport line is a link
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 
@@ -241,6 +260,10 @@ h2 {
 
   &.is-spark {
     color: var(--wiof-marigold-text);
+  }
+
+  &.is-passport {
+    color: var(--wiof-brown-text);
   }
 }
 
