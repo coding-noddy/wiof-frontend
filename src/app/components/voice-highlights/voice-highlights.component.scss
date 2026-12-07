@@ -82,6 +82,16 @@
   height: 42px;
 }
 
+// The item's own image: a rounded square, a little larger than the icons.
+.vh-thumb {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--wiof-ivory);
+}
+
 .vh-icon-blank {
   display: inline-flex;
   align-items: center;

@@ -11,7 +11,10 @@
       <ul class="vh-list">
         @for (item of items; track item.id) {
           <li class="vh-item">
-            @if (item.element) {
+            <!-- The item's own image when it has one, else its element's icon, else a megaphone. -->
+            @if (item.imageUrl) {
+              <img class="vh-thumb" [src]="item.imageUrl" alt="" loading="lazy" />
+            } @else if (item.element) {
               <img class="vh-icon" [src]="'/assets/icons/icon_' + item.element + '.svg'" alt="" />
             } @else {
               <span class="vh-icon vh-icon-blank" aria-hidden="true"><ion-icon name="megaphone-outline"></ion-icon></span>

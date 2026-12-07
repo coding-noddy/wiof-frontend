@@ -20,7 +20,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - The Brown header bar stays (the calendar's documented exception); the old "Environment Calender" spelling is gone.
 - **Breaking News**: a lead story and a **More this week** headline list instead of the carousel and ticker. A headline becomes the lead; only the lead's picture or video loads; **More stories** lists four more at a time.
 - **Home sections grouped by what they ask of you**: **Happening now** (Breaking News, to read), then **Have your say** (the weekly poll beside **From Voice**, to act), then your journey and Coffee Conversations, Explore and the calendar.
-- **From Voice** is a card beside the poll, with the element's icon and days left on a petition. Without Voice the poll has the row.
+- **From Voice** is a card beside the poll: each item shows its own image, or its element's icon when it has none, and days left on a petition. Without Voice the poll has the row.
 
 ## [9.1.0] - 2026-12-07
 
