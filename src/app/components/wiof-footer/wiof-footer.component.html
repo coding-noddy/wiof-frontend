@@ -41,16 +41,27 @@
 
     <div class="footer-links">
       <h4>Explore</h4>
+      <a routerLink="/take-action">Take Action</a>
+      @if (voiceMenu$ | async) {
+        <a routerLink="/voice">Voice</a>
+      }
+      <a routerLink="/climatenlighten">ClimatEnlighten</a>
       <a routerLink="/element/earth/blogs">Blog</a>
       <a routerLink="/element/earth/videos">Videos</a>
+    </div>
+
+    <div class="footer-links">
+      <h4>Your WIOF</h4>
       <a routerLink="/my-journey">My Journey</a>
-      <a routerLink="/climatenlighten">ClimatEnlighten</a>
+      <a routerLink="/passport">Planet Passport</a>
+      <a routerLink="/my-library">My Library</a>
     </div>
 
     <div class="footer-links">
       <h4>About</h4>
       <a routerLink="/our-purpose">Our Purpose</a>
       <a routerLink="/our-team">Our Team</a>
+      <a routerLink="/sitemap">Sitemap</a>
       <a routerLink="/privacy-policy">Privacy Policy</a>
       <app-cookie-settings-link></app-cookie-settings-link>
     </div>

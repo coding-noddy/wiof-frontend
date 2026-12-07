@@ -16,6 +16,13 @@ Home page: Welcome back. Hosting only (no rules, indexes or functions).
 - **Your Passport** in Welcome back: the stamps earned so far and the one closest to earning ("Next: Earthrise, 4 of 5", with its progress bar), live; it opens the Passport at that stamp.
 - **Streak** beside the greeting ("6-day streak", Marigold tint, text in its 5.4:1 shade) from two days in a row; the guest invite already promised it.
 - **Hero kicker contrast**: "World is One Family" above the motto is Brown shade 40 (about 6.9:1 measured over the banner) instead of Brown text, which measured 4.47 to 4.56 there, at the 4.5 limit. A full check of the home page (axe at desktop and phone, as guest and member, plus pixel-measured contrast over the hero art) found no other issue, and every colour on the page is a brand token.
+- **Footer links brought up to date**:
+  - **Explore:** Take Action, Voice (only while it's in the menu, like the header), ClimatEnlighten, Blog, Videos.
+  - **Your WIOF** (new): My Journey, Planet Passport, My Library.
+  - **About:** Sitemap added.
+  - Six columns on wide screens; on laptops the brand blurb takes its own row.
+  - On phones the link groups sit two to a row instead of one long column.
+  - The footer logo is the tree mark alone; the full logo's lettering was unreadable at 34px.
 
 ## [9.2.0] - 2026-12-07
 

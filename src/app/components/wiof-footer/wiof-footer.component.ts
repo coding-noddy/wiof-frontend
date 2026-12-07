@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { ModalController } from '@ionic/angular';
+import { Observable } from 'rxjs';
+import { SiteSettingsService } from 'src/app/services/site-settings.service';
 import { SubscribePanelService } from 'src/app/services/subscribe-panel.service';
 import { FeedbackDialogComponent } from 'src/app/components/feedback-dialog/feedback-dialog.component';
 // Only `version`: a named import lets the build leave out the rest of
@@ -18,7 +20,10 @@ export class WiofFooterComponent implements OnInit {
   currentYear = new Date().getFullYear();
   appVersion: string = packageVersion;
   envLabel = environment.production ? 'prod' : 'staging';
-  wiofLogo = '../../../assets/brand/logos/WIOF-full-logo.png';
+  // The tree mark alone (the favicon): the full logo's lettering was unreadable at 34px.
+  wiofLogo = 'assets/icon/favicon.png';
+  /** Voice shows here only while it's in the menu (Admin → Site settings). */
+  voiceMenu$: Observable<boolean>;
 
   // Moved here from the old floating app-social-share sidebar (removed
   // sitewide — a position:fixed/absolute rail with a hardcoded vertical
@@ -34,8 +39,11 @@ export class WiofFooterComponent implements OnInit {
 
   constructor(
     private subscribePanel: SubscribePanelService,
-    private modalCtrl: ModalController
-  ) {}
+    private modalCtrl: ModalController,
+    siteSettings: SiteSettingsService
+  ) {
+    this.voiceMenu$ = siteSettings.voiceMenuEnabled$;
+  }
 
   ngOnInit() {}
 
