@@ -128,7 +128,10 @@ $page-padding-mobile:  16px;
     align-items: center;
     gap: 0.45em;
     margin-bottom: 0.65rem;
-    color: var(--wiof-brown-text);
+    // Brown shade 40, not brown-text: brown-text is 4.56:1 on plain Ivory but
+    // measured 4.47 where the art shows through the wash at small sizes;
+    // this shade is about 7:1 there (9.3.0).
+    color: var(--wiof-brown-shade-40);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     // Smaller on mobile — at the tablet/desktop size (restored below) it

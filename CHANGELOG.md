@@ -15,6 +15,7 @@ Home page: Welcome back. Hosting only (no rules, indexes or functions).
 - **Members see Welcome back near the top**, right after the five elements, instead of below the news and the poll. Guests keep the sign-in invite further down, so it doesn't push the day's content away.
 - **Your Passport** in Welcome back: the stamps earned so far and the one closest to earning ("Next: Earthrise, 4 of 5", with its progress bar), live; it opens the Passport at that stamp.
 - **Streak** beside the greeting ("6-day streak", Marigold tint, text in its 5.4:1 shade) from two days in a row; the guest invite already promised it.
+- **Hero kicker contrast**: "World is One Family" above the motto is Brown shade 40 (about 6.9:1 measured over the banner) instead of Brown text, which measured 4.47 to 4.56 there, at the 4.5 limit. A full check of the home page (axe at desktop and phone, as guest and member, plus pixel-measured contrast over the hero art) found no other issue, and every colour on the page is a brand token.
 
 ## [9.2.0] - 2026-12-07
 
