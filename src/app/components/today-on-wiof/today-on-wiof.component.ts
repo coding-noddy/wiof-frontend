@@ -71,7 +71,7 @@ export class TodayOnWiofComponent implements OnInit {
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     heading.focus({ preventScroll: true });
-    const today = document.querySelector('app-env-calendar-agenda .agenda-today');
+    const today = document.querySelector('app-environment-calendar .agenda-today');
     if (today) {
       today.classList.remove('is-flashing');
       void (today as HTMLElement).offsetWidth; // restart the animation on a repeat click

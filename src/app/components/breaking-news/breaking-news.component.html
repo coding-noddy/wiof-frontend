@@ -1,75 +1,58 @@
-@if (newsList?.length > 0) {
-  <ion-card class="breaking-news-container">
-    <ion-card-header class="bn-header">
-      <span class="bn-badge">
-        <span class="bn-badge-dot"></span>
-        Breaking News
-      </span>
-    </ion-card-header>
-    <ion-card-content class="breaking-news-content">
-      @if (newsList) {
-        <div class="bn-body">
-          <swiper-container #swiperNews [attr.slides-per-view]="1" [attr.space-between]="1" [attr.loop]="true" [attr.autoplay-delay]="5000" class="breaking-news-slides" (swiperslidechange)="onSlideChange(swiperNews.swiper.realIndex)">
-            @for (news of newsList; track news; let i = $index) {
-              <swiper-slide>
-                <div class="news-card">
-                  <div class="media-panel">
-                    @if (news.mediaType === 'image' && isLoaded(i)) {
-                      <img class="news-media" [src]="news.image$ | async" [alt]="news.headline" decoding="async" />
-                    }
-                    @if (news.mediaType === 'video' && isLoaded(i)) {
-                      <div class="video-wrap">
-                        <iframe loading="lazy" class="news-media" [title]="'Video for news ' + news.headline" [src]="news.sanitizedLink" [appYoutubeLite]="news.mediaLink" allowfullscreen></iframe>
-                      </div>
-                    }
-                    <span class="news-date-badge">{{ news.date | date: 'MMM d' }}</span>
-                  </div>
-                  <div class="detail-panel">
-                    <h3 class="news-headline">{{ news.headline }}</h3>
-                    <div class="news-content" [innerHTML]="news.content"></div>
-                    @if (news.newsSource) {
-                      <a [href]="news.newsSource" target="_blank" rel="noopener" class="news-cta">
-                        Read Full Story
-                        <ion-icon aria-hidden="true" name="arrow-forward"></ion-icon>
-                      </a>
-                    }
-                  </div>
-                </div>
-              </swiper-slide>
+@if (newsList?.length > 0 && leadStory; as story) {
+  <section class="bn" aria-label="Breaking news">
+    <div class="bn-head">
+      <span class="bn-badge"><span class="bn-badge-dot" aria-hidden="true"></span> Breaking News</span>
+    </div>
+
+    <div class="bn-body" [class.single]="newsList.length === 1">
+      <!-- The lead story -->
+      <article class="bn-lead" aria-live="polite">
+        <div class="media">
+          @if (story.mediaType === 'video') {
+            <div class="video-wrap">
+              <iframe loading="lazy" [title]="'Video for news ' + story.headline" [src]="story.sanitizedLink" [appYoutubeLite]="story.mediaLink" allowfullscreen></iframe>
+            </div>
+          } @else {
+            @let img = story.image$ | async;
+            @if (img) {
+              <img [src]="img" [alt]="story.headline" decoding="async" />
             }
-          </swiper-container>
-          @if (newsList.length > 1) {
-            <button class="bn-nav-btn prev" (click)="swiperNews.swiper.slidePrev()" aria-label="Previous story">
-              <ion-icon aria-hidden="true" name="chevron-back"></ion-icon>
-            </button>
           }
-          @if (newsList.length > 1) {
-            <button class="bn-nav-btn next" (click)="swiperNews.swiper.slideNext()" aria-label="Next story">
-              <ion-icon aria-hidden="true" name="chevron-forward"></ion-icon>
-            </button>
+          <span class="date">{{ story.date | date: 'd MMM' }}</span>
+        </div>
+        <div class="text">
+          @if (story.category) {
+            <span class="category">{{ story.category }}</span>
+          }
+          <h3>{{ story.headline }}</h3>
+          <div class="summary" [innerHTML]="story.content"></div>
+          @if (story.newsSource) {
+            <a [href]="story.newsSource" target="_blank" rel="noopener" class="cta">
+              Read the full story <ion-icon aria-hidden="true" name="arrow-forward"></ion-icon>
+            </a>
           }
         </div>
-      } @else {
-        <div class="loading-wrap">
-          <div class="skeleton" style="height: 220px; width: 33%; border-radius: 12px;"></div>
-          <div style="flex: 1; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.6rem;">
-            <div class="skeleton" style="height: 14px; width: 40%; border-radius: 6px;"></div>
-            <div class="skeleton" style="height: 20px; width: 80%; border-radius: 6px;"></div>
-            <div class="skeleton" style="height: 12px; width: 100%; border-radius: 6px;"></div>
-            <div class="skeleton" style="height: 12px; width: 90%; border-radius: 6px;"></div>
-          </div>
+      </article>
+
+      <!-- More this week -->
+      @if (newsList.length > 1) {
+        <div class="bn-list">
+          <h4>More this week</h4>
+          <ul>
+            @for (n of others; track n.news.newsId || n.index) {
+              <li>
+                <button type="button" (click)="pick(n.index)">
+                  <span class="headline">{{ n.news.headline }}</span>
+                  <span class="meta">{{ n.news.date | date: 'd MMM' }}@if (n.news.category) { · {{ n.news.category }} }</span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (moreLeft) {
+            <button type="button" class="more" (click)="showMore()">More stories ({{ moreLeft }})</button>
+          }
         </div>
       }
-      <div class="news-marquee">
-        <span class="news-marquee-label">This Week</span>
-        <div class="news-marquee-track">
-          <div class="news-marquee-content" [ngStyle]="{ 'animation-duration': newsList.length * 10 + 's' }">
-            @for (news of newsList; track news) {
-              <span>{{ news.headline }}</span>
-            }
-          </div>
-        </div>
-      </div>
-    </ion-card-content>
-  </ion-card>
+    </div>
+  </section>
 }

@@ -32,12 +32,30 @@
   <div class="page-container">
     <app-life-elements></app-life-elements>
 
-    <!-- Coffee Conversation -->
-    <section class="section-block conversation-section">
-      <app-coffee-conversation
-        [coffeeConvList]="coffeeConversations$ | async"
-        [fromHomePage]="true">
-      </app-coffee-conversation>
+    <!-- Today on WIOF: today's occasion, its fact and source, a story and an action -->
+    <section class="section-block today-section">
+      <app-today-on-wiof></app-today-on-wiof>
+    </section>
+
+    <!-- Happening now (9.2.0): to read. A lead story and the week's headlines. -->
+    <section class="section-block news-row">
+      <div class="section-header">
+        <p class="eyebrow">Happening now</p>
+        <h2>This Week</h2>
+      </div>
+      <app-breaking-news [newsList]="newsList$ | async"></app-breaking-news>
+    </section>
+
+    <!-- Have your say (9.2.0): to act. The weekly poll, and Voice while it is switched on. -->
+    <section class="section-block say-row">
+      <div class="section-header">
+        <p class="eyebrow">Have your say</p>
+        <h2>Speak up</h2>
+      </div>
+      <div class="say-grid">
+        <app-polls-widget></app-polls-widget>
+        <app-voice-highlights></app-voice-highlights>
+      </div>
     </section>
 
     <!-- Continue Your Journey / Guest Invite -->
@@ -45,29 +63,12 @@
       <app-home-journey-panel></app-home-journey-panel>
     </section>
 
-    <!-- Today on WIOF: today's occasion, its fact and source, a story and an action -->
-    <section class="section-block today-section">
-      <app-today-on-wiof></app-today-on-wiof>
-    </section>
-
-    <!-- This Week: Breaking News (2/3) + Poll (1/3) -->
-    <section class="section-block this-week-row">
-      <div class="section-header">
-        <p class="eyebrow">Happening now</p>
-        <h2>This Week</h2>
-      </div>
-      <ion-grid>
-        <ion-row>
-          <ion-col size-xs="12" size-md="8">
-            <app-breaking-news [newsList]="newsList$ | async"></app-breaking-news>
-          </ion-col>
-          <ion-col size-xs="12" size-md="4">
-            <app-polls-widget></app-polls-widget>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-      <!-- From Voice (9.1.0): the newest items, while Voice is switched on. -->
-      <app-voice-highlights></app-voice-highlights>
+    <!-- Coffee Conversation -->
+    <section class="section-block conversation-section">
+      <app-coffee-conversation
+        [coffeeConvList]="coffeeConversations$ | async"
+        [fromHomePage]="true">
+      </app-coffee-conversation>
     </section>
 
     <!-- Explore: NGO In Focus + Course In Focus -->
@@ -88,22 +89,13 @@
       </ion-grid>
     </section>
 
-    <!-- Environment Calendar + Today/Tomorrow agenda -->
+    <!-- Environment Calendar: the month and this week's agenda, one card (9.2.0) -->
     <section class="section-block bottom-row">
       <div class="section-header">
         <p class="eyebrow">Get involved</p>
         <h2 id="environment-calendar" tabindex="-1">Environment Calendar</h2>
       </div>
-      <ion-grid>
-        <ion-row>
-          <ion-col size-xs="12" size-md="8">
-            <app-env-calender></app-env-calender>
-          </ion-col>
-          <ion-col size-xs="12" size-md="4">
-            <app-env-calendar-agenda></app-env-calendar-agenda>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+      <app-environment-calendar></app-environment-calendar>
     </section>
   </div>
 

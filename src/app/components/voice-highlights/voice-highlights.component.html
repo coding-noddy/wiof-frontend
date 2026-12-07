@@ -1,31 +1,39 @@
 @if (items$ | async; as items) {
   @if (items.length) {
-    <section class="voice-strip" aria-labelledby="voice-strip-heading">
-      <div class="voice-strip-head">
-        <h3 id="voice-strip-heading" class="voice-strip-title">
+    <section class="vh" aria-labelledby="voice-panel-heading">
+      <div class="vh-head">
+        <h3 id="voice-panel-heading" class="vh-badge">
           <ion-icon aria-hidden="true" name="megaphone-outline"></ion-icon>
           From Voice
         </h3>
-        <a routerLink="/voice" class="voice-strip-all">
-          See all <ion-icon aria-hidden="true" name="arrow-forward"></ion-icon>
-        </a>
+        <a routerLink="/voice" class="vh-all">See all <ion-icon aria-hidden="true" name="arrow-forward"></ion-icon></a>
       </div>
-      <div class="voice-strip-grid">
+      <ul class="vh-list">
         @for (item of items; track item.id) {
-          <article class="voice-mini">
-            <p class="voice-mini-eyebrow">
-              <span class="type-tag" [class.petition]="item.type === 'petition'">{{ typeLabel(item) }}</span>
-              @if (elementName(item)) {
-                <span>{{ elementName(item) }}</span>
-              }
-            </p>
-            <h4 class="voice-mini-title">
-              <a [routerLink]="['/voice', item.id]" class="stretched-link">{{ item.title }}</a>
-            </h4>
-            <p class="voice-mini-summary">{{ item.summary }}</p>
-          </article>
+          <li class="vh-item">
+            @if (item.element) {
+              <img class="vh-icon" [src]="'/assets/icons/icon_' + item.element + '.svg'" alt="" />
+            } @else {
+              <span class="vh-icon vh-icon-blank" aria-hidden="true"><ion-icon name="megaphone-outline"></ion-icon></span>
+            }
+            <div class="vh-text">
+              <p class="vh-eyebrow">
+                <span class="type-tag" [class.petition]="item.type === 'petition'">{{ typeLabel(item) }}</span>
+                @if (elementName(item)) {
+                  <span>{{ elementName(item) }}</span>
+                }
+                @if (left(item); as label) {
+                  <span class="left" [class.urgent]="urgent(item)">{{ label }}</span>
+                }
+              </p>
+              <h4 class="vh-title">
+                <a [routerLink]="['/voice', item.id]" class="stretched-link">{{ item.title }}</a>
+              </h4>
+              <p class="vh-summary">{{ item.summary }}</p>
+            </div>
+          </li>
         }
-      </div>
+      </ul>
     </section>
   }
 }

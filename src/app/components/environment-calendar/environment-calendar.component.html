@@ -1,0 +1,136 @@
+<section class="envcal" aria-label="Environment Calendar">
+  <header class="envcal-head">
+    <ion-icon aria-hidden="true" name="calendar-outline"></ion-icon>
+    <span>Days that matter for the planet</span>
+  </header>
+
+  <div class="envcal-body">
+    <!-- The month -->
+    <div class="envcal-month" [class.is-open]="monthOpen">
+      <div class="month-bar">
+        <button type="button" class="month-nav" (click)="changeMonth(-1)" aria-label="Previous month">
+          <ion-icon aria-hidden="true" name="chevron-back"></ion-icon>
+        </button>
+        <h3 class="month-title" aria-live="polite">{{ monthTitle }}</h3>
+        <button type="button" class="month-nav" (click)="changeMonth(1)" aria-label="Next month">
+          <ion-icon aria-hidden="true" name="chevron-forward"></ion-icon>
+        </button>
+        @if (!isThisMonth) {
+          <button type="button" class="month-today" (click)="thisMonth()">This month</button>
+        }
+      </div>
+
+      <div class="grid weekdays" aria-hidden="true">
+        @for (w of weekdays; track w) {
+          <span>{{ w }}</span>
+        }
+      </div>
+
+      <div class="grid days" [class.is-loading]="monthLoading">
+        @for (cell of cells; track $index) {
+          @if (!cell.day) {
+            <span class="cell blank" aria-hidden="true"></span>
+          } @else if (cell.occasions.length || cell.isToday) {
+            <button type="button" class="cell"
+              [class.has-events]="cell.occasions.length"
+              [class.is-today]="cell.isToday"
+              [class.is-picked]="isPicked(cell)"
+              [attr.aria-pressed]="isPicked(cell)"
+              [attr.aria-label]="label(cell)"
+              [attr.title]="label(cell)"
+              (click)="pick(cell)">
+              <span class="num">{{ cell.day }}</span>
+              @if (cell.occasions.length) {
+                <span class="dots" aria-hidden="true">
+                  @for (o of cell.occasions.slice(0, 3); track o.id) {
+                    <span class="dot"></span>
+                  }
+                </span>
+              }
+            </button>
+          } @else {
+            <span class="cell quiet"><span class="num">{{ cell.day }}</span></span>
+          }
+        }
+      </div>
+
+      <p class="month-key"><span class="dot" aria-hidden="true"></span> A day that matters · tap it to see what it is</p>
+    </div>
+
+    <!-- The agenda: this week, or the day picked on the month -->
+    <div class="envcal-agenda">
+      @if (picked && picked.date) {
+        <div class="agenda-day picked">
+          <div class="agenda-heading">
+            <h3>{{ long(picked.date) }}</h3>
+            <button type="button" class="back" (click)="backToWeek()">
+              <ion-icon aria-hidden="true" name="arrow-back"></ion-icon> This week
+            </button>
+          </div>
+          @if (picked.occasions.length) {
+            <ul class="events">
+              @for (o of picked.occasions; track o.id; let i = $index) {
+                <li>
+                  <button type="button" class="event" (click)="open(picked.occasions, i, $event)">
+                    @let img = o.image | async;
+                    <span class="thumb" [style.backgroundImage]="img ? 'url(' + img + ')' : null" aria-hidden="true"></span>
+                    <span class="event-text">
+                      <strong>{{ o.occasion }}</strong>
+                      <small>Read about it</small>
+                    </span>
+                    <ion-icon aria-hidden="true" name="chevron-forward" class="go"></ion-icon>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">Nothing marked on this day.</p>
+          }
+        </div>
+      } @else if (weekLoading) {
+        <div class="skeleton sk-row"></div>
+        <div class="skeleton sk-row"></div>
+      } @else {
+        @for (section of week; track section.kind) {
+          <div class="agenda-day" [class.agenda-today]="section.kind === 'today'">
+            <div class="agenda-heading">
+              <h3>{{ section.title }}</h3>
+              @if (section.kind !== 'later') {
+                <span class="date">{{ short(section.entries[0].date) }}</span>
+              }
+            </div>
+            @for (entry of section.entries; track entry.date.getTime()) {
+              @if (entry.occasions.length) {
+                <ul class="events">
+                  @for (o of entry.occasions; track o.id; let i = $index) {
+                    <li>
+                      <button type="button" class="event" (click)="open(entry.occasions, i, $event)">
+                        @let img = o.image | async;
+                        <span class="thumb" [style.backgroundImage]="img ? 'url(' + img + ')' : null" aria-hidden="true"></span>
+                        <span class="event-text">
+                          <strong>{{ o.occasion }}</strong>
+                          <small>{{ section.kind === 'later' ? short(entry.date) : 'Read about it' }}</small>
+                        </span>
+                        <ion-icon aria-hidden="true" name="chevron-forward" class="go"></ion-icon>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="empty">Nothing marked today.</p>
+              }
+            }
+          </div>
+        }
+        @if (week.length === 1) {
+          <p class="empty">Nothing else this week.</p>
+        }
+      }
+
+      <button type="button" class="month-toggle" (click)="monthOpen = !monthOpen" [attr.aria-expanded]="monthOpen">
+        <ion-icon aria-hidden="true" [name]="monthOpen ? 'chevron-up' : 'calendar-outline'"></ion-icon>
+        {{ monthOpen ? 'Hide the month' : 'See the month' }}
+      </button>
+    </div>
+  </div>
+</section>

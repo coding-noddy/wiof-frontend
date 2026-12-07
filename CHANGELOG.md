@@ -7,6 +7,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.2.0] - 2026-12-07
+
+**Home page, reorganised.** Hosting only.
+
+### Changed
+- **Environment Calendar is one card** (`app-environment-calendar`, replacing `app-env-calender` + `app-env-calendar-agenda`):
+  - The month on the left: plain dates, a Teal dot on each day that matters, today ringed. No photo tiles.
+  - The agenda on the right: **Today**, **Tomorrow** and **Later this week**, each occasion with its picture; tapping one opens the calendar's modal at that occasion.
+  - Tapping a dotted day shows that day in the agenda ("This week" goes back). Days with occasions are buttons with a spoken label.
+  - Phones: the agenda first, the month behind **See the month**.
+  - The Brown header bar stays (the calendar's documented exception); the old "Environment Calender" spelling is gone.
+- **Breaking News**: a lead story and a **More this week** headline list instead of the carousel and ticker. A headline becomes the lead; only the lead's picture or video loads; **More stories** lists four more at a time.
+- **Home sections grouped by what they ask of you**: **Happening now** (Breaking News, to read), then **Have your say** (the weekly poll beside **From Voice**, to act), then your journey and Coffee Conversations, Explore and the calendar.
+- **From Voice** is a card beside the poll, with the element's icon and days left on a petition. Without Voice the poll has the row.
+
 ## [9.1.0] - 2026-12-07
 
 **WIOF Voice.** Needs the backend deploy (Firestore rules, and functions for link previews). Hidden from the menus until an admin turns it on.

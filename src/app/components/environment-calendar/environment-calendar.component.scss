@@ -1,0 +1,373 @@
+// One card (brand: Warm White, 1.5px border, 18px radius, no shadow). The
+// Brown header bar is the calendar family's documented exception
+// (docs/BRAND_ALIGNMENT.md). Teal marks the days; Marigold only flashes Today.
+:host {
+  display: block;
+}
+
+.envcal {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: var(--wiof-warm-white);
+}
+
+.envcal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--wiof-brown-fill);
+  color: var(--wiof-warm-white);
+  font-weight: 700;
+  font-size: 1.05rem;
+
+  ion-icon {
+    font-size: 1.2rem;
+  }
+}
+
+.envcal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+
+  @media (max-width: 899px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── The month ──────────────────────────────────────────────────────────────
+.envcal-month {
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-right: 1.5px solid var(--wiof-border);
+
+  @media (max-width: 899px) {
+    order: 2;
+    display: none;
+    border-right: 0;
+    border-top: 1.5px solid var(--wiof-border);
+
+    &.is-open {
+      display: block;
+    }
+  }
+}
+
+.month-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.month-title {
+  margin: 0;
+  min-width: 10.5rem;
+  text-align: center;
+  font-size: 1.2rem;
+  color: var(--wiof-ink);
+}
+
+.month-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: var(--wiof-warm-white);
+  color: var(--wiof-ink);
+  cursor: pointer;
+}
+
+.month-today {
+  margin-left: auto;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-teal);
+  background: transparent;
+  color: var(--wiof-teal-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.weekdays span {
+  padding-bottom: 0.35rem;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wiof-ink-muted);
+}
+
+.days.is-loading {
+  opacity: 0.45;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  aspect-ratio: 1;
+  max-height: 58px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--wiof-ink);
+  font: inherit;
+  padding: 0;
+
+  .num {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  &.quiet .num {
+    color: var(--wiof-ink-muted);
+    font-weight: 500;
+  }
+
+  &.has-events {
+    background: color-mix(in srgb, var(--wiof-teal) 9%, var(--wiof-warm-white));
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--wiof-teal);
+    }
+  }
+
+  &.is-today {
+    border-color: var(--wiof-teal-fill);
+    cursor: pointer;
+
+    .num {
+      color: var(--wiof-teal-text);
+      font-weight: 800;
+    }
+  }
+
+  &.is-picked {
+    background: var(--wiof-teal-fill);
+    border-color: var(--wiof-teal-fill);
+
+    .num {
+      color: var(--wiof-warm-white);
+    }
+
+    .dot {
+      background: var(--wiof-warm-white);
+    }
+  }
+}
+
+button.cell:focus-visible,
+.event:focus-visible,
+.month-nav:focus-visible {
+  outline: 2px solid var(--wiof-teal-fill);
+  outline-offset: 2px;
+}
+
+.dots {
+  display: flex;
+  gap: 3px;
+}
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wiof-teal-fill);
+}
+
+.month-key {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.78rem;
+  color: var(--wiof-ink-muted);
+}
+
+// ── The agenda ─────────────────────────────────────────────────────────────
+.envcal-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: color-mix(in srgb, var(--wiof-ivory) 60%, var(--wiof-warm-white));
+
+  @media (max-width: 899px) {
+    order: 1;
+  }
+}
+
+.agenda-day {
+  padding: 0.15rem;
+}
+
+.agenda-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+
+  h3 {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--wiof-brown-text);
+  }
+
+  .date {
+    font-size: 0.8rem;
+    color: var(--wiof-ink-muted);
+  }
+}
+
+.picked .agenda-heading h3 {
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--wiof-ink);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--wiof-teal-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--wiof-border);
+  background: var(--wiof-warm-white);
+  color: var(--wiof-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--wiof-teal);
+  }
+
+  .thumb {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--wiof-teal) 12%, var(--wiof-warm-white)) center / cover no-repeat;
+  }
+
+  .event-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1;
+
+    strong {
+      font-size: 0.92rem;
+      line-height: 1.3;
+    }
+
+    small {
+      font-size: 0.78rem;
+      color: var(--wiof-teal-text);
+      font-weight: 600;
+    }
+  }
+
+  .go {
+    flex-shrink: 0;
+    color: var(--wiof-ink-muted);
+  }
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--wiof-ink-muted);
+}
+
+.month-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-teal);
+  background: var(--wiof-warm-white);
+  color: var(--wiof-teal-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  @media (max-width: 899px) {
+    display: inline-flex;
+  }
+}
+
+.sk-row {
+  height: 64px;
+  border-radius: 14px;
+  background: var(--wiof-ivory);
+}
+
+// "See the full calendar" (Today on WIOF) flashes Today here.
+.agenda-today.is-flashing {
+  border-radius: 12px;
+  animation: agenda-today-flash 1.8s ease-out;
+}
+
+@keyframes agenda-today-flash {
+  0%, 35% { background: color-mix(in srgb, var(--wiof-marigold) 28%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--wiof-marigold) 28%, transparent); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agenda-today.is-flashing {
+    animation: none;
+    background: color-mix(in srgb, var(--wiof-marigold) 20%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--wiof-marigold) 20%, transparent);
+  }
+}
