@@ -1,0 +1,22 @@
+{
+  "note": "WIOF Voice batch 2026-12-08b. verifiedBy lists what each claim was checked against; it is not written to Firestore. If remove-old-voice.js is run, --keep this batch and voice-2026-12-08.json.",
+  "items": [
+    {
+      "id": "voice-2026-12-08-glaciers-what-you-can-do",
+      "type": "post",
+      "element": "water",
+      "title": "Himalayan glaciers just had their worst year on record. Here's why it matters downstream",
+      "summary": "Chhota Shigri and Drang Drung lost about 120 million tonnes of ice in 2025-26, the most since monitoring began, as November became the first month on record above 2°C of warming. What it means and what you can do.",
+      "body": "IIT Indore's glacier team, led by Mohd Farooq Azam, measured record ice loss on two Himalayan glaciers in 2025-26: about 30 million tonnes from Chhota Shigri (Himachal Pradesh), around 2% of its volume, and about 90 million tonnes from Drang Drung (Ladakh). Chhota Shigri now loses about a metre of ice a year, roughly twice the rate of the 2000s.\n\nAt the same time, Copernicus data shows November 2026 was the first month on record more than 2°C warmer than pre-industrial times (preliminary).\n\nWhy it matters: Himalayan meltwater feeds rivers that villages, farms and herders rely on. Fast melt can mean more water and flood risk for a while, then less water in the dry season as the ice shrinks. Growing lakes at glacier snouts can also burst.\n\nWhat you can do:\n- Save water at home, especially in the dry months.\n- Cut fossil-fuel use where you can: walk, cycle, use public transport, switch off what you don't need.\n- Support local water harvesting and tree planting in your area.\n- If you live in or visit the mountains, follow flood and lake-burst warnings from local authorities.\n- Share this so more people understand where their water comes from.\n\nPhoto: Drang Drung glacier from Pensi La, MatousekFoto, CC BY-SA 3.0, via Wikimedia Commons (commons.wikimedia.org/wiki/File:Drang_Drung_glacier_seen_from_Pensi_La_pass.jpg).",
+      "image": "scripts/data/voice-images/voice-2026-12-08-glaciers-what-you-can-do.webp",
+      "sourceName": "Down To Earth",
+      "sourceUrl": "https://www.downtoearth.org.in/climate-change/two-himalayan-glaciers-record-highest-annual-ice-loss",
+      "verifiedBy": [
+        "Down To Earth, 5 Dec 2026: 30 Mt (2%) Chhota Shigri, 90.2 Mt Drang Drung, 120 Mt combined; ~1 m/yr at Chhota Shigri 2020-26 vs 0.47 in 2002-10; growing lake at Drang Drung's terminus; meltwater feeds the Stod river, villages, farms and grazing",
+        "Free Press Journal and Governance Now: same IIT Indore figures",
+        "November above 2 C: The Watchers (3 Dec 2026) and Scientific American, Copernicus preliminary ERA5",
+        "Photo: Wikimedia Commons, Drang_Drung_glacier_seen_from_Pensi_La_pass.jpg, MatousekFoto, CC BY-SA 3.0 (credited in the body)"
+      ]
+    }
+  ]
+}

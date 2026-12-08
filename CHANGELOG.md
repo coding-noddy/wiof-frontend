@@ -7,6 +7,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.5.0] - 2026-12-08
+
+Share any post or petition straight from the Voice lists. Hosting only (no rules or functions changes).
+
+### Added
+- **Share on every Voice card.** Posts and petitions on /voice, and in "More to know" on an item's page, have a Share button next to Save. It opens the device's share sheet, or copies the link with a "Link copied" message, and always shares the item's own page (so the link preview shows that item), not the list. Shares are counted as `voice_shared`, like the Share button on the item's page. Unit tests: `voice-card.component.spec.ts`.
+- **Content (staging):** `scripts/remove-old-voice.js` (backs up, then removes Voice items that are not in the batches given with `--keep`; dry run unless `--apply`). Second batches for 8 December: `news-2026-12-08b.json` (Himalayan glaciers' record ice loss, four cheetah cubs at Kuno, November the first month above 2°C) and `voice-2026-12-08b.json` (a post on the glaciers). The sample Voice items were removed from staging.
+
 ## [9.4.0] - 2026-12-08
 
 Videos from any link, not only YouTube, on Breaking News and on Voice posts and petitions. Hosting **and Firestore rules** (voice_items accepts the new `videoLink` field). The hosting security policy now also allows the Vimeo player.
