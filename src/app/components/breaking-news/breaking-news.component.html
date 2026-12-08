@@ -82,7 +82,7 @@
               <li>
                 <button type="button" (click)="pick(n.index)">
                   <span class="headline">{{ n.news.headline }}</span>
-                  <span class="meta">{{ n.news.date | date: 'd MMM' }}@if (n.news.category) { · {{ n.news.category }} }</span>
+                  <span class="meta">{{ n.news.date | date: 'd MMM' }}@if (n.news.category) {<span aria-hidden="true"> · </span><span class="meta-el" [ngClass]="'wiof-el-' + n.news.category.toLowerCase()">{{ n.news.category }}</span>}</span>
                 </button>
               </li>
             }

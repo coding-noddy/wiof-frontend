@@ -1,0 +1,11 @@
+{
+  "note": "Stale blogs removed on 8 December 2026 (staging): test posts, and posts tied to 2020-21 events. Evergreen community blogs from 2021 are kept.",
+  "remove": [
+    { "id": "bzVZNyAuOwceWkpPub36", "title": "Test More", "reason": "test post" },
+    { "id": "WghLn8Asvkc80yjatxBW", "title": "Test Blog 2", "reason": "test post" },
+    { "id": "kOH6x8I7f3cbYe8GjMkw", "title": "Test  Blog with Multiple Images", "reason": "test post" },
+    { "id": "4kkgcqZyHiYwUOvAXbNt", "title": "Are Covid and its Oxygen Issues a Wakeup Call ?", "reason": "tied to the 2021 Covid second wave" },
+    { "id": "ujna98bEUTzK8VQvK8If", "title": "THE OTHER PERSPECTIVE: COVID-19 OUTBREAK & WATER WASTAGE", "reason": "tied to the 2020 Covid outbreak" },
+    { "id": "vE3cnqmlLNsHGCEWxpeZ", "title": "Australian Bushfires and how you could control them", "reason": "51-word stub about the 2019-20 Australian bushfires" }
+  ]
+}
