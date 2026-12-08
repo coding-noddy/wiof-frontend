@@ -110,23 +110,32 @@ h2 {
 }
 
 // ── Guest state ────────────────────────────────────────────────────
+// Desktop (9.3.4): the Sign In button sits under the text and the four features
+// two by two on the right, so the card is one band (it used to wrap the button
+// onto its own row, and the features ran past the card's edge).
 .guest-panel {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'stamps copy features'
+    'stamps signin features';
+  grid-template-rows: auto auto;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 1.75rem;
-  padding: 1.75rem 2rem;
+  gap: 0.9rem 2rem;
+  padding: 1.5rem 2rem;
   background: var(--wiof-warm-white);
   border: 1.5px solid var(--wiof-brown-tint-40);
   border-radius: 18px;
 }
 
 .guest-copy {
-  flex: 1 1 320px;
+  grid-area: copy;
+  align-self: end;
 }
 
 // Two overlapping sample stamps, a little tilted, like a page of the booklet.
 .guest-stamps {
+  grid-area: stamps;
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -163,9 +172,10 @@ h2 {
 }
 
 .guest-features {
-  display: flex;
-  gap: 1.5rem;
-  flex-shrink: 0;
+  grid-area: features;
+  display: grid;
+  grid-template-columns: repeat(2, 84px);
+  gap: 1.1rem 1rem;
 }
 
 .guest-feature {
@@ -190,13 +200,30 @@ h2 {
 }
 
 .guest-signin {
-  flex-shrink: 0;
-  min-width: 140px;
+  grid-area: signin;
+  align-self: start;
+  justify-self: start;
+  margin: 0; // the shared button style centres itself with margin: 0 auto
+  min-width: 160px;
 }
 
 @media (max-width: 991px) {
   .journey-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Tablets: the features go in one row under the text.
+  .guest-panel {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'stamps copy'
+      'stamps signin'
+      'features features';
+  }
+
+  .guest-features {
+    grid-template-columns: repeat(4, 84px);
+    justify-content: center;
   }
 }
 
@@ -205,7 +232,9 @@ h2 {
     grid-template-columns: 1fr;
   }
 
+  // Phones keep the stacked card: stamps, text, features, then the button.
   .guest-panel {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     text-align: center;
@@ -216,6 +245,14 @@ h2 {
   // giving it a 320px-wide box even on a narrower phone screen, pushing its
   // title/body text out past the card's own right edge and under the
   // fixed "Subscribe" ribbon on the right side of the screen.
+  .guest-copy {
+    align-self: stretch;
+  }
+
+  .guest-signin {
+    align-self: center;
+  }
+
   .guest-copy {
     flex: 1 1 auto;
     width: 100%;

@@ -7,6 +7,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.4] - 2026-12-08
+
+Home guest invite, tidier; a script for Breaking News batches. Hosting only (no rules, indexes or functions).
+
+### Changed
+- **The guest invite is one band on desktop.** The Sign In button sits under the text, and the four features are two by two on the right. The card used to put the button on its own row, about 435px tall at 1600px wide, and the features ran past the card's right edge ("Your actions" was cut off). It is now about 250px tall, with nothing outside the card at any width. Tablets put the features in a row under the text. Phones are unchanged.
+
+### Added
+- **`scripts/add-news.js`** adds a batch of Breaking News stories from `scripts/data/news-<date>.json`. It is a dry run unless `--apply`. It checks the whole batch first (category, https source, at least one other source in `verifiedBy`, no scripts in the content). Each story has a fixed id, so a re-run updates it instead of adding a copy. Images are uploaded to `news-images/` with a download token.
+- **First batch, `news-2026-12-08.json`:** four stories, each checked against at least two independent sources: the UN Water Conference, the delay to the shipping emissions deal, the record El Niño, and COP31 ending without a deal. They are written in WIOF's own words and use WIOF's own element illustrations. Applied to staging.
+
 ## [9.3.3] - 2026-12-08
 
 Planet Passport: a loader while the booklet is prepared. Hosting only (no rules, indexes or functions).
