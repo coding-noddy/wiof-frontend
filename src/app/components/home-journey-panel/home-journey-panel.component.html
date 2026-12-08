@@ -138,13 +138,27 @@
   </div>
 } @else {
   <div class="guest-panel">
+    <!-- Two sample stamps (9.3.1): signing in starts a Planet Passport. -->
+    <div class="guest-stamps" aria-hidden="true">
+      <svg class="defs" focusable="false">
+        <filter id="wiof-ink" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" result="rough" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.9 1.78" result="speckle" />
+          <feComposite in="rough" in2="speckle" operator="in" />
+        </filter>
+      </svg>
+      @for (s of guestStamps; track s.id) {
+        <app-passport-stamp [stamp]="s" date="★ ★ ★"></app-passport-stamp>
+      }
+    </div>
     <div class="guest-copy">
       <p class="eyebrow">Browsing as a guest</p>
-      <h2>Let WIOF remember your journey</h2>
+      <h2>Start your Planet Passport</h2>
       <p class="guest-text">
-        Everything on this site is open to explore right now — no account needed. Sign in
-        whenever you're ready, and WIOF starts saving your progress: bookmarks, your EQ
-        history, and your streak.
+        Everything here is open to explore. Sign in and the stories you read, polls you
+        answer and actions you take earn Passport stamps, and WIOF keeps your streak, your
+        saved stories and your EQ history.
       </p>
       @if (signInError) {
         <p class="guest-error">Sign-in failed. Please try again.</p>
@@ -152,16 +166,16 @@
     </div>
     <div class="guest-features">
       <div class="guest-feature">
-        <ion-icon aria-hidden="true" name="bookmark-outline"></ion-icon>
-        <span>Saved content</span>
+        <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
+        <span>Passport stamps</span>
       </div>
       <div class="guest-feature">
-        <ion-icon aria-hidden="true" name="heart-outline"></ion-icon>
-        <span>EQ history</span>
-      </div>
-      <div class="guest-feature">
-        <ion-icon aria-hidden="true" name="flash-outline"></ion-icon>
+        <ion-icon aria-hidden="true" name="flame-outline"></ion-icon>
         <span>Your streak</span>
+      </div>
+      <div class="guest-feature">
+        <ion-icon aria-hidden="true" name="bookmark-outline"></ion-icon>
+        <span>Saved stories</span>
       </div>
       <div class="guest-feature">
         <ion-icon aria-hidden="true" name="checkmark-done-outline"></ion-icon>

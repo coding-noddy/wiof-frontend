@@ -7,6 +7,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.1] - 2026-12-08
+
+Home page: the guest invite. Hosting only (no rules, indexes or functions).
+
+### Changed
+- **The guest invite sells the Planet Passport**:
+  - Heading: "Start your Planet Passport", with two sample stamps beside it.
+  - Text: the stories you read, polls you answer and actions you take earn stamps; WIOF also keeps your streak, saved stories and EQ history. Every activity it names is one a stamp rule counts.
+  - Icons: Passport stamps, Your streak, Saved stories, Your actions (EQ history moved into the text). On phones the four sit in one row.
+  - It stays where it was, after Have your say: guests see the site's value before the ask.
+
 ## [9.3.0] - 2026-12-07
 
 Home page: Welcome back. Hosting only (no rules, indexes or functions).
