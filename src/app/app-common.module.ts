@@ -35,6 +35,7 @@ import { SectionNavComponent } from './components/section-nav/section-nav.compon
 import { AvatarDropdownComponent } from './components/avatar-dropdown/avatar-dropdown.component';
 import { BookmarkIconComponent } from './components/bookmark-icon/bookmark-icon.component';
 import { HomeJourneyPanelComponent } from './components/home-journey-panel/home-journey-panel.component';
+import { PassportStampModule } from './pages/passport/passport-stamp.module';
 import { ElementTakeActionTeaserComponent } from './components/element-take-action-teaser/element-take-action-teaser.component';
 import { TakeActionCardComponent } from './components/take-action-card/take-action-card.component';
 import { ImpactCalculatorComponent } from './components/impact-calculator/impact-calculator.component';
@@ -111,6 +112,7 @@ const COMPONENTS = [
 
 @NgModule({
   imports: [
+    PassportStampModule,
     IonicModule,
     CommonModule,
     RouterModule,

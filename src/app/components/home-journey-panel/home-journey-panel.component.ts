@@ -17,7 +17,17 @@ import { FOLLOW_UP_LATER_KEY, pickFollowUp } from 'src/app/models/FollowUp';
 import { toCalendarDay } from 'src/app/services/activity.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 import { PassportService } from 'src/app/services/passport.service';
-import { buildStamps, PassportGlance, passportGlance } from 'src/app/models/Passport';
+import { buildStamps, PassportGlance, passportGlance, Stamp } from 'src/app/models/Passport';
+
+/** The guest invite's two decorative stamps (9.3.1): what signing in starts collecting. */
+const GUEST_STAMPS: Stamp[] = [
+  { title: ['Planet', 'Passport'], caption: 'ONE FAMILY', shape: 'circle', rotation: -10, ink: '#1A7A7F' },
+  { title: ['Small', 'actions'], caption: 'EVERY DAY', shape: 'rect', rotation: 9, ink: '#A6875D' }
+].map((d, i) => ({
+  name: d.title.join(' '),
+  id: `guest-${i}`, family: 'travel', meaning: '', element: null, earned: true, earnedAt: null, dateKnown: true,
+  progress: 1, target: 1, hint: '', unit: '', ...d
+} as Stamp));
 
 interface LastActivity {
   type: 'blog' | 'video';
@@ -42,6 +52,7 @@ interface LastActivity {
 export class HomeJourneyPanelComponent implements OnInit, OnDestroy {
   isAuthenticated = false;
   isLoading = true;
+  readonly guestStamps = GUEST_STAMPS;
   signingIn = false;
   signInError = false;
 

@@ -7,6 +7,27 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.2] - 2026-12-08
+
+Planet Passport: smoother page turns on phones. Hosting only (no rules, indexes or functions).
+
+### Fixed
+- **Page turns froze on mid-range phones.**
+  - The cause: every stamp (about 57 in a full booklet) rebuilt its spoken label on every Angular check, twice, with a slow date formatter. On a phone-speed CPU that was about half a second per turn.
+  - The fix: stamps now redraw only when their own data changes (OnPush). The label and the shape outlines are worked out once, and one shared date formatter is reused.
+  - Measured at a 4× slower CPU on a phone-sized screen: page turns went from 11–28 to 39–53 frames a second, and the longest freeze from 300–800 ms to about 100–230 ms.
+
+## [9.3.1] - 2026-12-08
+
+Home page: the guest invite. Hosting only (no rules, indexes or functions).
+
+### Changed
+- **The guest invite sells the Planet Passport**:
+  - Heading: "Start your Planet Passport", with two sample stamps beside it.
+  - Text: the stories you read, polls you answer and actions you take earn stamps; WIOF also keeps your streak, saved stories and EQ history. Every activity it names is one a stamp rule counts.
+  - Icons: Passport stamps, Your streak, Saved stories, Your actions (EQ history moved into the text). On phones the four sit in one row.
+  - It stays where it was, after Have your say: guests see the site's value before the ask.
+
 ## [9.3.0] - 2026-12-07
 
 Home page: Welcome back. Hosting only (no rules, indexes or functions).
