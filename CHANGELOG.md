@@ -7,6 +7,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.6.0] - 2026-12-08
+
+Hosting only.
+
+### Changed
+- **Element tags in their brand colours.** Wherever an element is shown as a tag, it now uses that element's brand hue (docs/BRAND_ALIGNMENT.md): Air, Water and Spirit as tonal steps of Ocean Teal (tint 20, core, shade 20), Earth in Earthy Brown and Energy in Sunny Marigold, as a coloured dot (or the element icon), border and light wash. Text uses each hue's darkest shade, so it stays above 4.5:1 contrast. One shared style in `global.scss` (`.wiof-el-tag` plus `.wiof-el-<element>`), used by the Breaking News category, Voice cards, a Voice item's page and "From Voice" on the home page. The active element filter on /voice also takes its element's colour.
+
 ## [9.5.1] - 2026-12-08
 
 Hosting only.

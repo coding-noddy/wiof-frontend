@@ -62,7 +62,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 
-  a {
+  a:not(.wiof-el-tag) {
     color: var(--wiof-teal-text);
   }
 }

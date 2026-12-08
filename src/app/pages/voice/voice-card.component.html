@@ -24,7 +24,7 @@
     <p class="card-eyebrow">
       <span class="type-tag" [class.petition]="item.type === 'petition'">{{ typeLabel }}</span>
       @if (elementName) {
-        <span class="element-tag">
+        <span class="element-tag wiof-el-tag" [ngClass]="'wiof-el-' + item.element">
           <img [src]="'/assets/icons/icon_' + item.element + '.svg'" alt="" />
           {{ elementName }}
         </span>
