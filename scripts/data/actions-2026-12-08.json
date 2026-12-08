@@ -1,0 +1,98 @@
+{
+  "note": "Take Action catalogue additions, 8 December 2026 (Air). Evidence is shown on each card; verifiedBy is kept here and not written to Firestore.",
+  "actions": [
+    {
+      "id": "check-air-quality-before-outdoor-exercise",
+      "title": "Check Air Quality Before Outdoor Exercise",
+      "shortDescription": "Check your area's Air Quality Index (AQI) before a run, walk or game outdoors, and adjust on poor-air days.",
+      "description": "Before exercising outdoors, check the Air Quality Index (AQI) for your area. On days when the air is poor or worse, choose indoor or gentler activity, especially in the early morning and late evening.",
+      "instructions": [
+        "Check the AQI for your area on the CPCB website, the SAMEER app or another trusted source.",
+        "If the AQI is poor or worse, avoid hard outdoor exercise, especially in the early morning and late evening: exercise indoors, or choose a shorter, gentler activity."
+      ],
+      "elementIds": [
+        "air",
+        "spirit"
+      ],
+      "categories": [
+        "air-quality",
+        "health"
+      ],
+      "tags": [],
+      "actionType": "PERSONAL",
+      "completionType": "SELF_REPORTED",
+      "repeatType": "DAILY",
+      "estimatedDurationMinutes": 1,
+      "difficulty": "VERY_EASY",
+      "isFeatured": false,
+      "iconName": "cloudy-outline",
+      "evidence": {
+        "level": "OFFICIAL_SUPPORT",
+        "sourceOrganization": "Ministry of Health and Family Welfare, Government of India",
+        "sourceTitle": "Advisory on Air Pollution and Health",
+        "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf",
+        "rationale": "The Health Ministry's advisory says that on days of poor to severe AQI, people should avoid outdoor walks, runs, jogging and physical exercise in the early morning and late evening.",
+        "reviewedAt": "2026-12-08"
+      },
+      "safetyNotes": [
+        "Children, older people, pregnant people and anyone with asthma, heart or lung disease are more sensitive to polluted air: follow your doctor's advice.",
+        "If you feel breathless, dizzy or have chest pain, stop and seek medical help."
+      ],
+      "accessibilityNotes": [
+        "Users should adapt or choose another action where mobility, health, safety, access, or local conditions make this action unsuitable."
+      ],
+      "displayOrder": 42,
+      "verifiedBy": [
+        "MoHFW/NCDC Advisory on Air Pollution and Health (avoid outdoor exercise morning/late evening on poor-severe AQI days)",
+        "MoHFW letter 2024 (restrict outdoor sports and exercise, especially for vulnerable groups) + Vikaspedia health advisory",
+        "SAMEER app is CPCB's National AQI app: CPCB apps list + Google Play + Drishti IAS"
+      ]
+    },
+    {
+      "id": "dont-burn-leaves-or-waste",
+      "title": "Don't Burn Leaves or Waste",
+      "shortDescription": "Compost dry leaves and hand over other waste for collection, instead of burning it in the open.",
+      "description": "Burning leaves, plastic and other waste in the open fills the air with smoke and fine particles. Compost or mulch leaves instead, and hand over other waste for collection.",
+      "instructions": [
+        "Instead of burning dry leaves, compost them or spread them as mulch around plants.",
+        "Put other waste out for collection, sorted the way your local body asks, and never burn plastic, rubber or rubbish in the open."
+      ],
+      "elementIds": [
+        "air",
+        "earth"
+      ],
+      "categories": [
+        "air-quality",
+        "waste-reduction"
+      ],
+      "tags": [],
+      "actionType": "PERSONAL",
+      "completionType": "SELF_REPORTED",
+      "repeatType": "OCCASIONAL",
+      "estimatedDurationMinutes": 10,
+      "difficulty": "EASY",
+      "isFeatured": false,
+      "iconName": "leaf-outline",
+      "evidence": {
+        "level": "OFFICIAL_SUPPORT",
+        "sourceOrganization": "National Green Tribunal (order of 28 April 2015, reported by PTI)",
+        "sourceTitle": "NGT bans burning of waste in open, violators to be fined",
+        "sourceUrl": "https://www.business-standard.com/article/pti-stories/ngt-bans-burning-of-waste-in-open-violators-to-be-fined-115042800649_1.html",
+        "rationale": "Under a 2015 National Green Tribunal order, burning garbage, leaves, plastic or rubber in the open is banned in Delhi-NCR, with a Rs 5,000 fine. Smoke from open burning adds to the fine-particle pollution that harms health.",
+        "reviewedAt": "2026-12-08"
+      },
+      "safetyNotes": [
+        "If you see a large or uncontrolled fire, keep away and call the fire service (101) or the emergency number 112."
+      ],
+      "accessibilityNotes": [
+        "Users should adapt or choose another action where mobility, health, safety, access, or local conditions make this action unsuitable."
+      ],
+      "displayOrder": 43,
+      "verifiedBy": [
+        "NGT order 28 April 2015 (Vardhman Kaushik v. Union of India), Rs 5,000 for open burning of garbage, leaves, plastic, rubber: Business Standard (PTI) + India TV + DNA + Deccan Chronicle",
+        "Delhi Department of Environment enforcing the fine (Dec 2025): Tribune",
+        "Unverified and left out: CPCB share of particulate pollution from waste burning; NGT Rs 25,000 figure; SWM Rules 2016 wording"
+      ]
+    }
+  ]
+}

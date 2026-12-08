@@ -1,0 +1,38 @@
+{
+  "note": "Environment Calendar occasions, 8 December 2026. Facts are checked against the sources in verifiedBy (not written to Firestore). Images are public domain or CC0, because the calendar shows no photo credits.",
+  "occasions": [
+    {
+      "id": "occasion-national-energy-conservation-day",
+      "month": 11,
+      "day": "14",
+      "occasion": "National Energy Conservation Day (India)",
+      "description": "India's Bureau of Energy Efficiency (BEE) marks this day every year to encourage everyone to use energy wisely. It dates from 14 December 1991, when the first National Energy Conservation Awards were presented.",
+      "showMoreLink": "https://vikaspedia.in/energy/database/national-energy-conservation-day",
+      "fact": "India's Bureau of Energy Efficiency estimates that raising an air conditioner's temperature setting by 1°C cuts its electricity use by about 6%. Since 2020, new room ACs start at 24°C by default.",
+      "factSource": "https://eparlib.nic.in/bitstream/123456789/803193/1/AU2613.pdf",
+      "image": "scripts/data/occasion-images/occasion-national-energy-conservation-day.webp",
+      "imageCredit": "BEE star rating label, Government of India, CC0, https://commons.wikimedia.org/wiki/File:BEE_Star_Rating_Label_Big.jpg",
+      "verifiedBy": [
+        "14 Dec, BEE, first awards 14 Dec 1991: BEE/MoP curtain raiser 2023 + Vikaspedia + Drishti IAS + GKToday",
+        "About 6% per degree (BEE estimate): Lok Sabha answer AU2613 + Business Standard",
+        "24C default from 1 Jan 2020: PIB PRID 1598508 + PIB PRID 1537124"
+      ]
+    },
+    {
+      "id": "occasion-international-day-of-clean-energy",
+      "month": 0,
+      "day": "26",
+      "occasion": "International Day of Clean Energy",
+      "description": "The UN General Assembly declared this day in 2023 (resolution 77/327) to raise awareness of a fair and inclusive move to clean energy. 26 January is the day the International Renewable Energy Agency (IRENA) was founded, in 2009.",
+      "showMoreLink": "https://www.un.org/en/observances/clean-energy-day",
+      "fact": "The International Day of Clean Energy was first marked on 26 January 2024, the day IRENA, the International Renewable Energy Agency, turned 15.",
+      "factSource": "https://www.irena.org/News/pressreleases/2024/Jan/IRENA-Turns-15-on-the-First-International-Day-of-Clean-Energy",
+      "image": "scripts/data/occasion-images/occasion-international-day-of-clean-energy.webp",
+      "imageCredit": "Solar panels and a wind turbine at the National Wind Technology Center, Colorado. Photo: Dennis Schroeder, US Department of Energy, public domain, https://commons.wikimedia.org/wiki/File:CdTe_PV_array_at_the_National_Wind_Technology_Center_(NWTC).jpg",
+      "verifiedBy": [
+        "Resolution 77/327 adopted 25 Aug 2023, 26 Jan = IRENA founding 2009: UN documents + IRENA press release Aug 2023 + UN observance page",
+        "First marked 2024 when IRENA turned 15: IRENA press release Jan 2024 + UN 'World's First International Day of Clean Energy' + UN SDGs news"
+      ]
+    }
+  ]
+}
