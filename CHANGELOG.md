@@ -14,6 +14,9 @@ Hosting only.
 ### Fixed
 - **Voice cards: Save (the heart) for guests.** It opened its "Sign in to save this / Continue with Google" prompt, but the card cut it off, so nothing seemed to happen. The card no longer clips (its photo rounds its own corners), and on these cards the prompt opens upward, since Save sits at the foot of the card. It now behaves like Save on blogs and videos.
 
+### Added
+- **`scripts/add-poll.js`:** publishes a new poll from `scripts/data/poll-<date>.json` the way Admin → Polls → Publish does: the poll that is live now is ended, then the new one goes live with a fixed id. It checks the question, the options and the correct answer, and needs a `verifiedBy` record. Dry run unless `--apply`. First poll, 8 December: how much warmer than pre-industrial times November 2026 was (about 2.05°C, Copernicus preliminary), replacing July's Earth Overshoot Day poll.
+
 ## [9.5.0] - 2026-12-08
 
 Share any post or petition straight from the Voice lists. Hosting only (no rules or functions changes).
