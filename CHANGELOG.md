@@ -7,6 +7,44 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.5] - 2026-12-08
+
+Breaking News: real photos with credits, and old stories cleared. Hosting only (no rules, indexes or functions).
+
+### Added
+- **A photo credit on the news photo.** A story can carry `imageCredit` (author, source, licence). The widget shows "Photo: {author} · {licence}" on the photo, linking to its source page. Creative Commons photos must name their author and licence, and the summary text is cut short on the home page, so the credit can't live at its end.
+- **Photos for the 8 December stories.** All are freely licensed from Wikimedia Commons and credited:
+  - a hand pump in Sindh (DFID, CC BY 2.0);
+  - a container ship (CC0);
+  - NOAA's map of the 2026–27 El Niño (public domain);
+  - the COP31 ministerial meeting (European Union, CC BY 4.0).
+- **`add-news.js` checks photo licences.** A photo that isn't WIOF's own must have `imageCredit` with an author, an https source and a licence we can use: public domain, CC0, CC BY or CC BY-SA.
+- **`scripts/remove-old-news.js`** removes every story not in the given batch, and its image. It backs everything up first (fields and image files) to `scripts/backups/news-archive-<project>-<time>/`. It is a dry run unless `--apply`, and refuses to run if the stories to keep aren't in place yet, so it can never empty Breaking News. **`scripts/restore-news.js`** puts a backup back.
+- **Staging:** the 8 old stories (February to July 2026) are removed and backed up; Breaking News shows the 4 new ones.
+
+## [9.3.4] - 2026-12-08
+
+Home guest invite, tidier; a script for Breaking News batches. Hosting only (no rules, indexes or functions).
+
+### Changed
+- **The guest invite is one band on desktop.** The Sign In button sits under the text, and the four features are two by two on the right. The card used to put the button on its own row, about 435px tall at 1600px wide, and the features ran past the card's right edge ("Your actions" was cut off). It is now about 250px tall, with nothing outside the card at any width. Tablets put the features in a row under the text. Phones are unchanged.
+
+### Added
+- **`scripts/add-news.js`** adds a batch of Breaking News stories from `scripts/data/news-<date>.json`. It is a dry run unless `--apply`. It checks the whole batch first (category, https source, at least one other source in `verifiedBy`, no scripts in the content). Each story has a fixed id, so a re-run updates it instead of adding a copy. Images are uploaded to `news-images/` with a download token.
+- **First batch, `news-2026-12-08.json`:** four stories, each checked against at least two independent sources: the UN Water Conference, the delay to the shipping emissions deal, the record El Niño, and COP31 ending without a deal. They are written in WIOF's own words and use WIOF's own element illustrations. Applied to staging.
+
+## [9.3.3] - 2026-12-08
+
+Planet Passport: a loader while the booklet is prepared. Hosting only (no rules, indexes or functions).
+
+### Added
+- **"Preparing your Passport."** Opening the Passport can take a few seconds on a mid-range phone: the stamps load, then every page of the booklet is built. Until now the page sat half-empty and didn't respond to taps during that time.
+  - It now shows a miniature of the closed Passport cover. The cover lifts a little and light runs across its gold foil. A stamp comes down on its corner. Under it: "Preparing your Passport", with "Gathering your stamps / Binding the pages / Inking the dates" in turn.
+  - The booklet is built out of sight under the loader, and fades in once it has painted.
+  - The loader animates only movement and fading, which the browser runs off the main thread, so it keeps moving while the phone is busy building the book.
+  - With reduced motion: a still cover with its stamp, and the first line.
+  - Screen readers hear "Preparing your Passport" once.
+
 ## [9.3.2] - 2026-12-08
 
 Planet Passport: smoother page turns on phones. Hosting only (no rules, indexes or functions).

@@ -1,0 +1,86 @@
+{
+  "batch": "2026-12-08",
+  "note": "Each story was checked against at least two independent sources on 2026-12-08. Summaries are written in WIOF's own words. Photos are freely licensed (Wikimedia Commons) and credited in each story.",
+  "items": [
+    {
+      "id": "news-2026-12-08-un-water-conference",
+      "date": "2026-12-08",
+      "category": "Water",
+      "headline": "UN Water Conference opens in Abu Dhabi",
+      "image": "scripts/data/news-images/news-2026-12-08-un-water-conference.webp",
+      "newsSource": "https://www.khaleejtimes.com/uae/explained-un-water-conference-2026-abu-dhabi-key-issues",
+      "content": "<p>The 2026 UN Water Conference opened in Abu Dhabi on 8 December and runs until 10 December, co-hosted by the United Arab Emirates and Senegal.</p><p>The focus is on turning promises into action. With about four years left to reach the 2030 goals for safe drinking water, sanitation and hygiene, the UN says progress has to become roughly four times faster. No binding treaty is expected: countries, cities and companies are being asked for voluntary commitments instead.</p><p>About 2.1 billion people still do not have safely managed drinking water at home.</p><p><em>Also reported by: UN Department of Economic and Social Affairs, World Economic Forum, Smart Water Magazine.</em></p>",
+      "verifiedBy": [
+        "https://sdgs.un.org/conferences/water2026/about",
+        "https://www.weforum.org/stories/food-water-and-clean-air/what-is-un-water-conference-2026-why-important",
+        "https://smartwatermagazine.com/news/smart-water-magazine/un-water-conference-meets-in-abu-dhabi-with-2-1-billion-people-lacking-safely-managed-drinking-water"
+      ],
+      "imageCredit": {
+        "caption": "A hand pump in Sindh, Pakistan, 2011",
+        "author": "DFID",
+        "source": "https://commons.wikimedia.org/wiki/File:Providing_clean_water_and_flood-resistant_shelter_in_Sindh_(5950788649).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "id": "news-2026-12-04-imo-shipping-delay",
+      "date": "2026-12-04",
+      "category": "Energy",
+      "headline": "Global deal to cut shipping emissions pushed into 2027",
+      "image": "scripts/data/news-images/news-2026-12-04-imo-shipping-delay.webp",
+      "newsSource": "https://gcaptain.com/imo-pushes-global-shipping-emissions-deal-into-2027-as-net-zero-framework-remains-in-limbo/",
+      "content": "<p>Governments at the International Maritime Organization (IMO) have again delayed adopting the Net-Zero Framework, the first plan to put a global price on greenhouse-gas emissions from ships. A decision is now expected in 2027, and parts of the plan may be reopened.</p><p>The framework was approved in April 2025, but its adoption was postponed in October 2025 after pressure from the United States and Saudi Arabia. Shipping carries most of the world's trade and is responsible for around 3% of global emissions.</p><p>Climate groups say the repeated delays leave shipping companies without the certainty they need to invest in cleaner fuels and ships.</p><p><em>Also reported by: World Resources Institute.</em></p>",
+      "verifiedBy": [
+        "https://www.wri.org/news/statement-another-delay-imo-leaves-shipping-industry-without-certainty-it-needs"
+      ],
+      "imageCredit": {
+        "caption": "A container ship off Koper, Slovenia",
+        "author": "Martin Dörsch",
+        "source": "https://commons.wikimedia.org/wiki/File:Container_ship_in_Koper_2013.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "news-2026-12-03-record-el-nino",
+      "date": "2026-12-03",
+      "category": "Air",
+      "headline": "Record El Niño set to last until at least March 2027",
+      "image": "scripts/data/news-images/news-2026-12-03-record-el-nino.webp",
+      "newsSource": "https://wmo.int/media/news/record-breaking-el-nino-set-continue-until-least-march-2027",
+      "content": "<p>The World Meteorological Organization (WMO) says the strongest El Niño since modern records began in 1950 is almost certain to continue until at least March 2027, peaking around December and January.</p><p>El Niño is a warming of the surface of the tropical Pacific Ocean. It shifts rain and heat around the world: strong events have brought drought to some regions and floods to others, and they push global temperatures up.</p><p>The US weather agency NOAA has also described this event as very strong, and its next monthly outlook is due on 17 December.</p><p><em>Also reported by: NOAA Climate Prediction Center, Reuters.</em></p>",
+      "verifiedBy": [
+        "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+      ],
+      "imageCredit": {
+        "caption": "Sea surface temperature anomaly, 10 November 2026",
+        "author": "NOAA",
+        "source": "https://commons.wikimedia.org/wiki/File:2026%E2%80%9327_El_Ni%C3%B1o_capture_2026-11-10.png",
+        "license": "Public domain",
+        "licenseUrl": null
+      }
+    },
+    {
+      "id": "news-2026-11-22-cop31-no-deal",
+      "date": "2026-11-22",
+      "category": "Earth",
+      "headline": "COP31 climate summit ends without an overall deal",
+      "image": "scripts/data/news-images/news-2026-11-22-cop31-no-deal.webp",
+      "newsSource": "https://news.un.org/en/story/2026/11/1168855",
+      "content": "<p>The UN climate summit in Antalya, Türkiye (COP31) closed on 22 November without agreeing on its main \"cover decision\". The talks broke down over fossil fuels: the EU, the UK and several island nations rejected a draft text that did not mention them.</p><p>Negotiators did agree on several narrower items, including a just transition, adaptation and climate finance, according to the UN climate body. UN Secretary-General António Guterres said he was deeply disappointed, and that there is no ambiguity in the science.</p><p><em>Also reported by: UNFCCC, CNBC, CBS News.</em></p>",
+      "verifiedBy": [
+        "https://unfccc.int/news/cop31-delivers-important-progress-across-negotiations-and-action-agenda-advancing-implementation-but",
+        "https://www.cnbc.com/2026/11/23/cop31-climate-summit-fossil-fuels.html",
+        "https://www.cbsnews.com/news/un-cop31-climate-conference-ends-no-agreement-fossil-fuel-debate-standstill/"
+      ],
+      "imageCredit": {
+        "caption": "The COP31 Presidency's Energy Ministerial Meeting, Antalya",
+        "author": "N. Savas / European Union",
+        "source": "https://commons.wikimedia.org/wiki/File:General_view_of_the_COP31_Presidency%E2%80%99s_Energy_Ministerial_Meeting.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
+    }
+  ]
+}

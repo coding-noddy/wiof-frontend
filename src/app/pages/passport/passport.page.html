@@ -78,7 +78,9 @@
       </section>
     }
 
-    @if (issued) {
+    @if (issued && bookOn) {
+    <!-- Built under the loader, out of sight, and shown once it has painted (see bookOn in the page). -->
+    <div class="book-area" [class.pending]="!bookReady" [attr.aria-hidden]="bookReady ? null : 'true'" [attr.inert]="bookReady ? null : ''">
     <div class="stage" [style.--pw]="pageWidth + 'px'" [class.is-spread]="spread" [class.is-single]="!spread" [class.closed]="turned === 0">
       <div class="book" [style.--shift]="shift" (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)" (pointercancel)="pointerCancel()" [class.holding]="!!drag">
         @for (leaf of leaves; track leaf.front; let i = $index) {
@@ -116,6 +118,23 @@
     @if (turned === 0) {
       <aside class="glance below" aria-label="Your Passport at a glance"><ng-container *ngTemplateOutlet="glanceTpl"></ng-container></aside>
     }
+    </div>
+    }
+
+    <!-- While the stamps load and the booklet is built: the closed cover, catching the light, and a stamp coming down. -->
+    @if (loading || (issued && !bookReady)) {
+      <div class="passport-loader" role="status">
+        <div class="loader-scene" aria-hidden="true">
+          <div class="loader-cover">
+            <ng-container *ngTemplateOutlet="pageTpl; context: { $implicit: pages[0], index: -1 }"></ng-container>
+          </div>
+          <div class="loader-stamp"><app-passport-stamp [stamp]="loaderStamp" date="★ ★ ★"></app-passport-stamp></div>
+        </div>
+        <p class="loader-title">Preparing your Passport</p>
+        <p class="loader-steps" aria-hidden="true">
+          <span>Gathering your stamps</span><span>Binding the pages</span><span>Inking the dates</span>
+        </p>
+      </div>
     }
   </div>
   </div>

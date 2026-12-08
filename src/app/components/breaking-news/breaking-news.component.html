@@ -19,6 +19,9 @@
             }
           }
           <span class="date">{{ story.date | date: 'd MMM' }}</span>
+          @if (story.imageCredit; as c) {
+            <a class="credit" [href]="c.source" target="_blank" rel="noopener" [title]="(c.caption ? c.caption + '. ' : '') + c.author + ', ' + c.license">Photo: {{ c.author }} · {{ c.license }}</a>
+          }
         </div>
         <div class="text">
           @if (story.category) {
