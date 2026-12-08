@@ -7,6 +7,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.5] - 2026-12-08
+
+Breaking News: real photos with credits, and old stories cleared. Hosting only (no rules, indexes or functions).
+
+### Added
+- **A photo credit on the news photo.** A story can carry `imageCredit` (author, source, licence). The widget shows "Photo: {author} · {licence}" on the photo, linking to its source page. Creative Commons photos must name their author and licence, and the summary text is cut short on the home page, so the credit can't live at its end.
+- **Photos for the 8 December stories.** All are freely licensed from Wikimedia Commons and credited:
+  - a hand pump in Sindh (DFID, CC BY 2.0);
+  - a container ship (CC0);
+  - NOAA's map of the 2026–27 El Niño (public domain);
+  - the COP31 ministerial meeting (European Union, CC BY 4.0).
+- **`add-news.js` checks photo licences.** A photo that isn't WIOF's own must have `imageCredit` with an author, an https source and a licence we can use: public domain, CC0, CC BY or CC BY-SA.
+- **`scripts/remove-old-news.js`** removes every story not in the given batch, and its image. It backs everything up first (fields and image files) to `scripts/backups/news-archive-<project>-<time>/`. It is a dry run unless `--apply`, and refuses to run if the stories to keep aren't in place yet, so it can never empty Breaking News. **`scripts/restore-news.js`** puts a backup back.
+- **Staging:** the 8 old stories (February to July 2026) are removed and backed up; Breaking News shows the 4 new ones.
+
 ## [9.3.4] - 2026-12-08
 
 Home guest invite, tidier; a script for Breaking News batches. Hosting only (no rules, indexes or functions).

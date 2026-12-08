@@ -52,6 +52,15 @@ for (const s of batch.items) {
   if (isNaN(Date.parse(s.date))) problems.push(`${s.id}: bad date`);
   if (!fs.existsSync(path.join(root, s.image || ''))) problems.push(`${s.id}: image not found: ${s.image}`);
   if (/<script|on\w+=/i.test(s.content || '')) problems.push(`${s.id}: content must not contain scripts or event handlers`);
+  // A photo that isn't WIOF's own must say whose it is and under what licence.
+  const ownImage = (s.image || '').startsWith('src/assets/');
+  const c = s.imageCredit;
+  if (!ownImage && !(c && c.author && /^https:\/\//.test(c.source || '') && c.license)) {
+    problems.push(`${s.id}: a photo from elsewhere needs imageCredit { author, source (https), license }`);
+  }
+  if (!ownImage && c && !/(Public domain|CC0|CC BY( |-SA |$)|CC BY \d|CC BY-SA \d)/i.test(c.license)) {
+    problems.push(`${s.id}: licence "${c && c.license}" isn't one we can use (public domain, CC0, CC BY or CC BY-SA)`);
+  }
 }
 if (problems.length) {
   console.error('Batch has problems, nothing written:\n  ' + problems.join('\n  '));
@@ -92,7 +101,8 @@ const bucket = admin.storage().bucket();
       date,
       mediaType: 'image',
       mediaLink: imageName,
-      newsSource: s.newsSource
+      newsSource: s.newsSource,
+      ...(s.imageCredit ? { imageCredit: s.imageCredit } : {})
     });
   }
   console.log(apply ? 'Done.' : 'Dry run only: add --apply to write.');

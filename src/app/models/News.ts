@@ -14,6 +14,8 @@ export class News {
   sanitizedLink: SafeResourceUrl;
   image$: Observable<any>;
   newsSource: string;
+  /** For a photo from elsewhere (e.g. Wikimedia Commons): who took it, where it's from, its licence. */
+  imageCredit?: { caption?: string; author: string; source: string; license: string; licenseUrl?: string | null };
   //tags: string[]
   //subcategory: string[]
   //indicator: string
