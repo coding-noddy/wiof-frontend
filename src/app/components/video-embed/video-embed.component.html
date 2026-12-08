@@ -1,0 +1,22 @@
+@if (video; as v) {
+  <div class="video-embed" [class.is-link]="v.kind === 'link'">
+    @switch (v.kind) {
+      @case ('youtube') {
+        <iframe loading="lazy" [title]="label" [src]="embedUrl" [appYoutubeLite]="$any(v).id" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      }
+      @case ('vimeo') {
+        <iframe loading="lazy" [title]="label" [src]="embedUrl" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      }
+      @case ('file') {
+        <video [src]="$any(v).url" controls playsinline preload="metadata" [attr.aria-label]="label"></video>
+      }
+      @case ('link') {
+        <a class="video-out" [href]="$any(v).url" target="_blank" rel="noopener">
+          <ion-icon aria-hidden="true" name="play-circle"></ion-icon>
+          <span class="video-out-title">Watch the video</span>
+          <span class="video-out-host">on {{ $any(v).host }}</span>
+        </a>
+      }
+    }
+  </div>
+}

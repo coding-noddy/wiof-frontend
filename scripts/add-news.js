@@ -12,6 +12,10 @@
  *   node scripts/add-news.js --project staging scripts/data/news-2026-12-08.json --apply
  *   node scripts/add-news.js --project prod    scripts/data/news-2026-12-08.json --apply
  *
+ * Media (9.4.0): each story has an "image" (a file), a "video" (any link: YouTube,
+ * Vimeo, a video file, or a page such as Instagram or a news site), or both. With
+ * both, the photo shows with a play button; with only a video, the video shows.
+ *
  * Keys: scripts/service-account.json (staging), scripts/service-account.prod.json (prod).
  * The batch file's verifiedBy lists are kept in the repo as the record of the checks;
  * they are not written to Firestore.
@@ -50,10 +54,14 @@ for (const s of batch.items) {
   if (!/^https:\/\//.test(s.newsSource || '')) problems.push(`${s.id}: newsSource must be an https link`);
   if (!Array.isArray(s.verifiedBy) || !s.verifiedBy.length) problems.push(`${s.id}: needs at least one other source in verifiedBy`);
   if (isNaN(Date.parse(s.date))) problems.push(`${s.id}: bad date`);
-  if (!fs.existsSync(path.join(root, s.image || ''))) problems.push(`${s.id}: image not found: ${s.image}`);
+  if (!s.image && !s.video) problems.push(`${s.id}: needs an image, a video link, or both`);
+  if (s.image && !fs.existsSync(path.join(root, s.image))) problems.push(`${s.id}: image not found: ${s.image}`);
+  if (s.video && !/^[A-Za-z0-9_-]{11}$/.test(s.video) && !/^https:\/\/\S+$/.test(s.video)) {
+    problems.push(`${s.id}: video must be an https link or a YouTube video ID`);
+  }
   if (/<script|on\w+=/i.test(s.content || '')) problems.push(`${s.id}: content must not contain scripts or event handlers`);
   // A photo that isn't WIOF's own must say whose it is and under what licence.
-  const ownImage = (s.image || '').startsWith('src/assets/');
+  const ownImage = !s.image || s.image.startsWith('src/assets/');
   const c = s.imageCredit;
   if (!ownImage && !(c && c.author && /^https:\/\//.test(c.source || '') && c.license)) {
     problems.push(`${s.id}: a photo from elsewhere needs imageCredit { author, source (https), license }`);
@@ -79,12 +87,13 @@ const bucket = admin.storage().bucket();
   for (const s of batch.items) {
     const ref = db.collection('News').doc(s.id);
     const exists = (await ref.get()).exists;
-    const imageName = `${s.id}${path.extname(s.image)}`;
+    const imageName = s.image ? `${s.id}${path.extname(s.image)}` : null;
     // Noon IST on the story's day, so it shows on that date wherever it is read.
     const date = Date.parse(`${s.date}T12:00:00+05:30`);
-    console.log(`  ${exists ? 'update' : 'add   '} ${s.date} [${s.category}] ${s.headline}`);
+    const media = s.image && s.video ? 'photo + video' : s.image ? 'photo' : 'video';
+    console.log(`  ${exists ? 'update' : 'add   '} ${s.date} [${s.category}] ${s.headline} (${media})`);
     if (!apply) continue;
-    await bucket.upload(path.join(root, s.image), {
+    if (s.image) await bucket.upload(path.join(root, s.image), {
       destination: `news-images/${imageName}`,
       metadata: {
         contentType: s.image.endsWith('.webp') ? 'image/webp' : undefined,
@@ -99,8 +108,10 @@ const bucket = admin.storage().bucket();
       content: s.content,
       category: s.category,
       date,
-      mediaType: 'image',
-      mediaLink: imageName,
+      mediaType: s.image ? 'image' : 'video',
+      mediaLink: s.image ? imageName : s.video,
+      // '' rather than leaving it out, so re-running a batch also clears an old link.
+      videoLink: s.image && s.video ? s.video : '',
       newsSource: s.newsSource,
       ...(s.imageCredit ? { imageCredit: s.imageCredit } : {})
     });

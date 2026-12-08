@@ -81,11 +81,18 @@
               </div>
             }
           </div>
+          <div class="form-row full-width">
+            <ion-item>
+              <ion-input label="{{ pageContent.videoLinkLabel }}" labelPlacement="floating" formControlName="videoLink" type="url" inputmode="url"
+                [helperText]="pageContent.videoLinkHelp" [errorText]="pageContent.videoLinkError"></ion-input>
+            </ion-item>
+          </div>
         }
         @if (mediaType.value === 'video') {
           <div class="form-row full-width">
             <ion-item>
-              <ion-input label="{{ pageContent.mediaLinkLabel }}" labelPlacement="floating" formControlName="mediaLink"></ion-input>
+              <ion-input label="{{ pageContent.mediaLinkLabel }}" labelPlacement="floating" formControlName="mediaLink" inputmode="url"
+                [helperText]="pageContent.videoLinkHelp" [errorText]="pageContent.videoLinkError"></ion-input>
             </ion-item>
           </div>
         }

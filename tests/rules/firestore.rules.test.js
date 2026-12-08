@@ -963,6 +963,18 @@ describe('voice_items/{itemId} (WIOF Voice posts and petitions)', () => {
     await assertFails(db.collection('voice_items').doc('f').set(post({ imageName: 'x.png', imageUrl: 'https://evil.example.com/x.png' })));
   });
 
+  it('accepts a video from any https link or a YouTube ID (9.4.0), and nothing else', async () => {
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('voice_items').doc('a').set(post({ videoLink: 'https://www.youtube.com/watch?v=fBquJP3rBd4' })));
+    await assertSucceeds(db.collection('voice_items').doc('b').set(post({ videoLink: 'https://www.instagram.com/reel/abc/' })));
+    await assertSucceeds(db.collection('voice_items').doc('c').set(linkPetition({ videoLink: 'fBquJP3rBd4' })));
+    await assertSucceeds(db.collection('voice_items').doc('d').set(post({ videoLink: '' })));
+    await assertFails(db.collection('voice_items').doc('e').set(post({ videoLink: 'javascript:alert(1)' })));
+    await assertFails(db.collection('voice_items').doc('f').set(post({ videoLink: 'http://example.com/v.mp4' })));
+    await assertFails(db.collection('voice_items').doc('g').set(post({ videoLink: 'https://a.com/x y' })));
+    await assertFails(db.collection('voice_items').doc('h').set(post({ videoLink: 42 })));
+  });
+
   it('rejects a petition without an organiser or a way to sign, and a post carrying petition fields', async () => {
     const db = await asAdmin();
     await assertFails(db.collection('voice_items').doc('a').set(linkPetition({ organiser: '' })));

@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.video-embed {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: var(--wiof-ink);
+
+  iframe,
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  video {
+    object-fit: contain;
+  }
+}
+
+// A page that can't play inside other sites (Instagram, X, ...): open it there.
+.video-out {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 1rem;
+  background: linear-gradient(150deg, var(--wiof-teal-fill), var(--wiof-ink));
+  color: var(--wiof-warm-white);
+  text-align: center;
+  text-decoration: none;
+
+  ion-icon {
+    font-size: 3.4rem;
+    transition: transform 0.15s ease;
+  }
+
+  &:hover ion-icon,
+  &:focus-visible ion-icon {
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--wiof-marigold);
+    outline-offset: -3px;
+  }
+}
+
+.video-out-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.video-out-host {
+  font-size: 0.82rem;
+  opacity: 0.85;
+}

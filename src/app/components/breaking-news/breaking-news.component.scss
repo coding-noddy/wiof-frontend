@@ -78,7 +78,8 @@
   background: var(--wiof-ivory);
 
   img,
-  iframe {
+  iframe,
+  video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -87,9 +88,92 @@
     border: 0;
   }
 
+  // A video file shows whole, letterboxed, so nothing is cut off.
+  video {
+    object-fit: contain;
+    background: var(--wiof-ink);
+  }
+
   .video-wrap {
     position: absolute;
     inset: 0;
+  }
+
+  // 9.4.0: a play button on a photo story that has a video.
+  .play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(43, 36, 32, 0.72);
+    color: var(--wiof-warm-white);
+    font-size: 1.8rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+
+    ion-icon {
+      margin-left: 4px; // the triangle looks centred when nudged right
+    }
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.08);
+      background: var(--wiof-teal-fill);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--wiof-marigold);
+      outline-offset: 2px;
+    }
+  }
+
+  // A video story whose site doesn't allow playing elsewhere (Instagram, X, ...).
+  .video-out {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 1rem;
+    background: linear-gradient(150deg, var(--wiof-teal-fill), var(--wiof-ink));
+    color: var(--wiof-warm-white);
+    text-align: center;
+    text-decoration: none;
+
+    ion-icon {
+      font-size: 3.4rem;
+      transition: transform 0.15s ease;
+    }
+
+    &:hover ion-icon,
+    &:focus-visible ion-icon {
+      transform: scale(1.08);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--wiof-marigold);
+      outline-offset: -3px;
+    }
+  }
+
+  .video-out-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .video-out-host {
+    font-size: 0.82rem;
+    opacity: 0.85;
   }
 
   .date {

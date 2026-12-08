@@ -447,7 +447,7 @@ service cloud.firestore {
 
       function isValidVoiceItem(d) {
         return d.keys().hasOnly(['type', 'title', 'summary', 'body', 'element', 'imageName', 'imageUrl',
-                                 'sourceName', 'sourceUrl', 'organiser', 'actionKind', 'actionUrl',
+                                 'videoLink', 'sourceName', 'sourceUrl', 'organiser', 'actionKind', 'actionUrl',
                                  'emailTo', 'emailSubject', 'emailBody', 'closesOn', 'published',
                                  'publishedAt', 'updatedAt', 'updatedBy'])
           && d.type in ['post', 'petition']
@@ -459,6 +459,9 @@ service cloud.firestore {
           && d.imageUrl is string
           && (d.imageUrl == '' || d.imageUrl.matches('^https://firebasestorage[.]googleapis[.]com/.*'))
           && ((d.imageName == '') == (d.imageUrl == ''))
+          // 9.4.0: optional video, any https link or a bare YouTube ID (src/app/models/NewsVideo.ts).
+          && (!('videoLink' in d) || (d.videoLink is string && d.videoLink.size() <= 2000
+                && d.videoLink.matches('^(|[A-Za-z0-9_-]{11}|https://[^ ]+)$')))
           && d.sourceName is string && d.sourceName.size() <= 80
           && d.sourceUrl is string && (d.sourceUrl == '' || isVoiceLink(d.sourceUrl))
           && d.organiser is string && d.organiser.size() <= 80

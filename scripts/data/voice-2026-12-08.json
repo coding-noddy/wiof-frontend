@@ -1,0 +1,78 @@
+{
+  "note": "WIOF Voice batch, 8 December 2026. verifiedBy lists what each claim was checked against; it is not written to Firestore.",
+  "items": [
+    {
+      "id": "voice-2026-12-08-plastics-treaty-stuck",
+      "type": "post",
+      "element": "earth",
+      "title": "The plastics treaty is stuck on one question: should the world make less plastic?",
+      "summary": "Four years into talks on a global plastics treaty, countries still disagree on whether it should limit how much plastic is made. About 100 countries want production tackled; the US, Saudi Arabia and other oil producers oppose any limit.",
+      "body": "In March 2022, 175 nations agreed to write the first legally binding treaty on plastic pollution, originally by the end of 2024. Talks in South Korea (2024) and Geneva (2025) ended without a deal.\n\nThe new chair, Ambassador Julio Cordano of Chile, was elected in February 2026. He has now shared a paper with options for the treaty's articles. Campaigners and several negotiators say it could leave plastic production out of the treaty; the plastics industry called it a positive step. Cordano says the differences are real but can be solved.\n\nWhy it matters: the OECD estimates that, if nothing changes, mismanaged plastic leaking into the environment will grow by 50% by 2040.\n\nAccording to the AP, talks are set to resume in Nairobi in March.\n\nWhat you can do: refuse single-use plastic where you can, choose refills and reuse, and pass this on.\n\nIn the video: UNEP Executive Director Inger Andersen on moving the treaty forward.\n\nCard photo: CaptainDarwin, CC BY-SA 4.0, via Wikimedia Commons (commons.wikimedia.org/wiki/File:Plastic_Pollution_in_Santa_Luzia,_Cape_Verde.jpg).",
+      "image": "scripts/data/voice-images/voice-2026-12-08-plastics-treaty-stuck.webp",
+      "video": "https://www.youtube.com/watch?v=fBquJP3rBd4",
+      "sourceName": "Associated Press",
+      "sourceUrl": "https://www.news4jax.com/news/world/2026/12/04/plastics-treaty-chair-seeks-common-ground-as-countries-remain-divided-over-plastic-production-limits/",
+      "verifiedBy": [
+        "AP, 4 Dec 2026 (news4jax.com repost): ~100 countries for production limits; US, Saudi Arabia against; Cordano's 'aid to negotiations'; 175 nations in March 2022; OECD +50% by 2040; Nairobi in March",
+        "UN Web TV, INC-5.3, 7 Feb 2026: Julio Cordano (Chile) elected chair (webtv.un.org/en/asset/k1d/k1d2b13auy)",
+        "Greenpeace International petition page: production cuts are the core demand of treaty campaigners",
+        "Video: YouTube oEmbed confirms channel 'UN Environment Programme' (@UNEP)",
+        "Photo: Wikimedia Commons, Plastic_Pollution_in_Santa_Luzia,_Cape_Verde.jpg, CaptainDarwin, CC BY-SA 4.0 (credited in the body)"
+      ]
+    },
+    {
+      "id": "voice-2026-12-08-delhi-winter-air",
+      "type": "post",
+      "element": "air",
+      "title": "Delhi's winter air is back in the 'Poor' range",
+      "summary": "Delhi's air quality index was 307 at 4 am on 7 December by CPCB station readings, and 277 ('Poor') by 7 am. Stages I and II of GRAP, Delhi-NCR's pollution action plan, are in force; Stage III was lifted but can return.",
+      "body": "GRAP, the Graded Response Action Plan, adds restrictions in stages as the air gets worse. This winter Delhi-NCR has already spent about 11 days under Stage III, which was first imposed on 6 November when the AQI stood at 382.\n\nTo protect yourself and your family on bad-air days:\n- Check the AQI before going out, and move exercise indoors when it is 'Poor' or worse.\n- Wear a well-fitting N95 mask outdoors.\n- Keep children, older people and anyone with asthma or heart disease indoors on the worst days.\n\nTo help clear the air:\n- Never burn leaves or rubbish; report open burning.\n- Use the metro, share rides and avoid idling.\n- Hold off on dusty building work while the air is bad.\n\nPhoto: Prami.ap90, CC BY-SA 4.0, via Wikimedia Commons (commons.wikimedia.org/wiki/File:Delhi_air_pollution_2019.jpg).",
+      "image": "scripts/data/voice-images/voice-2026-12-08-delhi-winter-air.webp",
+      "sourceName": "NewsDrum (CPCB readings)",
+      "sourceUrl": "https://www.newsdrum.in/environment/delhis-pollution-is-back-on-the-rise-so-what-is-keeping-grap-iii-away-12872346",
+      "verifiedBy": [
+        "NewsDrum, 7 Dec 2026 08:10 IST: AQI 307 at 4 am (CPCB stations); GRAP I and II in force, III suspended; III imposed 6 Nov at AQI 382; ~11 days under GRAP III this winter",
+        "The News Mill, 7 Dec 2026 08:17: AQI 277 at 7 am, 'Poor'; Stage II enforced across Delhi-NCR",
+        "Photo: Wikimedia Commons, Delhi_air_pollution_2019.jpg, Prami.ap90, CC BY-SA 4.0 (credited in the body; Voice items have no credit field)"
+      ]
+    },
+    {
+      "id": "voice-2026-12-08-petition-plastics-treaty",
+      "type": "petition",
+      "element": "earth",
+      "title": "Ask world leaders for a plastics treaty that cuts production",
+      "summary": "Greenpeace asks governments to back a Global Plastics Treaty that cuts plastic production by at least 75% by 2040, ends single-use plastics and sets targets for reuse. Production limits are the point the talks are stuck on.",
+      "body": "The petition asks for a treaty that:\n- cuts plastic production by at least 75% by 2040;\n- ends single-use plastics, and harmful products and chemicals;\n- sets global targets to support a move to reuse systems;\n- creates a fund for fair treaty financing;\n- puts Indigenous rights and human rights first;\n- allows a vote if countries cannot reach consensus.\n\nThe next round of talks is expected in Nairobi in March 2027 (AP).\n\nPhoto: Capricorn94, CC BY-SA 4.0, via Wikimedia Commons (commons.wikimedia.org/wiki/File:Plastic_bottles_landfill.jpg).",
+      "image": "scripts/data/voice-images/voice-2026-12-08-petition-plastics-treaty.webp",
+      "organiser": "Greenpeace International",
+      "actionUrl": "https://www.greenpeace.org/international/act/lets-end-the-age-of-plastic/",
+      "sourceName": "Greenpeace International",
+      "sourceUrl": "https://www.greenpeace.org/international/act/lets-end-the-age-of-plastic/",
+      "verifiedBy": [
+        "Greenpeace International petition page, read 8 Dec 2026: live sign form; demands quoted from the page",
+        "AP, 4 Dec 2026: talks deadlocked on production limits; resume in Nairobi in March",
+        "Photo: Wikimedia Commons, Plastic_bottles_landfill.jpg, Capricorn94, CC BY-SA 4.0 (credited in the body)"
+      ]
+    },
+    {
+      "id": "voice-2026-12-08-petition-great-nicobar",
+      "type": "petition",
+      "element": "earth",
+      "title": "Ask for an independent review before Great Nicobar's rainforest is cleared",
+      "summary": "The Great Nicobar project would divert 130.75 sq km of forest for a port, airport, power plant and township. This petition asks the government to pause the clearing, commission an independent review and seek the consent of the Shompen and Nicobarese.",
+      "body": "The project covers 166 sq km of Great Nicobar Island, of which 130.75 sq km is forest. It includes a transshipment port at Galathea Bay, a greenfield airport, a power plant and a township. The island is home to the Shompen, a particularly vulnerable tribal group of fewer than 230 people (Scroll, February 2025).\n\nCases on forest rights and the forest clearance are being heard in the Calcutta High Court, and in early December 2026 the Union Cabinet was reported to have approved about ₹14,700 crore for the township's infrastructure.\n\nThe petition asks for:\n- a pause on large-scale tree felling;\n- an independent, transparent environmental review;\n- full consultation with, and consent of, the Shompen and Nicobarese;\n- public release of all environmental, social and disaster-risk reports.\n\nIt is a citizen petition on Change.org, started in May 2026.\n\nPhoto: rain over Great Nicobar Biosphere Reserve. Prasun Goswami, CC BY-SA 4.0, via Wikimedia Commons (commons.wikimedia.org/wiki/File:Rain_over_Great_Nicobar_Biosphere_Reserve.jpg).",
+      "image": "scripts/data/voice-images/voice-2026-12-08-petition-great-nicobar.webp",
+      "organiser": "savenicobarislands (Change.org)",
+      "actionUrl": "https://www.change.org/p/stop-the-destruction-of-great-nicobar-s-rainforests",
+      "sourceName": "Scroll",
+      "sourceUrl": "https://scroll.in/article/1078901/great-nicobar-island-project-violates-several-laws-rights-of-shompen-petition-in-calcutta-hc",
+      "verifiedBy": [
+        "Change.org petition, read 8 Dec 2026: open, created 27 May 2026 by 'savenicobarislands', addressed to the Government of India and MoEFCC; demands quoted",
+        "Scroll, 10 Feb 2025: 166 sq km, 130.75 sq km forest; port, airport, power plant, township; Shompen fewer than 230; Calcutta HC case",
+        "Wikipedia (Great Nicobar Island Development Project) and Drishti IAS: ~130 sq km of forest to be cleared",
+        "Cabinet ₹14,700 crore approval, early Dec 2026: Construction World, Dainik Jagran, NewsBytes (worded as 'reported')",
+        "Photo: Wikimedia Commons, Rain_over_Great_Nicobar_Biosphere_Reserve.jpg, Prasun Goswami, CC BY-SA 4.0 (credited in the body)"
+      ]
+    }
+  ]
+}

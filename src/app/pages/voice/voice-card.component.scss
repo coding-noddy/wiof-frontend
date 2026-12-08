@@ -40,6 +40,23 @@
 // ── Art: the image, or the element's pattern on its tint ───────────────────
 .card-art {
   position: relative;
+
+  // 9.4.0: marks an item with a video.
+  .video-badge {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(43, 36, 32, 0.78);
+    color: var(--wiof-warm-white);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
   aspect-ratio: 16 / 7;
   overflow: hidden;
   background: var(--wiof-ivory);

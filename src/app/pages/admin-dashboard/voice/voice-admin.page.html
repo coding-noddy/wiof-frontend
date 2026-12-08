@@ -152,6 +152,17 @@
               </label>
             </div>
 
+            <label class="field">
+              <span class="field-label">Video link (optional)</span>
+              <input type="url" class="field-input" [class.invalid]="videoLinkInvalid" [(ngModel)]="editing.videoLink"
+                placeholder="https://… YouTube, Vimeo, a video file, or any page with the video" />
+              @if (videoLinkInvalid) {
+                <span class="field-hint error">Paste the full link, starting with https://.</span>
+              } @else {
+                <span class="field-hint">Shown on the item's page. YouTube and Vimeo play there; other sites (Instagram, X, news sites) open in a new tab.</span>
+              }
+            </label>
+
             @if (editing.type === 'petition') {
               <fieldset class="petition-fields">
                 <legend>Petition</legend>
