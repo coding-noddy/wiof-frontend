@@ -9,7 +9,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
+  // Not hidden: the Save button's sign-in prompt for guests must show outside
+  // the card's edges. The art rounds its own corners instead.
+  overflow: visible;
   border-radius: 18px;
   border: 1.5px solid var(--wiof-brown-tint-40);
   background: var(--wiof-warm-white);
@@ -59,6 +61,7 @@
 
   aspect-ratio: 16 / 7;
   overflow: hidden;
+  border-radius: 16.5px 16.5px 0 0; // the card's 18px less its 1.5px border
   background: var(--wiof-ivory);
 
   > img:not(.card-art-icon) {
@@ -255,6 +258,12 @@
   color: var(--wiof-teal-text);
 }
 
+// Guests: Save opens its sign-in prompt upward, since it sits at the foot of the card.
+.card-save ::ng-deep .sign-in-prompt {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
 .card-share {
   margin-left: auto;
   display: inline-flex;
@@ -292,6 +301,7 @@
     flex-direction: row;
 
     .card-art {
+      border-radius: 16.5px 0 0 16.5px;
       flex: 0 0 48%;
       aspect-ratio: auto;
       min-height: 280px;

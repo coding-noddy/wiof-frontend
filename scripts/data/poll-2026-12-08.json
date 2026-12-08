@@ -1,0 +1,19 @@
+{
+  "note": "Poll of 8 December 2026, published with scripts/add-poll.js. verifiedBy is not written to Firestore.",
+  "poll": {
+    "id": "poll-2026-12-08-november-above-2c",
+    "question": "How much warmer than pre-industrial times (1850-1900) was November 2026, the warmest November on record? (Preliminary data from the EU's Copernicus climate service.)",
+    "options": [
+      "About 1.5°C",
+      "About 1.8°C",
+      "About 2.05°C",
+      "About 2.5°C"
+    ],
+    "correctAnswer": "option3",
+    "verifiedBy": [
+      "Scientific American: 'November just shattered another dire temperature record - the first month above 2 degrees C of warming' (Copernicus, preliminary)",
+      "The Watchers, 3 Dec 2026 (watchers.news/2026/12/03/november-2026-is-first-month-over-2-c-3-6-f-above-preindustrial-levels-in-era5/): 2.05 C vs 1850-1900 in ERA5; previous monthly record 1.78 C (December 2023), which is why 'About 1.8°C' is a distractor",
+      "Same story as news-2026-12-03-november-record-heat in news-2026-12-08b.json"
+    ]
+  }
+}
