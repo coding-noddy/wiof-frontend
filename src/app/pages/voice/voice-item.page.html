@@ -29,7 +29,7 @@
         <p class="voice-eyebrow">
           <span class="type-tag" [class.petition]="view.item.type === 'petition'">{{ view.typeLabel }}</span>
           @if (view.elementName) {
-            <a [routerLink]="['/element', view.item.element]">{{ view.elementName }}</a>
+            <a class="wiof-el-tag" [ngClass]="'wiof-el-' + view.item.element" [routerLink]="['/element', view.item.element]">{{ view.elementName }}</a>
           }
         </p>
         <h1 class="voice-title">{{ view.item.title }}</h1>

@@ -23,7 +23,7 @@
               <p class="vh-eyebrow">
                 <span class="type-tag" [class.petition]="item.type === 'petition'">{{ typeLabel(item) }}</span>
                 @if (elementName(item)) {
-                  <span>{{ elementName(item) }}</span>
+                  <span class="wiof-el-tag" [ngClass]="'wiof-el-' + item.element">{{ elementName(item) }}</span>
                 }
                 @if (left(item); as label) {
                   <span class="left" [class.urgent]="urgent(item)">{{ label }}</span>

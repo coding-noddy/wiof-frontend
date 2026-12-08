@@ -220,10 +220,7 @@
 
   .category {
     align-self: flex-start;
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--wiof-teal) 12%, var(--wiof-warm-white));
-    color: var(--wiof-teal-text);
+    // Colours and shape: the global .wiof-el-tag (each element in its brand hue).
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.05em;

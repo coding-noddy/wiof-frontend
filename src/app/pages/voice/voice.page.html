@@ -126,7 +126,7 @@
             <button type="button" class="pill" [class.active]="!elementFilter" [attr.aria-pressed]="!elementFilter"
               (click)="setElement('')">Every element</button>
             @for (e of elements; track e.slug) {
-              <button type="button" class="pill element-pill" [class.active]="elementFilter === e.slug"
+              <button type="button" class="pill element-pill" [ngClass]="'wiof-el-' + e.slug" [class.active]="elementFilter === e.slug"
                 [attr.aria-pressed]="elementFilter === e.slug" (click)="setElement(e.slug)">
                 <img [src]="'/assets/icons/icon_' + e.slug + '.svg'" alt="" /> {{ e.name }}
               </button>

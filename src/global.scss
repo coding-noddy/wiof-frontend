@@ -225,3 +225,53 @@ ion-refresher.wiof-refresher {
     color: var(--wiof-teal-text);
   }
 }
+
+// ── Element tags (9.6.0) ───────────────────────────────────────────────────
+// Each element in its brand hue (docs/BRAND_ALIGNMENT.md): Air, Water and Spirit
+// are tonal steps of Ocean Teal (tint 20 / core / shade 20), Earth is Earthy
+// Brown, Energy is Sunny Marigold. The hue carries in the dot, border and wash;
+// the text uses each hue's darkest shade so it stays above 4.5:1.
+// Use: <span class="wiof-el-tag wiof-el-water">Water</span>. The wiof-el-<slug>
+// classes only set --el-color / --el-ink / --el-wash, so any component can use them.
+.wiof-el-air { --el-color: var(--wiof-teal-tint-20); --el-ink: var(--wiof-teal-shade-40); }
+.wiof-el-water { --el-color: var(--wiof-teal); --el-ink: var(--wiof-teal-shade-40); }
+.wiof-el-spirit { --el-color: var(--wiof-teal-shade-20); --el-ink: var(--wiof-teal-shade-40); }
+.wiof-el-earth { --el-color: var(--wiof-brown); --el-ink: var(--wiof-brown-shade-40); }
+.wiof-el-energy, .wiof-el-fire { --el-color: var(--wiof-marigold); --el-ink: var(--wiof-marigold-text); }
+.wiof-el-air, .wiof-el-water, .wiof-el-spirit, .wiof-el-earth, .wiof-el-energy, .wiof-el-fire {
+  --el-wash: color-mix(in srgb, var(--el-color) 16%, var(--wiof-warm-white));
+}
+
+.wiof-el-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.14rem 0.6rem 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--el-color, var(--wiof-border));
+  background: var(--el-wash, var(--wiof-warm-white));
+  color: var(--el-ink, var(--wiof-ink));
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+
+  // The dot, unless the tag already shows the element's icon.
+  &:not(:has(img))::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--el-color, currentColor);
+    flex: none;
+  }
+
+  img {
+    width: 1.35em;
+    height: 1.35em;
+  }
+}
+
+a.wiof-el-tag:hover,
+a.wiof-el-tag:focus-visible {
+  background: color-mix(in srgb, var(--el-color) 30%, var(--wiof-warm-white));
+}

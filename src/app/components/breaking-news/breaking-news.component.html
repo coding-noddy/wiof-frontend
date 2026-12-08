@@ -61,7 +61,7 @@
         </div>
         <div class="text">
           @if (story.category) {
-            <span class="category">{{ story.category }}</span>
+            <span class="category wiof-el-tag" [ngClass]="'wiof-el-' + story.category.toLowerCase()">{{ story.category }}</span>
           }
           <h3>{{ story.headline }}</h3>
           <div class="summary" [innerHTML]="story.content"></div>
