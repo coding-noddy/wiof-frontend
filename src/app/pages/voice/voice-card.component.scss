@@ -208,6 +208,7 @@
 // The sign button and the footer controls sit above the card link.
 .card-action,
 .card-save,
+.card-share,
 .card-likes {
   position: relative;
   z-index: 2;
@@ -254,8 +255,35 @@
   color: var(--wiof-teal-text);
 }
 
-.card-save {
+.card-share {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: transparent;
+  color: var(--wiof-teal-text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 1rem;
+  }
+
+  &:hover {
+    border-color: var(--wiof-teal-fill);
+    background: var(--wiof-ivory);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--wiof-teal-fill);
+    outline-offset: 2px;
+  }
 }
 
 // ── Feature: the newest item, wide on larger screens ──────────────────────

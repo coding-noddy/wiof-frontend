@@ -71,6 +71,11 @@
           {{ likes }}<span class="visually-hidden"> {{ likes === 1 ? 'like' : 'likes' }}</span>
         </span>
       }
+      <button type="button" class="card-share" (click)="share()"
+        [attr.aria-label]="'Share ' + (item.type === 'petition' ? 'petition' : 'post') + ': ' + item.title">
+        <ion-icon aria-hidden="true" name="share-social-outline"></ion-icon>
+        <span class="card-share-label">Share</span>
+      </button>
       <app-bookmark-icon class="card-save"
         [contentId]="item.id"
         contentType="voice"

@@ -1,0 +1,67 @@
+{
+  "batch": "2026-12-08b",
+  "note": "Second batch of 8 December 2026. Each story was checked against at least two independent sources. Summaries are written in WIOF's own words. Photos are freely licensed (Wikimedia Commons) and credited in each story. If remove-old-news.js is run, --keep this batch and news-2026-12-08.json.",
+  "items": [
+    {
+      "id": "news-2026-12-05-himalayan-glaciers-record-loss",
+      "date": "2026-12-05",
+      "category": "Water",
+      "headline": "Two Himalayan glaciers lose a record 120 million tonnes of ice in a year",
+      "image": "scripts/data/news-images/news-2026-12-05-himalayan-glaciers-record-loss.webp",
+      "newsSource": "https://www.downtoearth.org.in/climate-change/two-himalayan-glaciers-record-highest-annual-ice-loss",
+      "content": "<p>Chhota Shigri in Himachal Pradesh and Drang Drung in Ladakh had their largest ice losses since monitoring began, according to IIT Indore's glacier monitoring team led by Mohd Farooq Azam.</p><p>In the 2025-26 glacier year, Chhota Shigri lost about 30 million tonnes of ice, around 2% of its volume, and Drang Drung about 90 million tonnes. Together that is roughly 120 million tonnes of ice. Chhota Shigri has been measured since 2002 and now melts about twice as fast as it did in the 2000s.</p><p>The scientists say a record-warm northern summer and El Ni&ntilde;o may have played a part, but more local data is needed to say how much. Meltwater from these glaciers feeds rivers that villages, farms and herders depend on.</p><p><em>Also reported by: Free Press Journal, Governance Now.</em></p>",
+      "verifiedBy": [
+        "Down To Earth, 5 Dec 2026 (Snigdha Das): 30 Mt (2%) Chhota Shigri, 90.2 Mt (1.34%) Drang Drung, 120 Mt combined; IIT Indore, Mohd Farooq Azam",
+        "Free Press Journal and Governance Now (found in research on 8 Dec 2026): same IIT Indore figures"
+      ],
+      "imageCredit": {
+        "caption": "Drang Drung glacier from Pensi La, Ladakh",
+        "author": "MatousekFoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Drang_Drung_glacier_seen_from_Pensi_La_pass.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "id": "news-2026-12-04-kuno-cheetah-cubs",
+      "date": "2026-12-04",
+      "category": "Earth",
+      "headline": "Four cheetah cubs born at Kuno on International Cheetah Day",
+      "image": "scripts/data/news-images/news-2026-12-04-kuno-cheetah-cubs.webp",
+      "newsSource": "https://ddnews.gov.in/en/four-more-cheetah-cubs-born-at-kuno-on-international-cheetah-day-indias-population-rises-to-66/",
+      "content": "<p>A cheetah from Botswana, KOMG 2, gave birth to four healthy cubs at Kuno National Park in Madhya Pradesh on 4 December, International Cheetah Day. Environment Minister Bhupender Yadav announced the births.</p><p>India now has 66 cheetahs, 47 of them born in India. Cheetahs were declared extinct in India in 1952. Project Cheetah began bringing them back from Namibia, South Africa and Botswana in September 2022, and has since spread to Gandhi Sagar and Veerangana Durgavati National Parks.</p><p>The minister put the cub survival rate at 69%, which he called the highest of any cheetah reintroduction worldwide.</p><p><em>Also reported by: Lokmat, Public TV.</em></p>",
+      "verifiedBy": [
+        "DD News / PIB, 4 Dec 2026: four cubs to KOMG 2 (Botswana) on 4 Dec; 66 cheetahs, 47 India-born; 69% cub survival; announced by Bhupender Yadav",
+        "Lokmat and Public TV (found in research on 8 Dec 2026): four cubs, population 66"
+      ],
+      "imageCredit": {
+        "caption": "A cheetah released at Kuno National Park, 2022",
+        "author": "PMO India",
+        "source": "https://commons.wikimedia.org/wiki/File:Cheetah_In_India.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      }
+    },
+    {
+      "id": "news-2026-12-03-november-record-heat",
+      "date": "2026-12-03",
+      "category": "Air",
+      "headline": "November 2026 is the first month on record above 2°C of warming",
+      "image": "scripts/data/news-images/news-2026-12-03-november-record-heat.webp",
+      "newsSource": "https://www.scientificamerican.com/article/november-just-shattered-another-dire-temperature-record-the-first-month-above-2-degrees-c-of-warming/",
+      "content": "<p>Preliminary data from the EU's Copernicus climate service put November 2026 at about 2.05&deg;C above pre-industrial (1850-1900) levels. It is the warmest November on record, and the first month in Copernicus records to average more than 2&deg;C. The previous monthly record was 1.78&deg;C, in December 2023.</p><p>On 28 November the global temperature was 2.3&deg;C above pre-industrial, the biggest daily jump in the record. Scientists point to long-term warming from burning fossil fuels, boosted by this year's record El Ni&ntilde;o.</p><p>One hot month does not mean the Paris Agreement's 1.5&deg;C or 2&deg;C limits have been crossed, because those are measured over 20 years. Copernicus's full monthly bulletin will confirm the figures.</p><p><em>Also reported by: The Watchers, Inside Climate News, Washington Post.</em></p>",
+      "verifiedBy": [
+        "https://watchers.news/2026/12/03/november-2026-is-first-month-over-2-c-3-6-f-above-preindustrial-levels-in-era5/ : 2.05 C, previous record 1.78 C (Dec 2023), 28 Nov 2.30 C",
+        "Scientific American: first month above 2 C (Copernicus, preliminary)",
+        "Inside Climate News and Washington Post (found in research on 8 Dec 2026)"
+      ],
+      "imageCredit": {
+        "caption": "Warming stripes: global temperature 1850-2024, blue (cooler) to red (warmer)",
+        "author": "Ed Hawkins, University of Reading",
+        "source": "https://commons.wikimedia.org/wiki/File:GLOBAL-STRIPES-1850-2024-hires.png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
+    }
+  ]
+}

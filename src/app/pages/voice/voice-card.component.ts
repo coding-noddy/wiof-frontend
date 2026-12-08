@@ -14,6 +14,8 @@ import {
   voicePublishedDate
 } from 'src/app/models/VoiceItem';
 import { AnalyticsService } from 'src/app/services/analytics.service';
+import { shareLink } from 'src/app/util/share-link';
+import { UiUtilService } from 'src/app/util/UiUtilService';
 
 const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(JOURNEY_ELEMENTS.map((e) => [e.slug, e.name]));
 
@@ -21,6 +23,7 @@ const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(JOURNEY_ELEMENT
  * One Voice item as a card (9.1.0). Without an image, the element's brand
  * pattern is the art. The title is the card's link; save, likes and a
  * petition's own button sit above that link so they work on their own.
+ * 9.5.0: every card can be shared straight from the list.
  */
 @Component({
   selector: 'app-voice-card',
@@ -48,7 +51,10 @@ export class VoiceCardComponent implements OnChanges {
   actionHost = '';
   mailto = '';
 
-  constructor(private analytics: AnalyticsService) {}
+  constructor(
+    private analytics: AnalyticsService,
+    private uiUtil: UiUtilService
+  ) {}
 
   ngOnChanges(): void {
     const item = this.item;
@@ -74,5 +80,13 @@ export class VoiceCardComponent implements OnChanges {
 
   onAction(): void {
     this.analytics.logVoiceAction(this.item.id || '', this.item.actionKind === 'email' ? 'email' : 'link');
+  }
+
+  /** 9.5.0: share the item's own page (share sheet, or copy the link). */
+  async share(): Promise<void> {
+    if (!this.item.id) return;
+    this.analytics.logVoiceShared(this.item.id);
+    const url = `${window.location.origin}/voice/${this.item.id}`;
+    await shareLink({ title: this.item.title, text: `${this.item.title} | World is One Family`, url }, this.uiUtil);
   }
 }
