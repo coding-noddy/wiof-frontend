@@ -61,7 +61,9 @@
           </div>
         </div>
 
-        @if (view.item.imageUrl) {
+        @if (view.hasVideo) {
+          <app-video-embed class="voice-video" [link]="view.item.videoLink" [label]="'Video: ' + view.item.title"></app-video-embed>
+        } @else if (view.item.imageUrl) {
           <img class="voice-image" [src]="view.item.imageUrl" alt="" />
         } @else {
           <div class="voice-art" [ngClass]="'element-' + (view.item.element || 'none')" aria-hidden="true">

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, throwError, of } from 'rxjs';
 import { catchError, switchMap, takeUntil } from 'rxjs/operators';
@@ -10,6 +10,13 @@ import {
   ITEMS
 } from 'src/app/app.constants';
 import { News } from 'src/app/models/News';
+import { newsVideoFrom } from 'src/app/models/NewsVideo';
+
+/** Empty, or a link the site can show as a video (see NewsVideo). */
+function videoLinkValidator(control: AbstractControl): ValidationErrors | null {
+  const value = (control.value || '').trim();
+  return !value || newsVideoFrom(value) ? null : { videoLink: true };
+}
 import { NewsService } from 'src/app/services/news.service';
 import { AppUtilService } from 'src/app/util/AppUtilService';
 import { UiUtilService } from 'src/app/util/UiUtilService';
@@ -41,8 +48,11 @@ export class AddNewsPage implements OnInit {
     contentLabel: 'Overview',
     categoryLabel: 'Category',
     newsDateLabel: 'News Date',
-    mediaLinkLabel:
-      'Media Link (Please enter youtube video ID only, do not enter full link)',
+    mediaLinkLabel: 'Video link (YouTube, Vimeo, a video file, or any https page with the video)',
+    videoLinkLabel: 'Video link (optional): adds a play button on the photo',
+    videoLinkHelp:
+      'YouTube and Vimeo play on the site. Other links (Instagram, Facebook, X, news sites) open in a new tab.',
+    videoLinkError: 'Use a full https link, or a YouTube video ID.',
     selectImageLabel: 'Select Image',
     mediaTypeLabel: 'Media Type',
     newsSourceLabel: 'News Source URL',
@@ -81,11 +91,14 @@ export class AddNewsPage implements OnInit {
     });
 
     this.addNewsForm.get('mediaType').valueChanges.subscribe((mediaType) => {
+      const mediaLink = this.addNewsForm.get('mediaLink');
       if (mediaType === MEDIA_TYPE.IMAGE) {
         this.addNewsForm.get('image').setValidators(Validators.required);
+        mediaLink.clearValidators();
       } else if (mediaType === MEDIA_TYPE.VIDEO) {
-        this.addNewsForm.get('mediaLink').setValidators(Validators.required);
+        mediaLink.setValidators([Validators.required, videoLinkValidator]);
       }
+      mediaLink.updateValueAndValidity();
     });
   }
 
@@ -97,6 +110,7 @@ export class AddNewsPage implements OnInit {
       date: new FormControl('', Validators.required),
       mediaType: new FormControl('', Validators.required),
       mediaLink: new FormControl(''),
+      videoLink: new FormControl('', videoLinkValidator),
       image: new FormControl(''),
       newsSource: new FormControl('', Validators.required)
     });
@@ -110,6 +124,7 @@ export class AddNewsPage implements OnInit {
       date: new FormControl(new Date(news.date), Validators.required),
       mediaType: new FormControl(news.mediaType, Validators.required),
       mediaLink: new FormControl(news.mediaLink),
+      videoLink: new FormControl(news.videoLink || '', videoLinkValidator),
       image: new FormControl(''),
       newsSource: new FormControl(news.newsSource, Validators.required)
     });
@@ -194,7 +209,7 @@ export class AddNewsPage implements OnInit {
         : isEditMode && news.mediaLink !== undefined
         ? news.mediaLink
         : this.appUtil.formatImageName('news_', this.imageToSave);
-    return new News(
+    const saved = new News(
       isEditMode ? news.newsId : null,
       addNewsForm.value.headline,
       addNewsForm.value.content,
@@ -204,5 +219,10 @@ export class AddNewsPage implements OnInit {
       addNewsForm.value.mediaType,
       addNewsForm.value.newsSource
     );
+    // An empty string (not undefined) so an edit can also remove the link.
+    saved.videoLink =
+      addNewsForm.value.mediaType === MEDIA_TYPE.IMAGE ? (addNewsForm.value.videoLink || '').trim() : '';
+    if (addNewsForm.value.mediaType === MEDIA_TYPE.VIDEO) saved.mediaLink = (mediaLink || '').trim();
+    return saved;
   }
 }

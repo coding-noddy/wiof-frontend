@@ -7,6 +7,22 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.4.0] - 2026-12-08
+
+Videos from any link, not only YouTube, on Breaking News and on Voice posts and petitions. Hosting **and Firestore rules** (voice_items accepts the new `videoLink` field). The hosting security policy now also allows the Vimeo player.
+
+### Added
+- **Any video link on a news story.** YouTube and Vimeo play inside the news card. A direct video file (.mp4, .webm) plays in the browser's own player. Any other page (Instagram, Facebook, X, a news site) shows a "Watch the video on {site}" tile that opens it in a new tab, because those sites don't allow playing inside other sites.
+- **A photo story can have a video too.** It shows the photo with a play button. YouTube, Vimeo and video files then play in place of the photo; other links open in a new tab. Picking another headline stops the video and brings the photo back.
+- **Admin, Add News:** the Video option takes any link (it used to take a YouTube ID only). With the Image option there is an optional "Video link" field. Both check the link and say which kinds play on the site.
+- **`scripts/add-news.js`:** a story can have an `image`, a `video` link, or both.
+- **Voice: a video on a post or petition** (`videoLink`, any link). The item's page shows the video in place of the image; the card shows a "Video" badge, and a YouTube video lends its thumbnail when the item has no photo. Admin → Voice has a "Video link" field. `firestore.rules` accepts it (an https link or a YouTube ID), with rules tests.
+- **`scripts/add-voice.js`:** adds a batch of published Voice items (`scripts/data/voice-<date>.json`), with the same checks as the admin page and a `verifiedBy` record for each. First batch, 8 December: posts on the stalled plastics treaty (UNEP video) and Delhi's winter air; petitions from Greenpeace International (plastics treaty) and on Change.org (Great Nicobar). Each has a freely licensed Wikimedia Commons photo, credited at the end of its text.
+
+### Changed
+- Older video stories (saved as a bare YouTube ID) keep working unchanged.
+- On a playing video, the date and photo credit no longer sit over the player's controls.
+
 ## [9.3.5] - 2026-12-08
 
 Breaking News: real photos with credits, and old stories cleared. Hosting only (no rules, indexes or functions).

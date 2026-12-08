@@ -5,6 +5,7 @@ import { Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap, tap } from 'rxjs/operators';
 import { FeedbackDialogComponent } from 'src/app/components/feedback-dialog/feedback-dialog.component';
 import { JOURNEY_ELEMENTS } from 'src/app/models/Journey';
+import { newsVideoFrom } from 'src/app/models/NewsVideo';
 import {
   VOICE_ELEMENT_PATTERNS,
   VOICE_TYPE_LABELS,
@@ -37,6 +38,8 @@ interface VoiceView {
   mailto: string;
   /** The element's brand pattern, the art when there is no image. */
   pattern: string;
+  /** 9.4.0: the item has a video link the page can show (it takes the image's place). */
+  hasVideo: boolean;
 }
 
 /** "More from Voice": other open items, the same element first, at most three. */
@@ -104,7 +107,8 @@ export class VoiceItemPage implements OnInit {
       actionHost: item.actionKind === 'link' ? linkHost(item.actionUrl) : '',
       sourceHost: linkHost(item.sourceUrl),
       mailto: item.actionKind === 'email' ? voiceMailto(item) : '',
-      pattern: VOICE_ELEMENT_PATTERNS[item.element] || (item.type === 'petition' ? 'rays' : 'circles')
+      pattern: VOICE_ELEMENT_PATTERNS[item.element] || (item.type === 'petition' ? 'rays' : 'circles'),
+      hasVideo: !!newsVideoFrom(item.videoLink)
     };
   }
 

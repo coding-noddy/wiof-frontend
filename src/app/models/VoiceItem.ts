@@ -1,3 +1,5 @@
+import { newsVideoFrom } from './NewsVideo';
+
 /**
  * WIOF Voice (9.1.0, docs/VOICE_PROPOSAL.md): environmental issues to know
  * about, pass on and speak up for. Written by the WIOF team in Admin → Voice;
@@ -7,6 +9,7 @@
  * writes and sends from their own email app. WIOF never learns who signed,
  * so there are no signature counts and no Passport stamps for it.
  */
+
 export type VoiceType = 'post' | 'petition';
 export type VoiceActionKind = 'link' | 'email';
 
@@ -25,6 +28,8 @@ export interface VoiceItem {
   imageName: string;
   /** Download URL saved at upload time, or ''. */
   imageUrl: string;
+  /** 9.4.0: '' or a video, any link (YouTube, Vimeo, a video file, or a page to open). Older items have none. */
+  videoLink?: string;
   /** Where the information comes from: optional name and http(s) link. */
   sourceName: string;
   sourceUrl: string;
@@ -147,6 +152,7 @@ export function voiceProblems(item: VoiceItem): string[] {
   if (!item.title.trim()) problems.push('Add a title.');
   if (!item.summary.trim()) problems.push('Add a summary.');
   if (item.sourceUrl.trim() && !isWebLink(item.sourceUrl)) problems.push('The source link must start with https://.');
+  if ((item.videoLink || '').trim() && !newsVideoFrom(item.videoLink)) problems.push('The video link must start with https:// (or be a YouTube video ID).');
   if (item.type === 'petition') {
     if (!item.organiser.trim()) problems.push('Say who runs the petition.');
     if (item.actionKind === 'link' && !isWebLink(item.actionUrl)) problems.push('Add the petition link, starting with https://.');
@@ -176,6 +182,7 @@ export function cleanVoiceItem(item: VoiceItem): Omit<VoiceItem, 'id' | 'publish
     element: item.element || '',
     imageName: item.imageUrl ? item.imageName || '' : '',
     imageUrl: item.imageName ? item.imageUrl || '' : '',
+    videoLink: (item.videoLink || '').trim(),
     sourceName: (item.sourceName || '').trim(),
     sourceUrl: (item.sourceUrl || '').trim(),
     organiser: petition ? item.organiser.trim() : '',
@@ -197,6 +204,7 @@ export const emptyVoiceItem = (): VoiceItem => ({
   element: '',
   imageName: '',
   imageUrl: '',
+  videoLink: '',
   sourceName: '',
   sourceUrl: '',
   organiser: '',

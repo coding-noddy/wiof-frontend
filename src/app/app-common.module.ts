@@ -53,6 +53,7 @@ import { ContinueJourneyBannerComponent } from './components/continue-journey-ba
 import { BlogReadTrackerDirective } from './directives/blog-read-tracker.directive';
 import { YoutubeWatchTrackerDirective } from './directives/youtube-watch-tracker.directive';
 import { YoutubeLiteDirective } from './directives/youtube-lite.directive';
+import { VideoEmbedComponent } from './components/video-embed/video-embed.component';
 import { EnumLabelPipe } from './pipes/enum-label.pipe';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
@@ -107,6 +108,7 @@ const COMPONENTS = [
   BlogReadTrackerDirective,
   YoutubeWatchTrackerDirective,
   YoutubeLiteDirective,
+  VideoEmbedComponent,
   EnumLabelPipe
 ];
 

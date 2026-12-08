@@ -1,5 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { JOURNEY_ELEMENTS } from 'src/app/models/Journey';
+import { newsVideoFrom } from 'src/app/models/NewsVideo';
 import {
   VOICE_ELEMENT_PATTERNS,
   VOICE_TYPE_LABELS,
@@ -36,6 +37,9 @@ export class VoiceCardComponent implements OnChanges {
   typeLabel = '';
   elementName = '';
   pattern = '';
+  /** 9.4.0: the item has a video; a YouTube one lends its thumbnail when there is no image. */
+  hasVideo = false;
+  videoThumb = '';
   closed = false;
   closesOn: Date | null = null;
   publishedOn: Date | null = null;
@@ -51,6 +55,9 @@ export class VoiceCardComponent implements OnChanges {
     this.typeLabel = VOICE_TYPE_LABELS[item.type];
     this.elementName = ELEMENT_NAMES[item.element] || '';
     this.pattern = VOICE_ELEMENT_PATTERNS[item.element] || (item.type === 'petition' ? 'rays' : 'circles');
+    const video = newsVideoFrom(item.videoLink);
+    this.hasVideo = !!video;
+    this.videoThumb = video?.kind === 'youtube' ? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg` : '';
     this.closed = isVoiceClosed(item);
     this.closesOn = closingDay(item);
     this.publishedOn = voicePublishedDate(item);

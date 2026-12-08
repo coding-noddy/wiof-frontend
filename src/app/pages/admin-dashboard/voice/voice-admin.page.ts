@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { newsVideoFrom } from 'src/app/models/NewsVideo';
 import { Subject, forkJoin } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { UI_MESSAGES } from 'src/app/app.constants';
@@ -209,6 +210,10 @@ export class VoiceAdminPage implements OnInit, OnDestroy {
 
   get sourceLinkInvalid(): boolean {
     return !!this.editing?.sourceUrl.trim() && !isWebLink(this.editing.sourceUrl);
+  }
+
+  get videoLinkInvalid(): boolean {
+    return !!(this.editing?.videoLink || '').trim() && !newsVideoFrom(this.editing.videoLink);
   }
 
   get actionLinkInvalid(): boolean {

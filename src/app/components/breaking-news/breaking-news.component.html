@@ -8,19 +8,55 @@
       <!-- The lead story -->
       <article class="bn-lead" aria-live="polite">
         <div class="media">
-          @if (story.mediaType === 'video') {
-            <div class="video-wrap">
-              <iframe loading="lazy" [title]="'Video for news ' + story.headline" [src]="story.sanitizedLink" [appYoutubeLite]="story.mediaLink" allowfullscreen></iframe>
-            </div>
+          @let v = story.video;
+          @if (story.mediaType === 'video' || story.playing) {
+            <!-- The video itself (9.4.0: any link, not only YouTube) -->
+            @switch (v?.kind) {
+              @case ('file') {
+                <video [src]="$any(v).url" controls playsinline preload="metadata" [autoplay]="!!story.playing" [attr.aria-label]="'Video: ' + story.headline"></video>
+              }
+              @case ('link') {
+                <a class="video-out" [href]="$any(v).url" target="_blank" rel="noopener">
+                  <ion-icon aria-hidden="true" name="play-circle"></ion-icon>
+                  <span class="video-out-title">Watch the video</span>
+                  <span class="video-out-host">on {{ $any(v).host }}</span>
+                </a>
+              }
+              @case ('youtube') {
+                <div class="video-wrap">
+                  <iframe loading="lazy" [title]="'Video: ' + story.headline" [src]="story.sanitizedLink" [appYoutubeLite]="story.playing ? '' : $any(v).id" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                </div>
+              }
+              @case ('vimeo') {
+                <div class="video-wrap">
+                  <iframe loading="lazy" [title]="'Video: ' + story.headline" [src]="story.sanitizedLink" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                </div>
+              }
+            }
           } @else {
             @let img = story.image$ | async;
             @if (img) {
               <img [src]="img" [alt]="story.headline" decoding="async" />
             }
+            <!-- A photo story with a video: play it here, or open it where it lives -->
+            @if (v?.kind === 'link') {
+              <a class="play" [href]="$any(v).url" target="_blank" rel="noopener" [attr.aria-label]="'Watch the video on ' + $any(v).host">
+                <ion-icon aria-hidden="true" name="play"></ion-icon>
+              </a>
+            } @else if (v) {
+              <button type="button" class="play" (click)="play(story)" aria-label="Play the video">
+                <ion-icon aria-hidden="true" name="play"></ion-icon>
+              </button>
+            }
           }
-          <span class="date">{{ story.date | date: 'd MMM' }}</span>
-          @if (story.imageCredit; as c) {
-            <a class="credit" [href]="c.source" target="_blank" rel="noopener" [title]="(c.caption ? c.caption + '. ' : '') + c.author + ', ' + c.license">Photo: {{ c.author }} · {{ c.license }}</a>
+          <!-- The date and credit sit on the photo, not over a player's controls -->
+          @if ((story.mediaType !== 'video' && !story.playing) || v?.kind === 'link') {
+            <span class="date">{{ story.date | date: 'd MMM' }}</span>
+          }
+          @if (story.mediaType !== 'video' && !story.playing) {
+            @if (story.imageCredit; as c) {
+              <a class="credit" [href]="c.source" target="_blank" rel="noopener" [title]="(c.caption ? c.caption + '. ' : '') + c.author + ', ' + c.license">Photo: {{ c.author }} · {{ c.license }}</a>
+            }
           }
         </div>
         <div class="text">
