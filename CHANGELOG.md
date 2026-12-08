@@ -7,6 +7,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.6.1] - 2026-12-08
+
+Hosting only.
+
+### Changed
+- **Breaking News, "More this week":** each story's element ("5 Dec · Water") is now in its brand hue with a matching dot, like the element tags in 9.6.0, but lighter than a full tag so the list stays calm.
+
 ## [9.6.0] - 2026-12-08
 
 Hosting only.

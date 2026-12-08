@@ -330,6 +330,23 @@
     color: var(--wiof-ink-muted);
   }
 
+  // 9.6.1: the element in its brand hue (.wiof-el-* in global.scss), lighter than a tag.
+  .meta-el {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    color: var(--el-ink, var(--wiof-ink-muted));
+    font-weight: 700;
+
+    &::before {
+      content: '';
+      width: 0.5em;
+      height: 0.5em;
+      border-radius: 50%;
+      background: var(--el-color, currentColor);
+    }
+  }
+
   .more {
     margin-top: 0.6rem;
     padding: 0.4rem 0.9rem;
