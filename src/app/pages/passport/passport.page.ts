@@ -80,6 +80,9 @@ const DESK_STAMPS: Stamp[] = [
   progress: 1, target: 1, hint: '', unit: '', ...d
 } as Stamp));
 
+/** The stamp that comes down on the loader, in the Energy ink (warm, it reads on the teal cover and the ivory page). */
+const LOADER_STAMP: Stamp = { ...DESK_STAMPS[0], id: 'loader', name: 'Planet Passport', title: ['Planet', 'Passport'], caption: 'WIOF', ink: PASSPORT_INK.energy, rotation: -12 };
+
 /** Per device: the "Welcome to your Planet Passport" moment shows once. */
 const ISSUED_SEEN_KEY = (uid: string) => `wiof_passport_issued_seen_${uid}`;
 
@@ -111,6 +114,18 @@ export class PassportPage implements OnInit, OnDestroy {
   /** ?demo=1, for admins only: sample stamps for design review. */
   demo = false;
   loading = true;
+  /**
+   * The booklet (every page, every stamp) takes a few seconds to build on a
+   * mid-range phone, and the page can't be used meanwhile. So the loader paints
+   * first; the book is then built under it (bookOn), and the loader goes once
+   * the book has painted (bookReady). The loader only animates transform and
+   * opacity, which the browser runs off the main thread, so it keeps moving
+   * while the book is being built.
+   */
+  bookOn = false;
+  bookReady = false;
+  private bookTimer: any;
+  private bookFrame = 0;
   /** The "Welcome to your Planet Passport" moment, once per device. */
   welcome = false;
   /** The stamp whose details are open (tap a stamp). */
@@ -118,6 +133,7 @@ export class PassportPage implements OnInit, OnDestroy {
   private detailReturnFocus: HTMLElement | null = null;
 
   readonly deskStamps = DESK_STAMPS;
+  readonly loaderStamp = LOADER_STAMP;
   /** Hero illustrations already shown, so each loads only when first needed. */
   heroes: string[] = ['home'];
 
@@ -206,6 +222,8 @@ export class PassportPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.turnTimer);
+    clearTimeout(this.bookTimer);
+    cancelAnimationFrame(this.bookFrame);
     this.userChange$.next();
     this.destroy$.next();
     this.destroy$.complete();
@@ -236,12 +254,25 @@ export class PassportPage implements OnInit, OnDestroy {
     this.memberNo = this.uid ? memberNumber(this.uid) : '';
     this.mrz = machineLines(this.fullName, this.memberNo, this.joined);
     this.loading = false;
+    if (this.issued) this.buildBook();
     if (this.openOnStamp && this.issued && this.stamps.length) {
       const page = this.pageOfStamp(this.openOnStamp);
       this.openOnStamp = null;
       this.welcome = false;
       if (page >= 0) this.turnTo(this.spread ? Math.ceil(page / 2) : page);
     }
+  }
+
+  /** Builds the book a moment after the loader has painted, and lets the loader go two frames after the book has. */
+  private buildBook(): void {
+    if (this.bookOn || this.bookTimer) return;
+    this.bookTimer = setTimeout(() => {
+      this.bookOn = true;
+      // The first frame lays the new book out; by the second it has painted.
+      this.bookFrame = requestAnimationFrame(() => {
+        this.bookFrame = requestAnimationFrame(() => (this.bookReady = true));
+      });
+    }, 60);
   }
 
   /** The booklet page a stamp sits on, or -1. */

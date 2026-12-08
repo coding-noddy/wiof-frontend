@@ -1151,6 +1151,145 @@
   cursor: pointer;
 }
 
+// ---- Preparing your Passport: shown while the stamps load and the booklet is built ----
+
+// The book is built out of sight, out of the flow, so the loader keeps its place;
+// once it has painted it takes the loader's place with a short fade.
+.book-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  animation: book-in 0.45s ease both;
+
+  &.pending {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    animation: none;
+
+    // The cover's one-time peek waits until the book can be seen.
+    .leaf {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes book-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.passport-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0 2rem;
+  text-align: center;
+}
+
+.loader-scene {
+  position: relative;
+  // Room for the stamp past the cover's right edge.
+  padding-right: 56px;
+  perspective: 900px;
+}
+
+// The closed cover, a miniature of the real one: it lifts a little, and a band of
+// light runs across the foil.
+.loader-cover {
+  --pw: 150px;
+  position: relative;
+  width: var(--pw);
+  height: calc(var(--pw) * 1.42);
+  border-radius: 4px 12px 12px 4px;
+  overflow: hidden;
+  box-shadow: 0 16px 34px rgba(43, 36, 32, 0.24), 0 1px 2px rgba(43, 36, 32, 0.12);
+  transform-origin: left center;
+  animation: loader-lift 2.4s ease-in-out infinite;
+
+  .cover-open {
+    visibility: hidden;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 243, 214, 0.32) 50%, transparent 70%);
+    transform: translateX(-110%);
+    animation: loader-sheen 2.4s ease-in-out infinite;
+  }
+}
+
+// A stamp comes down over the cover's corner, holds, and lifts away.
+.loader-stamp {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  width: 96px;
+  opacity: 0;
+  animation: loader-stamp 2.4s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+}
+
+.loader-title {
+  margin: 1.4rem 0 0.3rem;
+  font-family: 'Aleo', serif !important;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--wiof-ink);
+}
+
+// Three lines in turn, in one place.
+.loader-steps {
+  position: relative;
+  width: 16rem;
+  height: 1.4em;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--wiof-ink-muted);
+
+  span {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: loader-line 7.2s ease infinite both;
+
+    &:nth-child(2) { animation-delay: 2.4s; }
+    &:nth-child(3) { animation-delay: 4.8s; }
+  }
+}
+
+@keyframes loader-lift {
+  0%, 100% { transform: rotateY(0); }
+  35% { transform: rotateY(-14deg); }
+  55% { transform: rotateY(0); }
+  // The stamp lands: the cover gives a little.
+  62% { transform: scale(0.985); }
+  70% { transform: scale(1); }
+}
+
+@keyframes loader-sheen {
+  0%, 15% { transform: translateX(-110%); }
+  50%, 100% { transform: translateX(110%); }
+}
+
+@keyframes loader-stamp {
+  0%, 40% { opacity: 0; transform: translateY(-14px) scale(1.5); }
+  60% { opacity: 1; transform: scale(0.94); }
+  66%, 86% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes loader-line {
+  0% { opacity: 0; transform: translateY(5px); }
+  5%, 30% { opacity: 1; transform: translateY(0); }
+  34%, 100% { opacity: 0; transform: translateY(-5px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .leaf,
   .book {
@@ -1159,6 +1298,27 @@
 
   .stage.closed .leaf:first-child {
     animation: none;
+  }
+
+  // Still: the cover with its stamp, and the first line.
+  .book-area,
+  .loader-cover,
+  .loader-cover::after,
+  .loader-steps span {
+    animation: none;
+  }
+
+  .loader-cover::after {
+    display: none;
+  }
+
+  .loader-stamp {
+    animation: none;
+    opacity: 1;
+  }
+
+  .loader-steps span:first-child {
+    opacity: 1;
   }
 }
 

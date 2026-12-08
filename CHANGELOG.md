@@ -7,6 +7,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.3.3] - 2026-12-08
+
+Planet Passport: a loader while the booklet is prepared. Hosting only (no rules, indexes or functions).
+
+### Added
+- **"Preparing your Passport."** Opening the Passport can take a few seconds on a mid-range phone: the stamps load, then every page of the booklet is built. Until now the page sat half-empty and didn't respond to taps during that time.
+  - It now shows a miniature of the closed Passport cover. The cover lifts a little and light runs across its gold foil. A stamp comes down on its corner. Under it: "Preparing your Passport", with "Gathering your stamps / Binding the pages / Inking the dates" in turn.
+  - The booklet is built out of sight under the loader, and fades in once it has painted.
+  - The loader animates only movement and fading, which the browser runs off the main thread, so it keeps moving while the phone is busy building the book.
+  - With reduced motion: a still cover with its stamp, and the first line.
+  - Screen readers hear "Preparing your Passport" once.
+
 ## [9.3.2] - 2026-12-08
 
 Planet Passport: smoother page turns on phones. Hosting only (no rules, indexes or functions).
