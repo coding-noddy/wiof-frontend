@@ -1,0 +1,130 @@
+{
+  "note": "Fact review of December and January calendar occasions, 8 December 2026. Each fact is checked against the sources in verifiedBy (not written to Firestore); unverifiable claims were removed or replaced.",
+  "reviews": [
+    {
+      "match": { "month": 11, "day": "2", "occasion": "World Pollution Prevention Day" },
+      "set": {
+        "occasion": "National Pollution Control Day (India)",
+        "description": "India marks this day to remember the victims of the Bhopal gas tragedy and to raise awareness about preventing pollution and industrial disasters.",
+        "showMoreLink": "https://www.business-standard.com/india-news/national-pollution-control-day-2025-history-significance-theme-india-125120200197_1.html",
+        "fact": "National Pollution Control Day remembers the Bhopal gas tragedy: on the night of 2-3 December 1984, toxic methyl isocyanate gas leaked from a Union Carbide pesticide plant, killing thousands of people.",
+        "factSource": "https://www.outlookindia.com/national/india-marks-pollution-control-day-remembering-bhopal-tragedy-urging-action"
+      },
+      "verifiedBy": ["Renamed: the day observed on 2 Dec is India's National Pollution Control Day", "Business Standard + Outlook + Scroll + GKToday + Greenpeace India; death toll left as 'thousands' because figures differ"]
+    },
+    {
+      "match": { "month": 11, "day": "4", "occasion": "International Cheetah Day" },
+      "set": {
+        "description": "Dr Laurie Marker of the Cheetah Conservation Fund chose 4 December, the birthday of Khayam, a cheetah she raised, as a day to celebrate the world's fastest land animal and the work to save it.",
+        "showMoreLink": "https://cheetah.org/get-involved/international-cheetah-day/",
+        "fact": "Fewer than about 6,500 adult cheetahs are thought to be left in the wild, and the IUCN Red List classes the species as Vulnerable.",
+        "factSource": "https://www.ifaw.org/international/animals/cheetahs"
+      },
+      "verifiedBy": ["Origin: Cheetah Conservation Fund pages + Wikipedia (Laurie Marker) + HuffPost", "Population and status: IFAW (6,517) + National Geographic + IUCN 2015 assessment PDF; removed unsourced 'most endangered big cat' claim"]
+    },
+    {
+      "match": { "month": 11, "day": "5", "occasion": "World Soil Day" },
+      "set": {
+        "showMoreLink": "https://www.fao.org/world-soil-day/en",
+        "fact": "It can take up to 1,000 years to form just 2-3 cm of soil, and about 95% of our food comes from soils, according to the UN Food and Agriculture Organization.",
+        "factSource": "https://www.fao.org/world-soil-day/en"
+      },
+      "verifiedBy": ["FAO World Soil Day page + UN observance page + FAO Stories (2017)"]
+    },
+    {
+      "match": { "month": 11, "day": "10", "occasion": "International Animal Rights Day" },
+      "set": {
+        "fact": "International Animal Rights Day was started by the UK group Uncaged in 1998. It is held on 10 December, Human Rights Day, to call for animals' rights to be respected too.",
+        "factSource": "https://www.worldanimalprotection.org/our-campaigns/sentience/animal-awareness-days/international-animal-rights-day/"
+      },
+      "verifiedBy": ["World Animal Protection + National Day Calendar + Catster + VegNews; not an official UN day"]
+    },
+    {
+      "match": { "month": 11, "day": "11", "occasion": "International Mountain Day" },
+      "set": {
+        "description": "The UN named 11 December International Mountain Day after the International Year of Mountains in 2002. The UN Food and Agriculture Organization leads it each year with a new theme.",
+        "showMoreLink": "https://www.fao.org/international-mountain-day/en/",
+        "fact": "International Mountain Day 2026 celebrates mountain pastoralists, the herders who raise animals in the mountains, as part of the UN's International Year of Rangelands and Pastoralists.",
+        "factSource": "https://www.fao.org/international-mountain-day/en/"
+      },
+      "verifiedBy": ["UN resolution A/RES/57/245 (UN Digital Library) + FAO + CBD", "2026 theme: FAO International Mountain Day page", "Removed unverified 15% population / half of hotspots claim"]
+    },
+    {
+      "match": { "month": 11, "day": "14", "occasion": "Monkey Day" },
+      "set": {
+        "fact": "Monkey Day began in 2000 as a joke between two art students at Michigan State University, and is now used to raise awareness of threats to monkeys and other primates.",
+        "factSource": "https://www.metrotimes.com/arts/monkeying-around-with-the-holidays-2177616/"
+      },
+      "verifiedBy": ["Wikipedia + Metro Times + HuffPost"]
+    },
+    {
+      "match": { "month": 11, "day": "31", "occasion": "Universal Hour of Peace" },
+      "set": {
+        "showMoreLink": "https://nationaldaycalendar.com/celebrations/universal-hour-of-peace-day-december-31",
+        "fact": "The Universal Hour of Peace was started by the School of Metaphysics in 1995. It runs from 11:30 pm on 31 December to 12:30 am on 1 January, so the new year begins in peace.",
+        "factSource": "https://www.freepressjournal.in/world/universal-hour-of-peace-effort-to-make-the-world-war-free"
+      },
+      "verifiedBy": ["Free Press Journal + National Day Calendar + Holidays Calendar"]
+    },
+    {
+      "match": { "month": 0, "day": "1", "occasion": "Veganuary" },
+      "set": {
+        "description": "Veganuary is a UK charity that invites people around the world to try eating vegan during January.",
+        "fact": "Veganuary began in the UK in 2014. The charity's own surveys estimate that about 30 million people worldwide took part in January 2026.",
+        "factSource": "https://veganuary.com/veganuary-2026-results/"
+      },
+      "verifiedBy": ["Veganuary 2026 results + Plant Based News + BusinessGreen + Wikipedia; attributed as the charity's survey estimate (official sign-ups are a different, smaller measure)"]
+    },
+    {
+      "match": { "month": 0, "day": "3", "occasion": "International Mind-Body Wellness Day" },
+      "set": {
+        "showMoreLink": "https://www.who.int/initiatives/behealthy/physical-activity",
+        "fact": "The World Health Organization recommends that adults get 150-300 minutes of moderate physical activity a week, and says activity helps prevent and manage mental health conditions.",
+        "factSource": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+      },
+      "verifiedBy": ["WHO physical activity fact sheet + WHO guidelines at a glance + WHO EMRO"]
+    },
+    {
+      "match": { "month": 0, "day": "10", "occasion": "National Save the Eagles Day" },
+      "set": {
+        "description": "This day celebrates eagles and the work that saved the US bald eagle from extinction, from banning harmful pesticides to protecting nest sites.",
+        "factSource": "https://www.doi.gov/sites/default/files/archive/news/archive/07_News_Releases/070628.html"
+      },
+      "verifiedBy": ["DDT ban 1972 and delisting 28 June 2007: US Department of the Interior + Federal Register final rule + NPR"]
+    },
+    {
+      "match": { "month": 0, "day": "20", "occasion": "Penguin Awareness Day" },
+      "set": {
+        "description": "Penguin Awareness Day draws attention to penguins and the threats many species face, such as warming seas and changes to the fish they eat.",
+        "fact": "The Galápagos penguin is the only penguin found north of the equator. It is endangered, with only about 2,000 left.",
+        "factSource": "https://www.worldwildlife.org/species/galapagos-penguin"
+      },
+      "verifiedBy": ["WWF + BirdLife + National Geographic + Oceana", "Removed unverified '72% declining, 5 endangered' and '18 species' claims"]
+    },
+    {
+      "match": { "month": 0, "day": "21", "occasion": "Red Squirrel Appreciation Day" },
+      "set": {
+        "description": "This day celebrates the red squirrel, which is now rare in much of Britain, and the work to protect its last strongholds.",
+        "showMoreLink": "https://www.wildlifetrusts.org/rsu",
+        "factSource": "https://www.wildlifetrusts.org/rsu"
+      },
+      "verifiedBy": ["Grey squirrels from North America in the 1800s, competition and squirrelpox: Wildlife Trusts + Countryfile + Scottish Wildlife Trust + Nottingham Trent University"]
+    },
+    {
+      "match": { "month": 0, "day": "28", "occasion": "International Reducing CO2 Emissions Day" },
+      "set": {
+        "fact": "Carbon dioxide in the air has risen from about 280 parts per million before the Industrial Revolution to about 429 in 2026, mainly from burning fossil fuels.",
+        "factSource": "https://gml.noaa.gov/ccgg/trends/"
+      },
+      "verifiedBy": ["NOAA Global Monitoring Laboratory trends (July 2026: 429.12 ppm) + Met Office 2026 forecast (429.4 ppm) + coverage of NOAA's 280 ppm pre-industrial figure"]
+    },
+    {
+      "match": { "month": 0, "day": "31", "occasion": "International Zebra Day" },
+      "set": {
+        "description": "International Zebra Day celebrates zebras. Of the three species, Grévy's zebra is endangered, the mountain zebra is vulnerable and the plains zebra is near threatened.",
+        "factSource": "https://www.britannica.com/animal/zebra"
+      },
+      "verifiedBy": ["IUCN status of the three species: National Geographic + Britannica + IFAW + Born Free", "Stripes unique like fingerprints: Britannica", "Removed the incorrect claim that zebras (all) are endangered"]
+    }
+  ]
+}
