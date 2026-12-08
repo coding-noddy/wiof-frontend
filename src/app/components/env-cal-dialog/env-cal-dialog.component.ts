@@ -2,9 +2,12 @@ import {
   HostListener,
   Component,
   OnInit,
+  OnDestroy,
   Output,
   Input,
-  EventEmitter
+  EventEmitter,
+  ElementRef,
+  ViewChild
 } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { BREAKING_NEWS_SLIDER_OPTIONS } from 'src/app/app.constants';
@@ -15,7 +18,7 @@ import { BREAKING_NEWS_SLIDER_OPTIONS } from 'src/app/app.constants';
     styleUrls: ['./env-cal-dialog.component.scss'],
     standalone: false
 })
-export class EnvCalDialogComponent implements OnInit {
+export class EnvCalDialogComponent implements OnInit, OnDestroy {
   @Input() occasionDetails: any;
   /** Opened from Today on WIOF: end with a pointer to the full calendar. */
   @Input() calendarHint = false;
@@ -25,6 +28,8 @@ export class EnvCalDialogComponent implements OnInit {
   showNavigation: boolean = false;
   activeIndex: number = 0;
   imageLoadState: { [key: number]: { loaded: boolean; error: boolean } } = {};
+  @ViewChild('swiperCal') swiperRef?: ElementRef;
+  private resizeObserver?: ResizeObserver;
 
   @HostListener('window:resize', [])
   public onResize() {
@@ -48,6 +53,25 @@ export class EnvCalDialogComponent implements OnInit {
 
   ngAfterViewInit() {
     this.detectScreenSize();
+    this.fitHeightToSlide();
+  }
+
+  ngOnDestroy() {
+    this.resizeObserver?.disconnect();
+  }
+
+  /**
+   * With several occasions on one day, the slider was as tall as its tallest
+   * slide, so a short day showed a large empty area below it. auto-height
+   * sizes it to the slide on show; the cards change height after opening
+   * (the modal animates in, images load, Explore next arrives), so re-measure
+   * whenever a card resizes.
+   */
+  private fitHeightToSlide() {
+    const el = this.swiperRef?.nativeElement;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    this.resizeObserver = new ResizeObserver(() => el.swiper?.updateAutoHeight(0));
+    el.querySelectorAll('ion-card').forEach((card: Element) => this.resizeObserver!.observe(card));
   }
 
   ngOnInit() {

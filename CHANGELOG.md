@@ -7,6 +7,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.6.2] - 2026-12-08
+
+Hosting only.
+
+### Fixed
+- **Environment Calendar pop-up:** on a day with more than one occasion, the pop-up was as tall as its tallest slide, so a short day showed a large empty area below it. The slider now fits the slide on show (Swiper auto-height, set as a static attribute so it is in place when Swiper starts) and re-measures when a card changes height (images loading, Explore next arriving).
+
+### Added
+- **Content scripts:** `scripts/add-occasion.js` (new calendar occasions, with a reviewed fact and source), `scripts/update-occasions.js` (correct existing occasions, matched by date and name, old values backed up) and `scripts/add-action.js` (Take Action items; `"isActive": false` turns one off). All dry run unless `--apply`.
+- **Content (staging and prod, 8 December):** four more researched blogs (rooftop solar and Energy Conservation Day for Energy; climate anxiety and time in nature for Spirit); National Energy Conservation Day (14 Dec) and the International Day of Clean Energy (26 Jan) in the calendar; December and January calendar facts checked and sourced (2 Dec renamed National Pollution Control Day (India)); Take Action: "Don't Burn Leaves or Waste", "Switch Off Your Engine at Red Lights" and "Report Visible Air Pollution" added, "Check Air Quality Before Outdoor Exercise" turned off (it protects the person but does not help the planet).
+
 ## [9.6.1] - 2026-12-08
 
 Hosting only.

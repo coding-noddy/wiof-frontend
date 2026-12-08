@@ -5,6 +5,7 @@
         #swiperCal
         [attr.slides-per-view]="1"
         [attr.space-between]="10"
+        auto-height="true"
         (swiperslidechange)="activeIndex = swiperCal.swiper.activeIndex"
         >
         @for (occasn of occasionDetails.occasion; track occasn; let i = $index) {
