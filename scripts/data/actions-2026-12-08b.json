@@ -1,0 +1,86 @@
+{
+  "note": "Take Action catalogue additions, 8 December 2026 (Air, second batch): replace 'Check Air Quality Before Outdoor Exercise', which was turned off. Evidence is shown on each card; verifiedBy is kept here and not written to Firestore.",
+  "actions": [
+    {
+      "id": "switch-off-engine-at-red-lights",
+      "title": "Switch Off Your Engine at Red Lights",
+      "shortDescription": "At a long red light or in a jam, switch off your car or scooter engine instead of letting it idle.",
+      "description": "An idling engine burns fuel and puts out exhaust while going nowhere. When you are stopped at a long red light or in stationary traffic, switch off the engine and restart it when it is time to move.",
+      "instructions": [
+        "When you stop at a red light or in traffic that is not moving, and the wait will be more than a few seconds, switch off the engine.",
+        "Restart in time to move off when the light turns green or traffic moves."
+      ],
+      "elementIds": ["air", "energy"],
+      "categories": ["air-quality", "mobility"],
+      "tags": [],
+      "actionType": "PERSONAL",
+      "completionType": "SELF_REPORTED",
+      "repeatType": "REPEATABLE",
+      "estimatedDurationMinutes": 1,
+      "difficulty": "VERY_EASY",
+      "isFeatured": false,
+      "iconName": "car-outline",
+      "evidence": {
+        "level": "OFFICIAL_SUPPORT",
+        "sourceOrganization": "U.S. Department of Energy",
+        "sourceTitle": "Idling an engine for as little as 10 seconds will use more fuel than stopping and restarting the vehicle",
+        "sourceUrl": "https://www.energy.gov/cmei/vehicles/articles/fotw-1239-may-23-2022-idling-engine-little-10-seconds-will-use-more-fuel",
+        "rationale": "The US Department of Energy, based on tests by Argonne National Laboratory, says idling for more than about 10 seconds uses more fuel and makes more CO2 than switching off and restarting. Delhi's government runs a 'Red Light On, Gaadi Off' campaign asking drivers to do this at signals.",
+        "reviewedAt": "2026-12-08"
+      },
+      "safetyNotes": [
+        "Only switch off when you are fully stopped and it is safe; never while moving.",
+        "Stay alert and be ready to move when the light changes. If your vehicle has automatic start-stop, it already does this for you."
+      ],
+      "accessibilityNotes": [
+        "Users should adapt or choose another action where mobility, health, safety, access, or local conditions make this action unsuitable."
+      ],
+      "displayOrder": 44,
+      "verifiedBy": [
+        "10-second rule for fuel and CO2: DOE Fact of the Week #1239 + DOE Energy Saver consumer guide on idling + Argonne National Laboratory (note: Argonne finds restarts can emit more NOx/hydrocarbons for short stops, so the card claims fuel and CO2 only)",
+        "Delhi 'Red Light On, Gaadi Off' campaign (2020, relaunched October 2024): Business Standard + Deccan Herald + ThePrint + Scroll. Its 15-20% pollution-cut estimate is the government's own projection and is not used on the card"
+      ]
+    },
+    {
+      "id": "report-visible-air-pollution",
+      "title": "Report Visible Air Pollution",
+      "shortDescription": "Report open burning of waste, heavy construction dust or smoky chimneys to the authorities who can stop it.",
+      "description": "Many sources of local air pollution, such as burning rubbish, uncovered construction dust and smoky chimneys, break the rules but go unreported. A short complaint with the place and a photo sends it to the agency responsible.",
+      "instructions": [
+        "When you see open burning of waste, heavy dust from construction or unpaved roads, or thick smoke from a chimney, note the exact place and, if it is safe, take a photo.",
+        "In Delhi-NCR, report it in CPCB's SAMEER app or the Green Delhi app and track the complaint. Elsewhere, report it to your city corporation or your State Pollution Control Board."
+      ],
+      "elementIds": ["air", "earth"],
+      "categories": ["air-quality", "community"],
+      "tags": [],
+      "actionType": "COMMUNITY",
+      "completionType": "SELF_REPORTED",
+      "repeatType": "OCCASIONAL",
+      "estimatedDurationMinutes": 5,
+      "difficulty": "EASY",
+      "isFeatured": false,
+      "iconName": "megaphone-outline",
+      "evidence": {
+        "level": "OFFICIAL_SUPPORT",
+        "sourceOrganization": "Central Pollution Control Board (CPCB)",
+        "sourceTitle": "Citizen Guidelines for Air Complaints",
+        "sourceUrl": "https://www.cpcb.nic.in/air/Citizen_Guideliines_Air_Complaints.pdf",
+        "rationale": "CPCB's guide explains how citizens can file air pollution complaints with location and photos in the SAMEER app; complaints are forwarded to the agency responsible and can be tracked.",
+        "reviewedAt": "2026-12-08"
+      },
+      "safetyNotes": [
+        "Keep a safe distance from fires and smoke, and do not confront anyone.",
+        "Photograph the source of pollution, not people's faces."
+      ],
+      "accessibilityNotes": [
+        "Users should adapt or choose another action where mobility, health, safety, access, or local conditions make this action unsuitable."
+      ],
+      "displayOrder": 45,
+      "verifiedBy": [
+        "SAMEER complaint flow (category, GPS, photos, forwarded to agency, tracking ID; Delhi-NCR): CPCB Citizen Guidelines for Air Complaints + Down To Earth + App Store listing",
+        "Green Delhi app (2020, Delhi Pollution Control Committee; waste burning, dust, industrial pollution; 84,000+ complaints in a year): Deccan Herald + Telangana Today + Yahoo/ANI",
+        "Outside NCR: State Pollution Control Boards / municipal bodies handle complaints (general route, no specific claim made)"
+      ]
+    }
+  ]
+}

@@ -5,6 +5,8 @@
  * with the fields Admin → Take Action saves. New actions are active at once.
  * Re-running updates the same actions: it keeps createdAt/createdBy, keeps the
  * admin's isActive and isFeatured choices, and bumps version (as an admin edit does).
+ * To turn an action off, set "isActive": false in the file (it is hidden, not deleted,
+ * so people who marked it done keep their record).
  *
  * Every action needs evidence (shown on its card) and verifiedBy (kept in the file,
  * not written). No impact figures: add those only with an honest, sourced number.
@@ -73,7 +75,7 @@ const db = admin.firestore();
     const dup = all.docs.find((d) => d.id !== a.id && String(d.data().title || '').trim().toLowerCase() === a.title.trim().toLowerCase());
     if (dup) { console.error(`  "${a.title}" already exists as ${dup.id}; not adding a duplicate`); process.exit(1); }
     const clash = all.docs.find((d) => d.id !== a.id && d.data().isActive && d.data().displayOrder === a.displayOrder);
-    console.log(`  ${old.exists ? 'update' : 'add   '} #${a.displayOrder} [${a.elementIds.join('/')}] ${a.title} (${a.evidence.level})${clash ? ` (same displayOrder as ${clash.id})` : ''}`);
+    console.log(`  ${old.exists ? 'update' : 'add   '} #${a.displayOrder} [${a.elementIds.join('/')}] ${a.title} (${a.evidence.level})${a.isActive === false ? " TURNED OFF" : ""}${clash ? ` (same displayOrder as ${clash.id})` : ''}`);
     if (!apply) continue;
     const { verifiedBy, ...fields } = a;
     const prev = old.exists ? old.data() : null;
@@ -84,7 +86,7 @@ const db = admin.firestore();
       safetyNotes: fields.safetyNotes || [],
       accessibilityNotes: fields.accessibilityNotes || [],
       tags: fields.tags || [],
-      isActive: prev ? prev.isActive !== false : true,
+      isActive: fields.isActive === false ? false : prev ? prev.isActive !== false : true,
       isFeatured: prev ? !!prev.isFeatured : !!fields.isFeatured,
       relatedContent: prev ? prev.relatedContent || [] : [],
       relatedKeys: prev ? prev.relatedKeys || [] : [],

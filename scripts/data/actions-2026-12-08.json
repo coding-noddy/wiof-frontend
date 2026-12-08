@@ -45,8 +45,10 @@
       "verifiedBy": [
         "MoHFW/NCDC Advisory on Air Pollution and Health (avoid outdoor exercise morning/late evening on poor-severe AQI days)",
         "MoHFW letter 2024 (restrict outdoor sports and exercise, especially for vulnerable groups) + Vikaspedia health advisory",
-        "SAMEER app is CPCB's National AQI app: CPCB apps list + Google Play + Drishti IAS"
-      ]
+        "SAMEER app is CPCB's National AQI app: CPCB apps list + Google Play + Drishti IAS",
+        "Turned off 2026-12-08: protects the person but does not help the planet, so it does not fit Take Action"
+      ],
+      "isActive": false
     },
     {
       "id": "dont-burn-leaves-or-waste",
