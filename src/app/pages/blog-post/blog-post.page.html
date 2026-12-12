@@ -101,6 +101,13 @@
       </article>
       <app-explore-next class="blog-explore-next" [source]="exploreSource$ | async" [sourceTitle]="blog.title"></app-explore-next>
     </div>
+  } @else if (notFound) {
+    <div class="blog-not-found">
+      <ion-icon aria-hidden="true" name="document-text-outline"></ion-icon>
+      <h1>This story isn't available</h1>
+      <p>It may have been moved or taken down.</p>
+      <a class="wiof-primary-link" [routerLink]="element ? ['/element', element, 'blogs'] : ['/home']">{{ element ? 'See all ' + (element | titlecase) + ' stories' : 'Go to the home page' }}</a>
+    </div>
   } @else {
     <div class="blog-loading">
       <div class="skeleton" style="height: 300px; border-radius: 0;"></div>

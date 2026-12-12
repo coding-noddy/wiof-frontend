@@ -1,1 +1,7 @@
 @use '../../admin-shared' as *;
+
+// Unpublished (9.7.0): a small badge under the title.
+.status-hidden {
+  display: inline-flex;
+  margin: 4px 0 2px;
+}

@@ -7,6 +7,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.7.0] - 2026-12-12
+
+Hosting and Cloud Functions (`onBlogWritten`, `rebuildRelatedContent`, `socialMetaTags`).
+
+### Added
+- **Unpublish a blog (Admin → Blogs):** a new eye button hides a blog from the site without deleting anything, and the same button republishes it. A confirmation explains what happens. Hidden blogs show an "Unpublished" badge in the admin list, and the page header counts them. The doc, its images and readers' saves are kept.
+  - **What hiding does:** the blog's `blog_summaries` card is removed (`onBlogWritten`, using `isPublished` in `functions/blog-summary.js`), so it leaves the element blog lists, Explore next, Next for you and saved-item links. It is left out of related-content matching, and its link preview (`socialMetaTags`) is treated as missing.
+  - **Blog page:** a hidden or missing blog now shows "This story isn't available" with a link back to the element's stories, instead of a loading skeleton that never ends. A read is only logged for a blog that is shown.
+  - Readers' past reads and stamps are not changed.
+- **`scripts/unpublish-blogs.js`:** unpublishes (or, with `--republish`, shows again) the blogs listed in `scripts/data/unpublish-blogs-<date>.json`, with each title as a guard. Dry run unless `--apply`. `scripts/data/unpublish-blogs-2026-12-12-prod.json` lists the three 2020-21 blogs on prod, which replaces the earlier delete list.
+
+### Note
+- The `Blogs` docs stay publicly readable in Firestore (as before), so an unpublished blog is hidden from the site, not secret.
+
 ## [9.6.2] - 2026-12-08
 
 Hosting only.

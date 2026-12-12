@@ -230,15 +230,17 @@ function computeRelated(items) {
   return result;
 }
 
-/** Blogs and active actions as matcher items. */
+/** Published blogs and active actions as matcher items. */
 function corpusFrom(blogDocs, actionDocs, occasionDocs = []) {
-  const blogs = blogDocs.map((doc) => {
-    const d = doc.data() || {};
-    return {
-      type: 'blog', id: doc.id, title: d.title, subCategory: d.subCategory, shortDescription: d.shortDescription, content: d.content,
-      elements: d.category ? [String(d.category).toLowerCase()] : []
-    };
-  });
+  const blogs = blogDocs
+    .filter((doc) => (doc.data() || {}).unpublished !== true)
+    .map((doc) => {
+      const d = doc.data() || {};
+      return {
+        type: 'blog', id: doc.id, title: d.title, subCategory: d.subCategory, shortDescription: d.shortDescription, content: d.content,
+        elements: d.category ? [String(d.category).toLowerCase()] : []
+      };
+    });
   const actions = actionDocs
     .filter((doc) => (doc.data() || {}).isActive === true)
     .map((doc) => {

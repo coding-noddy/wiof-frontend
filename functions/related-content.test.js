@@ -129,6 +129,11 @@ describe('corpusFrom', () => {
     );
     assert.deepEqual(items.map((i) => `${i.type}:${i.id}:${i.elements.join('+')}`), ['blog:b1:earth', 'action:a1:water']);
   });
+
+  it('leaves out unpublished blogs', () => {
+    const items = corpusFrom([doc('b1', { title: 'Live' }), doc('b2', { title: 'Hidden', unpublished: true })], []);
+    assert.deepEqual(items.map((i) => i.id), ['b1']);
+  });
 });
 
 describe('rebuildRelatedContent', () => {

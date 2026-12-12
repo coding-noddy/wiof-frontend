@@ -42,6 +42,16 @@ async function coverImageUrl(bucket, imageName) {
   }
 }
 
+/**
+ * Whether a blog is live. Admin → Blogs can unpublish a blog (9.7.0): its doc,
+ * images and readers' saves stay, but it gets no blog_summaries card, so it
+ * drops out of every list, Explore next and Next for you; its page and link
+ * preview show "not found"; and it is left out of related-content matching.
+ */
+function isPublished(blog) {
+  return !!blog && blog.unpublished !== true;
+}
+
 /** The blog_summaries doc for one Blogs doc's data. */
 async function buildBlogSummary(blog, bucket) {
   const pick = (key) => (blog[key] === undefined ? null : blog[key]);
@@ -65,4 +75,4 @@ async function buildBlogSummary(blog, bucket) {
   };
 }
 
-module.exports = { BLOG_SUMMARIES, buildBlogSummary };
+module.exports = { BLOG_SUMMARIES, buildBlogSummary, isPublished };

@@ -345,6 +345,29 @@ ion-content {
   min-height: 500px;
 }
 
+.blog-not-found {
+  max-width: 560px;
+  min-height: 50vh;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  text-align: center;
+
+  ion-icon {
+    font-size: 2.5rem;
+    color: var(--wiof-ink-muted);
+  }
+
+  h1 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 1.5rem;
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    color: var(--wiof-ink-muted);
+  }
+}
+
 // ── Responsive ───────────────────────────────────────────────────
 @media (max-width: 600px) {
   .blog-explore-next {

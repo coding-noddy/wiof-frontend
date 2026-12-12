@@ -18,7 +18,7 @@
     <div class="admin-page-header">
       <div>
         <h1>Manage Blogs</h1>
-        <p class="header-meta">{{ summary.total }} blogs across all elements</p>
+        <p class="header-meta">{{ summary.total }} blogs across all elements{{ summary.hidden ? ' · ' + summary.hidden + ' unpublished (hidden from the site)' : '' }}</p>
       </div>
       <div class="header-actions">
         <button class="btn-secondary" (click)="refreshData()">
@@ -159,6 +159,9 @@
               <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
               <td>
                 <span class="cell-title">{{ blog.title }}</span>
+                @if (blog.unpublished) {
+                  <span class="status-badge inactive status-hidden" title="Hidden from the site. Its page, images and readers' saves are kept.">Unpublished</span>
+                }
                 <div class="cell-subtitle">{{ blog.shortDescription | slice:0:60 }}{{ blog.shortDescription?.length > 60 ? '...' : '' }}</div>
               </td>
               <td>{{ blog.author || '—' }}</td>
@@ -168,6 +171,12 @@
                 <div class="action-buttons">
                   <button class="action-btn view" title="Edit blog" (click)="viewBlogDetails(blog)">
                     <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
+                  </button>
+                  <button class="action-btn" [class.publish]="blog.unpublished" [class.unpublish]="!blog.unpublished"
+                    [title]="blog.unpublished ? 'Republish: show it on the site again' : 'Unpublish: hide it from the site (nothing is deleted)'"
+                    [attr.aria-label]="blog.unpublished ? 'Republish ' + blog.title : 'Unpublish ' + blog.title"
+                    (click)="toggleUnpublished(blog)">
+                    <ion-icon aria-hidden="true" [name]="blog.unpublished ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
                   </button>
                   <button class="action-btn delete" title="Delete blog" (click)="deleteBlog(i, blog.id, blog.imageName)">
                     <ion-icon aria-hidden="true" name="trash-outline"></ion-icon>

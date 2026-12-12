@@ -4,7 +4,7 @@
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { buildBlogSummary } = require('./blog-summary');
+const { buildBlogSummary, isPublished } = require('./blog-summary');
 
 const bucket = (token) => ({
   name: 'test-bucket',
@@ -32,5 +32,14 @@ describe('buildBlogSummary', () => {
 
   it('stores no keys for a blog without links', async () => {
     assert.deepEqual((await buildBlogSummary({}, bucket(null))).relatedKeys, []);
+  });
+});
+
+describe('isPublished', () => {
+  it('is true for a blog without the flag, and false once unpublished', () => {
+    assert.equal(isPublished({ title: 'T' }), true);
+    assert.equal(isPublished({ title: 'T', unpublished: false }), true);
+    assert.equal(isPublished({ title: 'T', unpublished: true }), false);
+    assert.equal(isPublished(null), false);
   });
 });

@@ -13,7 +13,7 @@
 // working after the upgrade (see functions/package.json).
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
-const { BLOG_SUMMARIES, buildBlogSummary } = require('./blog-summary');
+const { BLOG_SUMMARIES, buildBlogSummary, isPublished } = require('./blog-summary');
 const { EQ_DAILY_LIMIT, VALIDATOR_VERSION, eqCalendarDay, eqSlotIds, scoreEqResponses, validateActivityEvent } = require('./activity-validation');
 const { elementOfBlog, makeContentLookups, recomputeUserMetrics } = require('./user-metrics');
 const { completionEventId, impactIncrement, impactSnapshot, monthKey, reportedValue } = require('./impact');
@@ -90,14 +90,15 @@ async function getBlog(blogParam) {
     .limit(1)
     .get();
 
+  // An unpublished blog gets the same preview as a missing one.
   if (!slugQuery.empty) {
-    return slugQuery.docs[0].data();
+    return isPublished(slugQuery.docs[0].data()) ? slugQuery.docs[0].data() : null;
   }
 
   // Fallback: try as document ID
   const docRef = await db.collection('Blogs').doc(blogParam).get();
   if (docRef.exists) {
-    return docRef.data();
+    return isPublished(docRef.data()) ? docRef.data() : null;
   }
 
   return null;
@@ -994,7 +995,8 @@ exports.onBlogWritten = functions
   .firestore.document('Blogs/{blogId}')
   .onWrite(withTriggerErrorLogging('onBlogWritten', async (change, context) => {
     const summaryRef = db.collection(BLOG_SUMMARIES).doc(context.params.blogId);
-    if (change.after.exists) {
+    // An unpublished blog keeps its doc but loses its card (see isPublished).
+    if (change.after.exists && isPublished(change.after.data())) {
       await summaryRef.set(await buildBlogSummary(change.after.data() || {}, storage.bucket()));
     } else {
       await summaryRef.delete();

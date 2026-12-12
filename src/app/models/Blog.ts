@@ -21,6 +21,10 @@ export class Blog {
   // Explore next links (see RelatedContent.ts).
   relatedContent?: RelatedRef[];
   relatedKeys?: string[];
+  // Unpublished from Admin → Blogs (9.7.0): kept with its images and readers'
+  // saves, but hidden from the site (functions/blog-summary.js isPublished).
+  unpublished?: boolean;
+  unpublishedAt?: number | null;
 
   constructor(
     id: string,

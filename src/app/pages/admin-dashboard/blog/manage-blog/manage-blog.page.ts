@@ -36,7 +36,7 @@ export class ManageBlogPage implements OnInit, OnDestroy {
   totalPages = 1;
 
   // Summary
-  summary = { total: 0, earth: 0, water: 0, air: 0, energy: 0, spirit: 0 };
+  summary = { total: 0, earth: 0, water: 0, air: 0, energy: 0, spirit: 0, hidden: 0 };
 
   constructor(
     private blogService: BlogService,
@@ -62,7 +62,7 @@ export class ManageBlogPage implements OnInit, OnDestroy {
   }
 
   private computeSummary(list: Blog[]) {
-    this.summary = { total: list.length, earth: 0, water: 0, air: 0, energy: 0, spirit: 0 };
+    this.summary = { total: list.length, earth: 0, water: 0, air: 0, energy: 0, spirit: 0, hidden: list.filter((b) => b.unpublished).length };
     list.forEach(b => {
       const cat = normalizeElementCategory(b.category);
       if (this.summary.hasOwnProperty(cat)) this.summary[cat]++;
@@ -210,6 +210,40 @@ export class ManageBlogPage implements OnInit, OnDestroy {
           }
         },
         { text: UI_MESSAGES.CONFIRM_DELETE_SECONDARY_CTA, role: 'cancel' }
+      ]
+    );
+  }
+
+  /**
+   * Unpublish hides a blog from the site but keeps everything (doc, images,
+   * readers' saves), so it can be republished; Delete removes it for good.
+   */
+  toggleUnpublished(blog: Blog) {
+    const unpublish = !blog.unpublished;
+    this.uiUtil.presentAlert(
+      unpublish ? 'Unpublish this blog?' : 'Republish this blog?',
+      unpublish
+        ? `"${blog.title}" will disappear from blog lists, suggestions and search previews, and its page will show "not available". Nothing is deleted: you can republish it at any time.`
+        : `"${blog.title}" will appear on the site again, in its lists and suggestions.`,
+      [
+        {
+          text: unpublish ? 'Unpublish' : 'Republish',
+          handler: async () => {
+            const loader = await this.uiUtil.showLoader(unpublish ? 'Unpublishing...' : 'Republishing...');
+            this.blogService.setUnpublished(blog.id, unpublish).pipe(takeUntil(this.destroy$)).subscribe({
+              next: () => {
+                loader.dismiss();
+                this.uiUtil.presentToast(unpublish ? 'Blog unpublished: hidden from the site' : 'Blog republished', 'success');
+                this.loadData();
+              },
+              error: () => {
+                loader.dismiss();
+                this.uiUtil.presentToast(unpublish ? 'Could not unpublish the blog' : 'Could not republish the blog', 'error');
+              }
+            });
+          }
+        },
+        { text: 'Cancel', role: 'cancel' }
       ]
     );
   }

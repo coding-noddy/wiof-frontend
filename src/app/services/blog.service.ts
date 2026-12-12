@@ -79,7 +79,7 @@ export class BlogService {
     return summaries.get().pipe(
       switchMap((querySnapshot) => {
         if (querySnapshot.empty) {
-          return this.getBlogs(category);
+          return this.getBlogs(category).pipe(map((blogs) => blogs.filter((b) => !b.unpublished)));
         }
         return of(
           querySnapshot.docs
@@ -208,6 +208,19 @@ export class BlogService {
           return this.blogCollection.add({ ...blog });
         }
       })
+    );
+  }
+
+  /**
+   * Unpublish (hide) or republish a blog. Only this flag changes: the doc,
+   * its images and readers' saves stay, and onBlogWritten removes or rebuilds
+   * its blog_summaries card.
+   */
+  setUnpublished(blogId: string, unpublished: boolean) {
+    return from(
+      this.adminWriteGuard.assertAdmin().then(() =>
+        this.blogCollection.doc(blogId).update({ unpublished, unpublishedAt: unpublished ? Date.now() : null })
+      )
     );
   }
 

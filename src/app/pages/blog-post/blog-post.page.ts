@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
-import { first, map, shareReplay } from 'rxjs/operators';
+import { catchError, first, map, shareReplay, tap } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { Blog } from 'src/app/models/Blog';
 import { BlogService } from 'src/app/services/blog.service';
 import { ExploreSource } from 'src/app/services/related-content.service';
@@ -21,6 +22,8 @@ import { PageTrackingService } from 'src/app/services/page-tracking.service';
 export class BlogPostPage implements OnInit {
   public blogDetails: Observable<Blog>;
   public exploreSource$: Observable<ExploreSource | null>;
+  /** No such blog, or it was unpublished (9.7.0): show "not found", not an endless skeleton. */
+  notFound = false;
   expandedImageSrc: string | null = null;
   expandedImageAlt = '';
   // Each element ('air', 'earth', ...) is its own literal top-level route
@@ -53,8 +56,18 @@ export class BlogPostPage implements OnInit {
         } else {
           this.blogDetails = this.blogService.getBlogBySlug(blogParam);
         }
-        this.blogDetails = this.blogDetails.pipe(shareReplay(1));
-        this.blogDetails.pipe(first()).subscribe({ next: (blog) => this.pageTracking.setContentTitle(blog?.title), error: () => {} });
+        this.notFound = false;
+        this.blogDetails = this.blogDetails.pipe(
+          map((blog) => (blog && !blog.unpublished ? blog : null)),
+          catchError(() => of(null)),
+          tap((blog) => (this.notFound = !blog)),
+          shareReplay(1)
+        );
+        this.blogDetails.pipe(first()).subscribe((blog) => {
+          this.pageTracking.setContentTitle(blog?.title);
+          // Log activity for authenticated users (fire-and-forget), only for a blog that is shown.
+          if (blog) this.logBlogRead(blogParam);
+        });
         this.exploreSource$ = this.blogDetails.pipe(
           map((blog) => blog && {
             type: 'blog' as const,
@@ -65,8 +78,6 @@ export class BlogPostPage implements OnInit {
           })
         );
 
-        // Log activity for authenticated users (fire-and-forget)
-        this.logBlogRead(blogParam);
       }
     });
   }

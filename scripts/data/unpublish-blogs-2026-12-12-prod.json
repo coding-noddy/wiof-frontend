@@ -1,6 +1,6 @@
 {
-  "note": "Prod: blogs tied to 2020-21 events (prod has no test posts). Proposed 8 December 2026; remove only after the user confirms.",
-  "remove": [
+  "note": "Prod: blogs tied to 2020-21 events, to unpublish (hide, not delete) once 9.7.0 is live. Agreed 8 December 2026.",
+  "blogs": [
     {
       "id": "4kkgcqZyHiYwUOvAXbNt",
       "title": "Are Covid and its Oxygen Issues a Wakeup Call ?",
