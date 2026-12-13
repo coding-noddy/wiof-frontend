@@ -83,6 +83,20 @@
   - Past workshop cards are currently smaller and quieter than upcoming ones (`climate-enlighten.component.html` ~line 86, `.css` ~line 339); make them the same size as upcoming cards so the slides can be viewed right there
   - Needs: a slide-image upload on Admin → Workshops (a few images per workshop, compressed like posters), a small in-card slider, and permission from the presenter to show the slides
 
+- **[HIGH]** ClimatEnlighten — register and pay by UPI on our own site *(added 2026-12-13)*
+  - Today "Register" sends people to the EcoFlyp event page. Goal: the whole registration happens on worldisonefamily.com. Keep it simple, modelled on EcoFlyp's flow.
+  - Form: full name, email, phone, number of people attending (cap, e.g. 20; the amount is fixed once the UPI app opens)
+  - Step 1 — pay: a "Pay ₹X via UPI" button (a `upi://pay?pa=…&pn=…&am=…&tn=…` link that opens the phone's UPI app), "Show QR" for desktop, and the UPI ID with a Copy button. The UPI ID, payee name and price are set per workshop in Admin → Workshops.
+  - Step 2 — confirm: the member enters the UPI reference / UTR number, then "I've paid — Register". Also a "Can't pay by UPI? Register anyway and we'll reach out" option.
+  - Money goes straight to ClimatEnlighten's UPI. WIOF never holds or processes it (no payment gateway). Say so on the form, as EcoFlyp does.
+  - Admin: a registrations list per workshop. The admin checks each UTR against the bank statement and marks it Confirmed or Rejected; then the participant gets a confirmation email.
+  - Needs: a registrations collection with tight rules (a person sees only their own; admins see all), a privacy-policy update (we'd be collecting phone numbers), duplicate-UTR checks, and a review before launch, since money is involved (roadmap Phase 4: "financial/legal review if money is involved")
+
+- **[MED]** ClimatEnlighten — certificates for workshop participants *(added 2026-12-13)*
+  - Admin marks who attended (from the confirmed registrations), and each attendee can download a certificate (PDF or image) with name, workshop title, date and a certificate ID
+  - A public "verify certificate" link/page for the ID, so employers or colleges can check it
+  - Builds on the UPI registration above (needs a list of confirmed participants); could also award a Passport stamp
+
 - **[MED]** Mobile application for worldisonefamily *(added 2026-12-13)*
   - Ties into the plan in `docs/ANGULAR_UPGRADE_PLAN.md`: installable PWA first, or Ionic/Capacitor for the app stores (still to decide)
   - Mind the strict CSP in `firebase.json` and that there is no service worker today
