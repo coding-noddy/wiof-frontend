@@ -1,0 +1,165 @@
+# Your WIOF species: proposal
+
+**Status:** proposal, awaiting approval. Nothing is built yet.
+**Priority:** top priority feature (decided 2026-12-13).
+**Working name:** "species" in code and in this document. The name members see is still to be decided (§9).
+
+Following the Master Development Contract, this is the audit → proposal step. It needs approval before any code, data or prod change.
+
+---
+
+## 1. Objective
+
+Every signed-in member is given one animal or bird of their own. No other member has it. The member gets to know it (and in V2 researches it) and shares it: "I'm the only one on WIOF with the Indian Pangolin." The shared link brings new people to the site, and they sign in to meet theirs.
+
+It fits *Vasudhaiva Kutumbakam* (the world is one family): each member meets a family member from the wider living world.
+
+## 2. Decisions already made (user, 2026-12-13)
+
+| Decision | Detail |
+|---|---|
+| One per member, unique | No two members ever hold the same species at the same time. |
+| Signed-in members only | Guest visitors never get one. They can see the public species pages and are invited to sign in. |
+| Freed on account deletion | When a member's account is deleted, their species goes back into the pool. |
+| Animals **and** birds | Mammals, birds, reptiles and amphibians at least; fish and others possible later. |
+| Random | The member doesn't choose. |
+
+## 3. Audit: what exists today (read-only, 2026-12-13)
+
+| Area | Finding | Effect on this feature |
+|---|---|---|
+| Member profiles | `users/{uid}` is created only by the `createUserProfile` function. Members can update only the whitelisted fields in `isValidOwnProfileUpdate` (`firestore.rules` line 38). | A new `species` field on the profile is server-only automatically, because it is not on the whitelist. No re-rolling from the browser. |
+| Account deletion | **No delete-account flow exists** (no function, no app page; self-serve deletion is still an open Phase 2 item). | Freeing the species uses an Auth "user deleted" trigger, which fires however the account is deleted (Firebase console today, a self-serve button later). |
+| Share images | `util/badge-share-image.ts` draws a 1080×1350 card on the member's device; nothing is uploaded. | The species card reuses this approach. |
+| Storage CORS | No CORS config is in the repo. | Drawing a Storage photo onto a canvas needs CORS on the bucket for the site's origin. Otherwise the canvas is "tainted" and can't be saved. This is a one-time `gsutil cors set` per project. |
+| Link previews | `socialMetaTags` (us-central1) serves previews through Hosting rewrites; Voice was added in 9.1.0 (`social-meta.js`). | Add `/species/:slug` the same way. |
+| Passport | Stamps are server-authoritative and idempotent; definitions are in `passport_stamp_defs`, seeded from `passport-catalogue.js`. | A "met my species" stamp needs a new rule type in the award code. Keep the max-4-stamps-a-page rule. |
+| Feature switch | `site_settings/voice.menuEnabled` turns Voice on/off. | Use a `site_settings/species.enabled` switch for launch and rollback. |
+| Image resizing in scripts | `sharp` is not installed (root or functions). | Add it as a dev dependency for the catalogue script only. |
+| Content scripts | `add-*.js` scripts are dry run by default, `--apply` to write, `--project staging|prod`. | The catalogue scripts follow the same pattern. |
+
+### Can the pool be big enough?
+
+A Wikidata count on 2026-12-13 of species that have a photo, an IUCN Red List status and an English Wikipedia article:
+
+| Group | Species |
+|---|---|
+| Mammals | 3,274 |
+| Amphibians | 3,247 |
+| Birds | query timed out (too many to count in one query; expected to be the largest group) |
+| Reptiles | query failed; retry with a narrower query |
+
+Mammals and amphibians alone give over 6,500 candidates. The 1–2k launch target is comfortably reachable, with room to grow as members sign up.
+
+## 4. How it works for a member
+
+1. **Reveal.** After signing in, a member sees a "Meet your species" card (home and My Journey). Tapping **Reveal** asks the server for one. A short reveal animation then shows the photo, the name and "Only you have this one on WIOF". A member who already has one just sees it.
+2. **Their species page** (`/species/:slug`):
+   - photo with credit (author and licence);
+   - common name (Hindi name where Wikidata has one) and scientific name;
+   - group, and the WIOF element it belongs to (birds → Air; fish and amphibians → Water; land animals → Earth);
+   - IUCN Red List status, with "as of" date and source;
+   - a link to read more on Wikipedia.
+3. **Share.** "Share my species" makes a 1080×1350 card on the device (photo, name, "Only I have this one on WIOF", photo credit, WIOF address). On phones the share sheet opens; on desktop it downloads. The link goes to the public species page.
+4. **Visitors from a shared link** see the species page without the member's name, plus "Every WIOF member has a species of their own. Sign in to meet yours."
+5. **Passport.** Revealing earns a stamp ("Family" or similar).
+6. **V2: research.** A short task on their species (where it lives, what it eats, its biggest threat, one thing people can do), with a source link for each answer. An admin reviews it; approved work earns a second stamp.
+
+## 5. How it would be built
+
+### Data
+
+- **`species/{slug}`** (public read, admin/script write):
+  - `commonName`, `commonNameHi`, `scientificName`, `group`, `element`, `tier`;
+  - `iucnStatus`, `iucnStatusAsOf`, `wikidataId`, `wikipediaUrl`;
+  - `image`: `path`, `ogPath`, `author`, `licence`, `licenceUrl`, `sourceUrl`;
+  - `isActive`, `claimed` (bool), `rand` (for random picking), `createdAt`.
+  - Holds **no** member information. Only whether it is taken.
+- **`species_claims/{slug}`** (admin read only, no client write): `uid`, `claimedAt`. The document ID is the species, so it can exist only once. This is what makes uniqueness certain.
+- **`users/{uid}.species`**: `{ slug, assignedAt }`, written only by the server.
+- **`site_settings/species`**: `{ enabled }`, plus a pool counter (`unclaimed`) for the admin dashboard.
+
+### Functions
+
+- **`assignSpecies`** (callable, sign-in and App Check like the others):
+  1. If the member already has a species, return it.
+  2. Pick a random candidate: active, unclaimed, from the lowest tier that still has unclaimed species (`rand >= r`, wrapping around).
+  3. In one transaction: check the claim doesn't exist; create the claim; mark the species claimed; write it to the profile; lower the pool counter.
+  4. If another member took it at the same instant, try the next candidate (a few attempts).
+  5. If the pool is empty, return a friendly "new species are on their way" message and alert the admin.
+- **`releaseSpeciesOnUserDelete`** (Auth user-deleted trigger): delete the claim, mark the species unclaimed, raise the counter. Idempotent.
+- **`socialMetaTags`**: add `/species/:slug` (name, Red List status line, 1200×630 image).
+- **Passport**: a new rule type for "has a species", awarded by the existing award path.
+
+### App
+
+- "Meet your species" card (home + My Journey; guests see a sign-in prompt instead).
+- `/species/:slug` page (public; extra owner view for the member who holds it).
+- `util/species-share-image.ts`, based on `badge-share-image.ts`.
+- Admin → Species: pool counter, search, deactivate a species (wrong photo, bad data), view who holds a species (admins only), retry a failed import.
+
+### Catalogue pipeline (scripts, same pattern as `add-*.js`)
+
+1. **`scripts/build-species-catalogue.js`** queries Wikidata one group at a time and writes `scripts/data/species-candidates-<date>.json` for review. It never writes to the database.
+   - Filters: species rank, photo, IUCN status, Wikipedia article.
+   - Excludes: extinct species, parasites.
+   - Marks: Indian species and Hindi names where known.
+2. **Human review** of the candidates file (tier 1 by hand).
+3. **`scripts/add-species.js --project staging|prod [--apply]`**:
+   - fetches each photo's licence and author from the Commons API;
+   - **accepts only** CC0, public domain, CC BY and CC BY-SA;
+   - resizes to an 800px WebP card image and a 1200×630 preview with `sharp`;
+   - uploads to Storage `species/`, then writes `species/{slug}`.
+
+### Content tiers and the fact-check rule
+
+The site's rule is 2+ independent sources per figure, or attribute it. For thousands of species that can't be done by hand, so:
+
+- Every page shows only **structured facts that name their source**: "IUCN Red List status: Vulnerable (via Wikidata, as of 13 Dec 2026)". There is no AI-written or generated description.
+- **Tier 1** (~300, India-first): the name, Red List status and photo are checked by hand (status against the IUCN site; photo looks right and shows a living animal).
+- **Tiers 2–3:** automated checks plus "Report a problem" on the page and Deactivate in Admin.
+
+Note: the IUCN Red List's own API has restrictive reuse terms, so we show the status as published on Wikidata, with its date, and link to the source.
+
+## 6. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Two members get the same species | Create-only claim doc inside a transaction; tested with parallel calls on staging. |
+| Pool runs out | Counter on the admin dashboard, alert below a threshold (e.g. 500), the top-up script, tiers. |
+| Wrong or bad photo (dead specimen, wrong animal) | Tier-1 hand check; Report + Deactivate; deactivating someone's species gives them a new one. |
+| Image licence mistakes | Licence allowlist read from Commons, not guessed; credit on page and on the share card; ShareAlike licence named on the card. |
+| Privacy | Species pages never show who holds them; claims are admin-only; the share card shows no name. |
+| Stale Red List status | Show "as of" date; yearly refresh with the same script. |
+| Under-18 members | Low in V1 (no member writing). V2 publishes member writing, so it needs a DPDP review first (§9). |
+| Scope | V1 adds no member-written content, so it stays out of the roadmap's Phase 4 "Contributions" territory. |
+
+## 7. Releases
+
+- **V0:** this proposal; the catalogue script and a **50-species dry run on staging** (photos, licences, data quality).
+- **V1:** tier-1 catalogue (~300) on staging, then prod: reveal, species page, share card, link preview, stamp, admin page, release on delete. Launched with the switch off, turned on after checks.
+- **V2:** research task + admin review + researcher stamp (after decision 3 and the DPDP check).
+- **V3:** grow to 2k+, member facts on species pages, Hindi names more widely.
+
+## 8. Done when (V1)
+
+- A member taps Reveal and always gets a species nobody else holds (20 parallel reveals on a 10-species staging pool → exactly 10 distinct claims, 10 friendly "pool empty" answers).
+- Reloading or calling again returns the same species; the browser cannot write `users.species` or any claim (rules tests).
+- Deleting a test account frees its species within a minute.
+- The share card shows the photo with credit and saves on desktop and phone.
+- A shared link shows the species preview on WhatsApp/Facebook.
+- Guests see the page and the sign-in prompt, never a species of their own.
+- Unit, functions and rules tests pass; no console errors on staging.
+
+## 9. Decisions needed
+
+1. **Name members see:** "Your WIOF species", "Your Kin", "Your family member", or another?
+2. **Where the reveal card lives:** home + My Journey (proposed), or only My Journey?
+3. **Member research (V2): public or private?** Voice is "WIOF team posts only" so far.
+4. **Under-18 members:** do we expect students under 18? (DPDP Act consent rules for children's data.)
+5. **Tier-1 mix:** e.g. 70% species found in India, 30% global flagships?
+6. **Existing members:** they can reveal theirs the same way (proposed), or get one automatically at next sign-in?
+
+## 10. Not in this proposal
+
+The app-store app, collecting more than one species, trading or choosing species, leaderboards.

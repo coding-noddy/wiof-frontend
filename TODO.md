@@ -6,6 +6,17 @@
 
 ---
 
+## ⭐ Top Priority
+
+- **[TOP]** Your WIOF species — every signed-in member gets an animal or bird unique to them *(idea 2026-12-13; made the top priority feature 2026-12-13)*
+  - Catalogue of 1–2k+ animals and birds with credited, freely licensed pictures (Wikidata + Wikimedia Commons), grown in tiers so it always stays ahead of sign-ups
+  - **Decided:** only signed-in members get one, never guest visitors; one per member and unique (no two members share a species); when a member deletes their account, their species is freed and goes back into the pool
+  - Member researches their species (answers need a source link, admin review) and shares a card: "I'm the only one on WIOF with the Indian Pangolin"; `/animal/:slug` page + link previews
+  - Still open: name, whether member research is public, under-18 members (DPDP), launch pool size vs member count
+  - Proposal: `docs/SPECIES_PROPOSAL.md` (awaiting approval); then a 50-species dry run on staging
+
+---
+
 ## 🔴 WIOF Fixes (Next Sprint)
 
 ### Bugs / Open Questions
@@ -100,13 +111,6 @@
 - **[MED]** Mobile application for worldisonefamily *(added 2026-12-13)*
   - Ties into the plan in `docs/ANGULAR_UPGRADE_PLAN.md`: installable PWA first, or Ionic/Capacitor for the app stores (still to decide)
   - Mind the strict CSP in `firebase.json` and that there is no service worker today
-
-- **[HIGH]** Your WIOF species — every signed-in member gets an animal or bird unique to them *(idea 2026-12-13, brainstorm stage)*
-  - Catalogue of 1–2k+ animals and birds with credited, freely licensed pictures (Wikidata + Wikimedia Commons), grown in tiers so it always stays ahead of sign-ups
-  - **Decided:** only signed-in members get one, never guest visitors; one per member and unique (no two members share a species); when a member deletes their account, their species is freed and goes back into the pool
-  - Member researches their species (answers need a source link, admin review) and shares a card: "I'm the only one on WIOF with the Indian Pangolin"; `/animal/:slug` page + link previews
-  - Still open: name, whether member research is public, under-18 members (DPDP), launch pool size vs member count
-  - Next: write `docs/ANIMAL_FAMILY_PROPOSAL.md`, then a 50-species dry run on staging
 
 - **[MED]** Blog image gallery/carousel inside blog posts
   - Inline images in the blog body are done (editor uploads them to Storage); a gallery/carousel block is the remaining idea
