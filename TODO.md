@@ -8,11 +8,11 @@
 
 ## ⭐ Top Priority
 
-- **[TOP]** Your WIOF species — every signed-in member gets an animal or bird unique to them *(idea 2026-12-13; made the top priority feature 2026-12-13)*
+- **[TOP]** Your WIOF Buddy — every signed-in member gets an animal or bird unique to them, to take care of *(idea 2026-12-13; made the top priority feature 2026-12-13)*
   - Catalogue of 1–2k+ animals and birds with credited, freely licensed pictures (Wikidata + Wikimedia Commons), grown in tiers so it always stays ahead of sign-ups
   - **Decided:** only signed-in members get one, never guest visitors; one per member and unique (no two members share a species); when a member deletes their account, their species is freed and goes back into the pool
   - Member researches their species (answers need a source link, admin review) and shares a card: "I'm the only one on WIOF with the Indian Pangolin"; `/animal/:slug` page + link previews
-  - Still open: name, whether member research is public, under-18 members (DPDP), launch pool size vs member count
+  - Still open: whether member research is public, under-18 members (DPDP), launch pool size vs member count
   - Proposal: `docs/SPECIES_PROPOSAL.md` (awaiting approval); then a 50-species dry run on staging
 
 ---

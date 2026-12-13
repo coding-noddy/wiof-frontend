@@ -2,7 +2,7 @@
 
 **Status:** proposal, awaiting approval. Nothing is built yet.
 **Priority:** top priority feature (decided 2026-12-13).
-**Working name:** "species" in code and in this document. The name members see is still to be decided (§9).
+**Name members see:** **"Your WIOF Buddy"**: the animal or bird a member is given to take care of (user, 2026-12-13). "Species" stays the word in code and in this document.
 
 Following the Master Development Contract, this is the audit → proposal step. It needs approval before any code, data or prod change.
 
@@ -13,6 +13,8 @@ Following the Master Development Contract, this is the audit → proposal step. 
 Every signed-in member is given one animal or bird of their own. No other member has it. The member gets to know it (and in V2 researches it) and shares it: "I'm the only one on WIOF with the Indian Pangolin." The shared link brings new people to the site, and they sign in to meet theirs.
 
 It fits *Vasudhaiva Kutumbakam* (the world is one family): each member meets a family member from the wider living world.
+
+**Framing: a buddy to take care of (user, 2026-12-13).** The species is not just a fun result; it is placed in the member's care. "Taking care" means learning about it, speaking up for it and doing things that help its kind: its threats, its habitat, Take Action steps in its element. The wording must not suggest a real-world adoption, a donation or a measurable effect on the animal (the roadmap's "no inflated impact claims"): "Your WIOF Buddy is in your care. Learn its story and help its kind", not "You are protecting this animal".
 
 ## 2. Decisions already made (user, 2026-12-13)
 
@@ -63,7 +65,8 @@ Mammals and amphibians alone give over 6,500 candidates. The 1–2k launch targe
 3. **Share.** "Share my species" makes a 1080×1350 card on the device (photo, name, "Only I have this one on WIOF", photo credit, WIOF address). On phones the share sheet opens; on desktop it downloads. The link goes to the public species page.
 4. **Visitors from a shared link** see the species page without the member's name, plus "Every WIOF member has a species of their own. Sign in to meet yours."
 5. **Passport.** Revealing earns a stamp ("Family" or similar).
-6. **V2: research.** A short task on their species (where it lives, what it eats, its biggest threat, one thing people can do), with a source link for each answer. An admin reviews it; approved work earns a second stamp.
+6. **Care.** The buddy page suggests ways to look after its kind: Take Action steps from its element (birds → Air actions), and later the research task. Possible later: a "care log" of what the member has done for it (V3 idea, not in V1).
+7. **V2: research.** A short task on their species (where it lives, what it eats, its biggest threat, one thing people can do), with a source link for each answer. An admin reviews it; approved work earns a second stamp.
 
 ## 5. How it would be built
 
@@ -153,7 +156,7 @@ Note: the IUCN Red List's own API has restrictive reuse terms, so we show the st
 
 ## 9. Decisions needed
 
-1. **Name members see:** "Your WIOF species", "Your Kin", "Your family member", or another?
+1. ~~Name members see~~ **Decided: "Your WIOF Buddy"**, a species to take care of. Still to confirm: the exact share line (e.g. "Meet my WIOF Buddy, the Indian Pangolin. It's in my care, and no one else on WIOF has it.").
 2. **Where the reveal card lives:** home + My Journey (proposed), or only My Journey?
 3. **Member research (V2): public or private?** Voice is "WIOF team posts only" so far.
 4. **Under-18 members:** do we expect students under 18? (DPDP Act consent rules for children's data.)
