@@ -1,16 +1,6 @@
 {
-  "note": "Prod: blogs tied to 2020-21 events, to unpublish (hide, not delete) once 9.7.0 is live. Agreed 8 December 2026.",
+  "note": "Prod: unpublish (hide, not delete) once 9.7.0 is live. On 13 December 2026 the user chose to hide only the bushfires stub and keep the two Covid blogs published.",
   "blogs": [
-    {
-      "id": "4kkgcqZyHiYwUOvAXbNt",
-      "title": "Are Covid and its Oxygen Issues a Wakeup Call ?",
-      "reason": "tied to the 2021 Covid second wave"
-    },
-    {
-      "id": "ujna98bEUTzK8VQvK8If",
-      "title": "THE OTHER PERSPECTIVE: COVID-19 OUTBREAK & WATER WASTAGE",
-      "reason": "tied to the 2020 Covid outbreak"
-    },
     {
       "id": "vE3cnqmlLNsHGCEWxpeZ",
       "title": "Australian Bushfires and how you could control them",
