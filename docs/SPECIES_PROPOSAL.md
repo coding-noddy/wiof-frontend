@@ -206,3 +206,38 @@ Made by the user on 2026-12-13:
 ## 10. Not in this proposal
 
 The app-store app, collecting more than one species, trading or choosing species, leaderboards.
+
+## 11. Review after the staging test (2026-12-13): keeping members connected
+
+9.8.0 works end to end on staging (reveal, intro, home companion, buddy page, guest view, share card, link preview, admin pool count). What it does not yet do is **give a member a reason to come back**: the companion says the same 4–5 lines every visit, the buddy page's main link ("Learn its story") sends people off to Wikipedia, and the buddy is not connected to the Passport, element pages or the weekly email. Everything below reuses something WIOF already has.
+
+### A. Small, worth doing before 1 January
+
+| # | Idea | Why it pulls people in | Reuses |
+|---|---|---|---|
+| A1 | **Buddy stamp.** Revealing your buddy earns a Passport stamp (a milestone, like Earthrise). | Promised in §4 step 5 but not built. Links the two features: the buddy leads to the Passport. | `passport-catalogue.js`, `passport-awards.js` |
+| A2 | **The companion knows what you have done.** Lines picked from the member's real progress: their next unfinished first step, an action in the buddy's element they haven't tried, their visit streak, their newest stamp, the newest Voice item. | This is what makes it a guide rather than a sticker: a different, true nudge each visit. | profile (streak), first-steps checklist, `user-action.service`, `passport.service`, `voice.service` |
+| A3 | **Keep "its story" on WIOF.** Show the opening paragraph of the buddy's Wikipedia article on its page (CC BY-SA, credited, saved at import), with "Read more on Wikipedia" below. | Members and shared-link visitors stay on our site; the page has real content. | import script (one more field) |
+| A4 | **"Still waiting" count for visitors.** On a shared buddy page: "482 buddies are still waiting for a member." | A true number that tells a visitor from WhatsApp there's one for them too, today. | pool count already in admin |
+| A5 | **Calmer on phones.** The speech bubble tucks itself away after the first line on small screens; a small dot on the portrait shows when it has something new. | On a phone the bubble covers a quarter of the screen (seen in the staging test). | companion component |
+
+### B. January
+
+| # | Idea | Why | Reuses |
+|---|---|---|---|
+| B1 | **Buddies on their element page.** "The Air family": a strip of every bird already given to a member (photos and species names only, never member names), yours marked "yours". | The element pages get living content, and members see their buddy as part of WIOF, not only on home. Early form of the V2 "Buddy stories" slider. | element pages, `buddy_species.claimed` |
+| B2 | **"Did you know" facts.** One new, sourced fact on each visit (lifespan, size, countries it lives in) taken from Wikidata at import, with the source shown. | A small reason to come back daily, without unverified text. | build script |
+| B3 | **Days together.** "We've been together 30 days" on the anniversaries of the reveal. | Warm and true; pairs with the existing streak stamps (Seven Sunrises, Thirty Dawns). | `buddy.assignedAt` |
+| B4 | **Buddy in the weekly email.** "Buddy of the week" (a species, never a member), or "your buddy says" for members. | Brings people back from the inbox. | growth plan weekly email |
+| B5 | **A buddy challenge.** A Passport challenge such as "Three actions for your buddy's element this month". | Turns "take care of it" into something done on WIOF, with a stamp. | `passport-challenges.js` |
+
+### C. Later (already planned or needs a check first)
+
+- V2 research stories (§4 step 7), after the DPDP check.
+- "Brought a friend" stamp when someone reveals a buddy after opening your shared link: needs a privacy check before we track it.
+- The five drawn group characters (§4a).
+
+### Not recommended
+
+- A buddy that gets sad, sick or "dies" when the member stays away: it guilt-trips, and it implies our app affects a real animal.
+- Leaderboards or rare-species bragging: against §10, and members can't choose their species.
