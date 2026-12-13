@@ -65,16 +65,16 @@ function slugify(name) {
 const stripHtml = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 async function getJson(url) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 7; attempt++) {
     let r;
     try {
       r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
     } catch (e) {
-      await sleep(3000 * (attempt + 1));
+      await sleep(5000 * (attempt + 1));
       continue;
     }
     if (r.ok) return r.json();
-    if (r.status === 429 || r.status >= 500) { await sleep(3000 * (attempt + 1)); continue; }
+    if (r.status === 429 || r.status >= 500) { await sleep(5000 * (attempt + 1)); continue; }
     throw new Error(`${r.status} for ${url.slice(0, 120)}`);
   }
   throw new Error(`gave up on ${url.slice(0, 120)}`);
