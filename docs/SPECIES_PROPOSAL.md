@@ -55,7 +55,7 @@ Mammals and amphibians alone give over 6,500 candidates. The 1–2k launch targe
 
 ## 4. How it works for a member
 
-1. **Reveal.** After signing in, a member sees a "Meet your species" card (home and My Journey). Tapping **Reveal** asks the server for one. A short reveal animation then shows the photo, the name and "Only you have this one on WIOF". A member who already has one just sees it.
+1. **Reveal (new and existing members alike).** Right after signing in, a pop-up says "Your WIOF Buddy is waiting", with the buddy hidden (a silhouette behind leaves). Tapping **Reveal** asks the server for one, and a reveal animation shows the photo, the name and "It's in your care, and no one else on WIOF has it." The buddy then **introduces the WIOF site** in a few short steps (§4a). A member who already has a buddy never sees the pop-up again. The pop-up takes the place of today's signed-in welcome (`journey-welcome`) so two welcomes never stack, and the 10-second newsletter pop-up waits until it is closed.
 2. **Their species page** (`/species/:slug`):
    - photo with credit (author and licence);
    - common name (Hindi name where Wikidata has one) and scientific name;
@@ -66,7 +66,40 @@ Mammals and amphibians alone give over 6,500 candidates. The 1–2k launch targe
 4. **Visitors from a shared link** see the species page without the member's name, plus "Every WIOF member has a species of their own. Sign in to meet yours."
 5. **Passport.** Revealing earns a stamp ("Family" or similar).
 6. **Care.** The buddy page suggests ways to look after its kind: Take Action steps from its element (birds → Air actions), and later the research task. Possible later: a "care log" of what the member has done for it (V3 idea, not in V1).
-7. **V2: research.** A short task on their species (where it lives, what it eats, its biggest threat, one thing people can do), with a source link for each answer. An admin reviews it; approved work earns a second stamp.
+7. **V2: research, published.** A short task on their buddy (where it lives, what it eats, its biggest threat, one thing people can do), with a source link for each answer. It is saved as a **draft and sent to WIOF**; an admin reviews it and publishes it (user, 2026-12-13). Published stories appear:
+   - on the buddy's own page;
+   - in a "Buddy stories" slider on the element page the buddy belongs to (a bird's story on the Air page, a frog's on the Water page; the Earth page gets land animals);
+   - other ideas: a "Buddy of the week" on home or in the weekly email; a Passport stamp for a published story.
+
+   Published stories show the member's first name only, never a photo or surname.
+
+## 4a. The buddy as a companion (user idea, 2026-12-13)
+
+The buddy doesn't disappear after the reveal. It stays on the home page as the member's guide, like the mascot of a language-learning app, but every member's guide is unique to them.
+
+**The tour.** After the reveal the buddy walks the member through WIOF in 4–5 speech bubbles, each pointing at the real thing on the page: the five elements, Take Action, Planet Passport, Voice, ClimatEnlighten. It ends with "I'll be here on your home page."
+
+**Always there on home.** A small round portrait of the buddy sits in a corner of the home page with a speech bubble that changes:
+- a nudge to the next thing ("You haven't tried an Air action yet. Birds like me would love that.");
+- news ("New today: a Voice petition about wetlands.");
+- its own story (a Red List fact, with source);
+- the member's streak or newest Passport stamp.
+
+Tapping it opens the buddy page. It can be minimised, and it respects "reduce motion".
+
+**Animation, with 2,000+ different buddies.** No one can draw 2,000 characters, so the buddy is the real photo in a round frame, animated by **its group**:
+
+| Group | Motion |
+|---|---|
+| Birds | hops in, little flutter, head tilt |
+| Mammals | peeks up from the bottom edge, bob |
+| Reptiles | slow slide in from the side |
+| Amphibians | a hop with a squash-and-stretch |
+| Fish (later) | gentle sway, bubbles |
+
+These are CSS animations, light enough for the home page's performance budget. A later option is an original illustrated character for each group (five pieces of art) wearing the member's real buddy photo as a badge.
+
+**Other pages (later).** On Take Action and element pages the buddy could appear once, briefly, with one line relevant to that page. In V1 it lives on the home page only, because the home page performance items are still open.
 
 ## 5. How it would be built
 
@@ -154,14 +187,20 @@ Note: the IUCN Red List's own API has restrictive reuse terms, so we show the st
 - Guests see the page and the sign-in prompt, never a species of their own.
 - Unit, functions and rules tests pass; no console errors on staging.
 
-## 9. Decisions needed
+## 9. Decisions
 
-1. ~~Name members see~~ **Decided: "Your WIOF Buddy"**, a species to take care of. Still to confirm: the exact share line (e.g. "Meet my WIOF Buddy, the Indian Pangolin. It's in my care, and no one else on WIOF has it.").
-2. **Where the reveal card lives:** home + My Journey (proposed), or only My Journey?
-3. **Member research (V2): public or private?** Voice is "WIOF team posts only" so far.
-4. **Under-18 members:** do we expect students under 18? (DPDP Act consent rules for children's data.)
-5. **Tier-1 mix:** e.g. 70% species found in India, 30% global flagships?
-6. **Existing members:** they can reveal theirs the same way (proposed), or get one automatically at next sign-in?
+Made by the user on 2026-12-13:
+
+1. **Name:** "Your WIOF Buddy", a species to take care of.
+2. **Share line (for now):** "Meet my WIOF Buddy, the Indian Pangolin. It's in my care, and no one else on WIOF has it."
+3. **Where:** a pop-up after sign-in, then the buddy stays on the home page as a companion and guide (§4a).
+4. **Member research:** public, after WIOF reviews the draft; shown on element pages as a slider, or another idea (§4, step 7).
+5. **Under-18 members:** yes, allowed. Before V2 publishes member writing, a short DPDP check of what consent we need for under-18s, plus first-name-only publishing.
+6. **Existing members:** the same pop-up after their next sign-in; tap to reveal; the buddy then introduces the site.
+
+Still open:
+
+7. **Tier-1 mix:** e.g. 70% species found in India, 30% global flagships.
 
 ## 10. Not in this proposal
 
