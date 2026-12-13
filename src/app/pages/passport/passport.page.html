@@ -260,11 +260,20 @@
       <div class="page paper identity" [class.is-open]="isOpen(index)">
         <div class="page-head"><span>Planet Passport</span><span>Type P · Code EARTH</span></div>
         <div class="id-grid">
-          <div class="photo" aria-hidden="true">
-            @if (profile?.photoURL) {
-              <img [src]="profile!.photoURL" alt="" referrerpolicy="no-referrer" />
-            } @else {
-              <span>{{ initial }}</span>
+          <div class="photo-col">
+            <div class="photo" [class.is-buddy]="showBuddyPhoto" aria-hidden="true">
+              @if (showBuddyPhoto) {
+                <img [src]="buddy!.photo.avatar" alt="" />
+              } @else if (profile?.photoURL) {
+                <img [src]="profile!.photoURL" alt="" referrerpolicy="no-referrer" />
+              } @else {
+                <span>{{ initial }}</span>
+              }
+            </div>
+            @if (buddy) {
+              <button class="photo-switch" type="button" (click)="togglePassportPhoto()" [disabled]="savingPhoto">
+                {{ showBuddyPhoto ? 'Use my photo' : 'Use my buddy' }}
+              </button>
             }
           </div>
           <dl class="fields">
@@ -272,6 +281,9 @@
             <div><dt>Nationality</dt><dd>Planet Earth</dd></div>
             <div><dt>Member since</dt><dd>{{ joinedText }}</dd></div>
             <div><dt>Home elements</dt><dd>{{ homeElements }}</dd></div>
+            @if (buddy) {
+              <div><dt>WIOF Buddy</dt><dd><a class="buddy-link" [routerLink]="['/buddy', buddy.slug]">{{ buddy.commonName }}</a></dd></div>
+            }
             <div><dt>Passport no.</dt><dd class="mono">{{ memberNo }}</dd></div>
             <div><dt>Issued</dt><dd>{{ issuedText }}</dd></div>
           </dl>

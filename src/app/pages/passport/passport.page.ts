@@ -13,6 +13,8 @@ import { AuthService } from 'src/app/services/auth.service';
 import { BadgeShareService } from 'src/app/services/badge-share.service';
 import { PassportHolder, PassportService } from 'src/app/services/passport.service';
 import { UserProfile, UserProfileService } from 'src/app/services/user-profile.service';
+import { BuddyService } from 'src/app/services/buddy.service';
+import { BuddySpecies } from 'src/app/models/Buddy';
 
 /**
  * The most stamps any page holds: four (two rows of two), so each stays large
@@ -105,6 +107,9 @@ export class PassportPage implements OnInit, OnDestroy {
 
   metrics: EngagementMetrics | null = null;
   profile: UserProfile | null = null;
+  /** WIOF Buddy, once revealed: on the identity page, and the photo if the member chooses. */
+  buddy: BuddySpecies | null = null;
+  savingPhoto = false;
   defs: StampDef[] = [];
   records: StampRecord[] = [];
   /** challengeId → count, from passport_challenge_progress. */
@@ -167,10 +172,12 @@ export class PassportPage implements OnInit, OnDestroy {
     private userProfileService: UserProfileService,
     private passportService: PassportService,
     public badgeShare: BadgeShareService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private buddies: BuddyService
   ) {}
 
   ngOnInit(): void {
+    this.buddies.state.pipe(takeUntil(this.destroy$)).subscribe((state) => (this.buddy = state?.species || null));
     this.measure();
     // Again once this page's header has rendered, for its real height.
     setTimeout(() => this.measure());
@@ -355,6 +362,23 @@ export class PassportPage implements OnInit, OnDestroy {
     const p = this.profile;
     if (!p) return '';
     return [p.firstName, p.lastName].filter(Boolean).join(' ') || p.displayName || '';
+  }
+
+  /** The identity photo shows the buddy when the member chose it. */
+  get showBuddyPhoto(): boolean {
+    return !!this.buddy && this.profile?.passportPhoto === 'buddy';
+  }
+
+  async togglePassportPhoto(): Promise<void> {
+    if (!this.uid || !this.buddy || this.savingPhoto) return;
+    this.savingPhoto = true;
+    try {
+      await this.userProfileService.setPassportPhoto(this.uid, this.showBuddyPhoto ? 'own' : 'buddy');
+    } catch (err) {
+      console.warn('Saving the Passport photo choice failed:', err);
+    } finally {
+      this.savingPhoto = false;
+    }
   }
 
   get initial(): string {

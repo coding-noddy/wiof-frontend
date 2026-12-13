@@ -196,7 +196,7 @@ Made by the user on 2026-12-13:
 3. **Where:** a pop-up after sign-in, then the buddy stays on the home page as a companion and guide (§4a).
 4. **Member research:** public, after WIOF reviews the draft; shown on element pages as a slider, or another idea (§4, step 7).
 5. **Under-18 members:** yes, allowed. Before V2 publishes member writing, a short DPDP check of what consent we need for under-18s, plus first-name-only publishing.
-6. **Existing members:** the same pop-up after their next sign-in; tap to reveal; the buddy then introduces the site.
+6. **Existing members:** the same pop-up, shown on their **first visit after launch** while signed in (the site keeps people signed in, so it must not depend on the sign-in step itself). Tap to reveal; the buddy then introduces the site. If they close it, a "Your buddy is waiting" card stays on home. Admins get buddies too.
 
 7. **First buddies:** the founder's "Team Animal / Team Bird 2027" list of 500 species, checked against Wikidata on 2026-12-13 (496 found; 4 names to fix; 12 subspecies kept; its ChatGPT "Why it matters" text is not published). Indian species come later as a top-up.
 8. **Passport:** the identity page gets a "WIOF Buddy" line with a small photo, and members can choose their buddy as their Passport photo instead of their own (the photo credit stays reachable by tapping it).

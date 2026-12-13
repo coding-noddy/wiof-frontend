@@ -1055,6 +1055,61 @@ describe('voice_items/{itemId} (WIOF Voice posts and petitions)', () => {
   });
 });
 
+describe('WIOF Buddy', () => {
+  const asAdmin = async () => {
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    return testEnv.authenticatedContext('root').firestore();
+  };
+  const species = { slug: 'indian-pangolin', commonName: 'Indian Pangolin', isActive: true, claimed: false, rand: 0.5 };
+
+  it('lets anyone read species, and only an admin switch one on or off', async () => {
+    await seed((db) => db.collection('buddy_species').doc('indian-pangolin').set(species));
+    await assertSucceeds(testEnv.unauthenticatedContext().firestore().collection('buddy_species').doc('indian-pangolin').get());
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(alice.collection('buddy_species').doc('indian-pangolin').update({ claimed: true }));
+    await assertFails(alice.collection('buddy_species').doc('indian-pangolin').update({ isActive: false }));
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('buddy_species').doc('indian-pangolin').update({ isActive: false }));
+    await assertFails(db.collection('buddy_species').doc('indian-pangolin').update({ claimed: true }));
+    await assertFails(db.collection('buddy_species').doc('new-one').set(species));
+    await assertFails(db.collection('buddy_species').doc('indian-pangolin').delete());
+  });
+
+  it('keeps who holds which species to admins, and lets no client write a claim', async () => {
+    await seed((db) => db.collection('buddy_claims').doc('indian-pangolin').set({ uid: 'alice', slug: 'indian-pangolin' }));
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(alice.collection('buddy_claims').doc('indian-pangolin').get());
+    await assertFails(testEnv.unauthenticatedContext().firestore().collection('buddy_claims').doc('indian-pangolin').get());
+    await assertFails(alice.collection('buddy_claims').doc('bengal-tiger').set({ uid: 'alice', slug: 'bengal-tiger' }));
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('buddy_claims').doc('indian-pangolin').get());
+    await assertFails(db.collection('buddy_claims').doc('indian-pangolin').delete());
+  });
+
+  it("doesn't let a member set or change their own buddy", async () => {
+    await seed((db) => db.collection('users').doc('alice').set(validProfile('alice', { buddy: { slug: 'indian-pangolin' } })));
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(alice.collection('users').doc('alice').update({ buddy: { slug: 'bengal-tiger' } }));
+    await assertFails(alice.collection('users').doc('alice').update({ buddy: null }));
+  });
+
+  it('lets a member choose their own photo or their buddy for the Passport, and nothing else', async () => {
+    await seed((db) => db.collection('users').doc('alice').set(validProfile('alice')));
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertSucceeds(alice.collection('users').doc('alice').update({ passportPhoto: 'buddy' }));
+    await assertSucceeds(alice.collection('users').doc('alice').update({ passportPhoto: 'own' }));
+    await assertFails(alice.collection('users').doc('alice').update({ passportPhoto: 'https://evil.example/x.png' }));
+  });
+
+  it('lets an admin open or close WIOF Buddy, with nothing else in the setting', async () => {
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('site_settings').doc('buddy').set({ enabled: true }));
+    await assertFails(db.collection('site_settings').doc('buddy').set({ enabled: 'yes' }));
+    await assertFails(db.collection('site_settings').doc('buddy').set({ enabled: true, extra: 1 }));
+    await assertFails(testEnv.authenticatedContext('alice').firestore().collection('site_settings').doc('buddy').set({ enabled: true }));
+  });
+});
+
 describe('Subscriptions/{id}', () => {
   it('denies a direct client sign-up, even with the expected fields (only the subscribe function writes)', async () => {
     const db = testEnv.unauthenticatedContext().firestore();

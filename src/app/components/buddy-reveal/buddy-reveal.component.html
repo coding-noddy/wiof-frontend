@@ -1,0 +1,119 @@
+@if (visible) {
+  <div class="buddy-backdrop" (click)="step === 'waiting' || step === 'error' ? close(true) : null"></div>
+  <div
+    #dialog
+    class="buddy-dialog"
+    [class.is-revealed]="step === 'revealed' || step === 'intro'"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="buddy-reveal-title"
+    aria-describedby="buddy-reveal-desc"
+    tabindex="-1"
+    >
+    @if (step !== 'revealing') {
+      <button class="close-btn" type="button" (click)="close(step === 'waiting' || step === 'error')" aria-label="Close">
+        <ion-icon aria-hidden="true" name="close-outline"></ion-icon>
+      </button>
+    }
+
+    <!-- The stage: a round window onto the buddy, behind leaves until revealed. -->
+    <div class="stage" [class.rustle]="step === 'revealing'" [class.open]="step === 'revealed' || step === 'intro'">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="portrait" [ngClass]="species ? 'motion-' + motion(species.group) : ''">
+        @if (species) {
+          <img [src]="species.photo.avatar" [alt]="species.commonName" width="256" height="256" />
+        } @else {
+          <span class="mystery" aria-hidden="true">?</span>
+        }
+      </div>
+      @for (leaf of [1, 2, 3, 4, 5, 6]; track leaf) {
+        <span class="leaf leaf-{{ leaf }}" aria-hidden="true"></span>
+      }
+      @if (step === 'revealed') {
+        @for (spark of [1, 2, 3, 4, 5, 6, 7, 8]; track spark) {
+          <span class="spark spark-{{ spark }}" aria-hidden="true"></span>
+        }
+      }
+    </div>
+
+    <div class="body" aria-live="polite">
+      @switch (step) {
+        @case ('waiting') {
+          <p class="kicker">WIOF Buddy</p>
+          <h2 class="title" id="buddy-reveal-title">{{ firstName ? firstName + ', your' : 'Your' }} buddy is waiting</h2>
+          <p class="desc" id="buddy-reveal-desc">
+            An animal or bird, chosen just for you, to take care of. No one else on WIOF will have it.
+          </p>
+          <div class="actions">
+            <button class="btn-reveal" type="button" (click)="reveal()">
+              <ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon> Reveal my buddy
+            </button>
+            <button class="btn-later" type="button" (click)="close(true)">Later</button>
+          </div>
+        }
+        @case ('revealing') {
+          <p class="kicker">WIOF Buddy</p>
+          <h2 class="title" id="buddy-reveal-title">Someone is coming out of the leaves…</h2>
+          <p class="desc" id="buddy-reveal-desc">Finding the one that's yours.</p>
+        }
+        @case ('revealed') {
+          @if (species) {
+            <p class="kicker">Meet your WIOF Buddy</p>
+            <h2 class="title name" id="buddy-reveal-title">{{ species.commonName }}</h2>
+            <p class="sub">
+              <i>{{ species.scientificName }}</i>
+              @if (species.commonNameHi) { <span class="hi" lang="hi">· {{ species.commonNameHi }}</span> }
+            </p>
+            <p class="desc" id="buddy-reveal-desc">
+              It's in your care, and no one else on WIOF has it.
+            </p>
+            @if (species.iucn && iucnInfo[species.iucn.code]) {
+              <p class="status tone-{{ iucnInfo[species.iucn.code].tone }}">
+                IUCN Red List: <strong>{{ iucnInfo[species.iucn.code].label }}</strong>
+              </p>
+            }
+            <div class="actions">
+              <button class="btn-reveal" type="button" (click)="startIntro()">
+                Say hello <ion-icon aria-hidden="true" name="arrow-forward"></ion-icon>
+              </button>
+              <button class="btn-later" type="button" (click)="goToBuddy()">See its page</button>
+            </div>
+          }
+        }
+        @case ('intro') {
+          @if (species) {
+            <p class="kicker">{{ species.commonName }} says</p>
+            <h2 class="sr-only" id="buddy-reveal-title">Your buddy shows you around WIOF</h2>
+            <div class="bubble" id="buddy-reveal-desc">
+              <ion-icon aria-hidden="true" [name]="introLines[introIndex].icon"></ion-icon>
+              <p>{{ introLines[introIndex].text }}</p>
+            </div>
+            <div class="dots" aria-hidden="true">
+              @for (l of introLines; track $index) { <span [class.on]="$index === introIndex"></span> }
+            </div>
+            <div class="actions">
+              <button class="btn-reveal" type="button" (click)="nextIntro()">
+                {{ introIndex < introLines.length - 1 ? 'Next' : 'Visit my buddy' }}
+                <ion-icon aria-hidden="true" name="arrow-forward"></ion-icon>
+              </button>
+              <button class="btn-later" type="button" (click)="close(false)">I'll explore myself</button>
+            </div>
+          }
+        }
+        @case ('error') {
+          <p class="kicker">WIOF Buddy</p>
+          <h2 class="title" id="buddy-reveal-title">Not just yet</h2>
+          <p class="desc" id="buddy-reveal-desc" role="alert">{{ errorText }}</p>
+          <div class="actions">
+            <button class="btn-reveal" type="button" (click)="reveal()">Try again</button>
+            <button class="btn-later" type="button" (click)="close(true)">Later</button>
+          </div>
+        }
+      }
+    </div>
+
+    @if (species && (step === 'revealed' || step === 'intro')) {
+      <p class="credit">Photo: {{ species.photo.author }} · {{ species.photo.licence }} · Wikimedia Commons</p>
+    }
+  </div>
+}

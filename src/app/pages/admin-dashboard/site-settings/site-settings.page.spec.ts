@@ -5,6 +5,7 @@ describe('Admin → Site Settings', () => {
   let settings: any;
   let role: string;
   let page: SiteSettingsPage;
+  let buddies: any;
 
   beforeEach(async () => {
     role = 'confirm';
@@ -14,12 +15,30 @@ describe('Admin → Site Settings', () => {
       voiceMenuEnabled: Promise.resolve(false), setVoiceMenuEnabled: Promise.resolve()
     });
     const alerts: any = { create: async () => ({ present: async () => undefined, onDidDismiss: async () => ({ role }) }) };
-    page = new SiteSettingsPage({ getSetting: () => of({ enabled: false, ribbonLocked: false }) } as any, settings, alerts);
+    buddies = jasmine.createSpyObj('BuddyService', {
+      isOpenNow: Promise.resolve(false), setOpen: Promise.resolve(),
+      poolCounts: Promise.resolve({ total: 498, claimed: 5, inactive: 2 })
+    });
+    page = new SiteSettingsPage({ getSetting: () => of({ enabled: false, ribbonLocked: false }) } as any, settings, alerts, buddies);
     await page.loadData();
   });
 
   it('loads every setting', () => {
     expect([page.setting?.enabled, page.awardsEnabled, page.minMembers, page.voiceMenu, page.isLoading]).toEqual([false, true, 20, false, false]);
+  });
+
+  it('shows how many buddies are left, and opens WIOF Buddy only after confirming', async () => {
+    expect(page.buddiesLeft).toBe(491);
+    role = 'cancel';
+    await page.toggleBuddy();
+    expect(buddies.setOpen).not.toHaveBeenCalled();
+    role = 'confirm';
+    await page.toggleBuddy();
+    expect(buddies.setOpen).toHaveBeenCalledOnceWith(true);
+    expect(page.buddyOpen).toBeTrue();
+    await page.toggleBuddy();
+    expect(buddies.setOpen).toHaveBeenCalledWith(false);
+    expect(page.buddyOpen).toBeFalse();
   });
 
   it('switches the Voice menu link, and keeps the real state when saving fails', async () => {

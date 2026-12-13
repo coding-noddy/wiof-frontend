@@ -83,6 +83,10 @@ export interface UserProfile {
   };
   /** The new-badge moment (Passport §6a): stamps earned after this are celebrated once. Server clock only. */
   passportSeenAt?: firebase.firestore.Timestamp;
+  /** WIOF Buddy: set only by the assignBuddy function (firestore.rules keeps members from writing it). */
+  buddy?: { slug: string; assignedAt?: firebase.firestore.Timestamp };
+  /** Planet Passport identity page: show the member's buddy instead of their own photo. */
+  passportPhoto?: 'buddy' | 'own';
 }
 
 /** Result of the resetEngagementData Cloud Function — see UserProfileService.resetEngagementData(). */
@@ -156,6 +160,11 @@ export class UserProfileService {
    * document is client-writable. See firestore.rules `isAdmin()` for the
    * matching security-rule authority.
    */
+  /** Planet Passport identity page: show the member's own photo or their WIOF Buddy. */
+  async setPassportPhoto(uid: string, passportPhoto: 'buddy' | 'own'): Promise<void> {
+    await this.firestore.collection(FIREBASE_COLLECTION.USERS).doc(uid).update({ passportPhoto });
+  }
+
   async getRole(uid: string): Promise<'admin' | 'public'> {
     const cached = this.roleCache.get(uid);
     if (cached) {

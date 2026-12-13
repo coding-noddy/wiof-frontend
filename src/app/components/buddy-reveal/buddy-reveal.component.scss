@@ -1,0 +1,356 @@
+@use 'sass:math';
+@use 'sass:list';
+@use 'buddy-motion' as *;
+
+// Same overlay look as the welcome pop-ups (journey-welcome), so it reads as part of the site.
+.buddy-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  background: rgba(43, 36, 32, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fade-in 250ms ease-out;
+}
+
+.buddy-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9998;
+  width: 440px;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border-radius: 22px;
+  background: var(--wiof-warm-white);
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  box-shadow: 0 20px 60px rgba(43, 36, 32, 0.22), 0 8px 20px rgba(43, 36, 32, 0.1);
+  text-align: center;
+  animation: dialog-in 320ms ease-out;
+
+  &:focus { outline: none; }
+}
+
+.close-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 252, 246, 0.92);
+  color: var(--wiof-ink);
+  cursor: pointer;
+
+  ion-icon { font-size: 1.2rem; pointer-events: none; }
+  &:focus-visible { outline: 2px solid var(--wiof-teal-shade-20); outline-offset: 2px; }
+}
+
+// ── The stage ──────────────────────────────────────────────────────────────
+.stage {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background:
+    radial-gradient(circle at 50% 115%, #CFE6C9 0 38%, transparent 39%),
+    linear-gradient(180deg, #E5F3F2 0%, var(--wiof-ivory) 100%);
+}
+
+.sun {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 190px;
+  height: 190px;
+  margin-left: -95px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 194, 111, 0.55) 0%, rgba(255, 194, 111, 0) 70%);
+  transition: transform 700ms ease-out;
+}
+
+.open .sun { transform: scale(1.25); }
+
+.portrait {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  margin-left: -75px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 5px solid var(--wiof-warm-white);
+  background: #C9D9C2;
+  box-shadow: 0 8px 22px rgba(43, 36, 32, 0.18);
+  @include buddy-motion;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: photo-in 700ms ease-out;
+  }
+}
+
+.mystery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: 'Aleo', serif;
+  font-size: 4rem;
+  font-weight: 700;
+  color: rgba(43, 36, 32, 0.25);
+}
+
+// Leaves cover the portrait until the reveal, then fly apart.
+.leaf {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92px;
+  height: 52px;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #5FA36A, #2F7A4A);
+  box-shadow: inset -6px -6px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 800ms cubic-bezier(.2, .9, .3, 1.2), opacity 700ms ease-out;
+  z-index: 2;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    width: 84%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.35);
+    transform: rotate(-28deg);
+  }
+}
+
+$leaves: (
+  1: (-108px, -70px, -20deg),
+  2: (-8px, -86px, 35deg),
+  3: (-96px, -12px, 160deg),
+  4: (6px, -18px, -150deg),
+  5: (-60px, 18px, 80deg),
+  6: (-40px, -48px, -95deg)
+);
+
+@each $n, $l in $leaves {
+  .leaf-#{$n} {
+    transform: translate(list.nth($l, 1), list.nth($l, 2)) rotate(list.nth($l, 3));
+  }
+  .open .leaf-#{$n} {
+    transform: translate(list.nth($l, 1) * 3.2, list.nth($l, 2) * 3.2 - 40px) rotate(list.nth($l, 3) + 120deg) scale(.7);
+    opacity: 0;
+  }
+}
+
+.leaf-2, .leaf-5 { background: linear-gradient(135deg, #7BBF6A, #3E8E4F); }
+.leaf-3, .leaf-6 { background: linear-gradient(135deg, #4DADB2, #1A7A7F); }
+
+.rustle .leaf { animation: rustle 260ms ease-in-out infinite alternate; }
+.rustle .leaf-2, .rustle .leaf-5 { animation-delay: 90ms; }
+.rustle .leaf-3, .rustle .leaf-6 { animation-delay: 170ms; }
+
+@keyframes rustle {
+  from { margin-left: -3px; margin-top: 1px; }
+  to { margin-left: 3px; margin-top: -2px; }
+}
+
+// A little burst of marigold light when the buddy appears.
+.spark {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--wiof-marigold);
+  opacity: 0;
+  animation: spark 900ms ease-out forwards;
+  z-index: 1;
+}
+
+@for $i from 1 through 8 {
+  .spark-#{$i} {
+    --dx: #{math.cos($i * 45deg) * 120px};
+    --dy: #{math.sin($i * 45deg) * 90px};
+    animation-delay: #{100 + $i * 25}ms;
+  }
+}
+
+@keyframes spark {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); }
+}
+
+// ── Words ──────────────────────────────────────────────────────────────────
+.body {
+  padding: 1.25rem 1.5rem 1.4rem;
+}
+
+.kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wiof-teal-text);
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-family: 'Aleo', serif;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  color: var(--wiof-ink);
+
+  &.name { font-size: 1.75rem; animation: rise 500ms ease-out; }
+}
+
+.sub {
+  margin: 0 0 0.6rem;
+  color: var(--wiof-ink-muted);
+  font-size: 0.92rem;
+
+  .hi { margin-left: 0.2rem; }
+}
+
+.desc {
+  margin: 0 auto 0.9rem;
+  max-width: 34ch;
+  color: var(--wiof-ink);
+  line-height: 1.5;
+}
+
+.status {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+
+  &.tone-grave { background: #F6E1DC; color: #8A2E1D; }
+  &.tone-warn { background: var(--wiof-marigold-tint-40); color: var(--wiof-marigold-text); }
+  &.tone-calm { background: #E1F0EC; color: var(--wiof-teal-text); }
+  &.tone-unknown { background: var(--wiof-border); color: var(--wiof-ink-muted); }
+}
+
+.bubble {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: var(--wiof-ivory);
+  border: 1.5px solid var(--wiof-border);
+  text-align: left;
+  animation: rise 350ms ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    margin-left: -8px;
+    border: 8px solid transparent;
+    border-top: 0;
+    border-bottom-color: var(--wiof-border);
+  }
+
+  ion-icon { flex: none; font-size: 1.4rem; color: var(--wiof-teal-text); margin-top: 0.1rem; }
+  p { margin: 0; line-height: 1.5; color: var(--wiof-ink); }
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 1rem;
+
+  span { width: 7px; height: 7px; border-radius: 50%; background: var(--wiof-border); }
+  span.on { background: var(--wiof-teal-shade-20); }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--wiof-teal-fill);
+  color: var(--wiof-warm-white);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 150ms ease;
+
+  &:hover { background: var(--wiof-teal-shade-40); }
+  &:focus-visible { outline: 2px solid var(--wiof-marigold-shade-20); outline-offset: 3px; }
+}
+
+.btn-later {
+  min-height: 36px;
+  padding: 0 1rem;
+  border: none;
+  background: none;
+  color: var(--wiof-ink-muted);
+  font-size: 0.88rem;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible { outline: 2px solid var(--wiof-teal-shade-20); outline-offset: 2px; border-radius: 6px; }
+}
+
+.credit {
+  margin: 0;
+  padding: 0 1rem 0.9rem;
+  font-size: 0.7rem;
+  color: var(--wiof-ink-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes photo-in { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .buddy-backdrop, .buddy-dialog, .title.name, .bubble, .portrait img { animation: none; }
+  .rustle .leaf, .spark { animation: none; }
+  .leaf { transition: opacity 200ms; }
+}

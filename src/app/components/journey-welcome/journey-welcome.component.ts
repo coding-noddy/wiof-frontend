@@ -6,6 +6,8 @@ import { EQ_ASSESSMENT_FRAGMENT, EQ_ASSESSMENT_LINK, ElementSlug, JOURNEY_ELEMEN
 import { AuthService } from 'src/app/services/auth.service';
 import { UserProfileService } from 'src/app/services/user-profile.service';
 import { WELCOME_PATHS } from '../onboarding-overlay/onboarding-overlay.component';
+import { BuddyService } from 'src/app/services/buddy.service';
+import { BUDDY_LATER_KEY } from '../buddy-reveal/buddy-reveal.component';
 
 /**
  * The welcome after sign-in (Phase 2 step 5): two short, skippable steps,
@@ -34,7 +36,7 @@ export class JourneyWelcomeComponent implements OnInit, OnDestroy {
   private uid: string | null = null;
   private destroy$ = new Subject<void>();
 
-  constructor(private authService: AuthService, private profiles: UserProfileService, private router: Router) {}
+  constructor(private authService: AuthService, private profiles: UserProfileService, private router: Router, private buddies: BuddyService) {}
 
   ngOnInit(): void {
     const onHome$ = this.router.events.pipe(
@@ -46,16 +48,19 @@ export class JourneyWelcomeComponent implements OnInit, OnDestroy {
     const profile$ = this.authService.currentUser$.pipe(
       switchMap((user) => (user ? this.profiles.getProfile(user.uid).pipe(map((profile) => ({ uid: user.uid, profile }))) : of(null)))
     );
-    combineLatest([onHome$, profile$])
+    combineLatest([onHome$, profile$, this.buddies.state])
       .pipe(takeUntil(this.destroy$))
-      .subscribe(([onHome, signedIn]) => {
+      .subscribe(([onHome, signedIn, buddy]) => {
         if (!signedIn) {
           this.visible = false;
           return;
         }
         this.uid = signedIn.uid;
         // Once open, it stays open until the user chooses, even as the profile updates.
-        if (!this.visible && onHome && needsWelcome(signedIn.profile)) {
+        // The WIOF Buddy reveal comes first; this welcome waits for the next visit.
+        const buddyFirst = this.buddies.revealShownThisVisit
+          || (!!buddy && buddy.available && !buddy.species && !sessionStorage.getItem(BUDDY_LATER_KEY));
+        if (!this.visible && onHome && !buddyFirst && needsWelcome(signedIn.profile)) {
           this.firstName = this.profiles.resolveFirstName(signedIn.profile);
           this.open();
         } else if (this.visible && !onHome) {

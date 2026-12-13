@@ -7,6 +7,26 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.8.0] - 2026-12-13
+
+Hosting, Cloud Functions (`assignBuddy`, `releaseBuddyOnUserDelete`, `socialMetaTags`), Firestore rules and indexes, and a Storage CORS setting. Needs `-Backend`. Proposal: `docs/SPECIES_PROPOSAL.md`.
+
+### Added
+- **WIOF Buddy:** every signed-in member is given an animal or bird of their own to take care of, and no other member has it. It launches **closed**: only admins can get a buddy until Admin → Site Settings → WIOF Buddy is opened.
+  - **Reveal (home page):** a pop-up shows the member's buddy waiting behind leaves. "Reveal my buddy" asks the server for one, the leaves fly apart, and the buddy introduces WIOF in four short lines. "Later" hides it for the visit, and a "Your buddy is waiting" card stays in the corner. It shows to new and existing members alike, on their first visit while signed in. The signed-in welcome waits for the next visit, and the newsletter pop-up waits until the reveal is closed.
+  - **Companion:** the buddy then lives in the home page's bottom-left corner as a round portrait that moves the way its group moves (birds hop and flutter, mammals peek, reptiles slide, frogs hop, fish sway). A speech bubble says something new every few seconds: a greeting, its Red List status, a nudge to an action in its element. It can be tucked away, and it stays still for people who turn off motion.
+  - **Buddy page (`/buddy/:slug`):** photo with its credit and licence, names (English, scientific, Hindi where known), group, element and region, the IUCN Red List category with its source and date, and ways to take care of its kind (learn its story, an action in its element, share it). For its member: "It's in your care, and no one else on WIOF has it." and **Share my buddy**, a 1080×1350 card drawn on the device (share sheet on phones, download and caption on computers), or the link. For anyone else it never says whose buddy it is and invites them to meet their own. `/buddy` explains the idea, or takes a member to their buddy.
+  - **Planet Passport:** the identity page shows a "WIOF Buddy" line, and the member can use their buddy as the Passport photo instead of their own (`users.passportPhoto`).
+  - **Link previews:** `socialMetaTags` serves `/buddy/*` (the species name and photo, never the member).
+  - **Admin → Site Settings → WIOF Buddy:** open or close it (opening asks for confirmation), and see how many buddies are left, given and switched off.
+- **Server:** `assignBuddy` (callable) gives a member an unclaimed species at random in a transaction with a create-only claim (`buddy_claims/{slug}`), so two members can never get the same one, and asking again returns the same buddy. `releaseBuddyOnUserDelete` (Auth trigger) puts a deleted account's buddy back into the pool. Logic in `functions/buddy.js`, with unit tests.
+- **Data:** `buddy_species/{slug}` (public facts and photos; `claimed` says only whether one is taken), `buddy_claims/{slug}` (admins only; written only by the server), `users/{uid}.buddy` (server only), `site_settings/buddy.enabled`. Index: `buddy_species` (isActive, claimed, rand).
+- **Catalogue scripts:**
+  - `scripts/data/buddy-species-2027.json`: the founder's 500-species "Team Animal / Team Bird 2027" list. Three scientific names fixed (Aardwolf, Kakapo, African Fish Eagle), the Galápagos tortoise pinned to the right Wikidata item, 13 photos picked by hand, and two species on hold (Sangai, Humboldt Squid) until a properly credited, large enough photo is found. The list's "Why it matters" text is left out: it is unverified.
+  - `scripts/build-buddy-catalogue.js`: looks each species up on Wikidata (rank, newest IUCN status, photo, Wikipedia, Hindi name) and Wikimedia Commons (licence, author). Accepts only CC0, public domain, CC BY and CC BY-SA photos, read from Commons. Writes a review file; never writes to the database.
+  - `scripts/add-buddy-species.js`: downloads each photo once, makes a card, a link-preview and an avatar image, and with `--apply` uploads them and writes `buddy_species`. Re-running keeps each species' claimed flag and pick order. `--sheets` writes contact sheets to check the photos by eye.
+  - `scripts/set-storage-cors.js`: a read-only CORS rule for the site's own addresses, so the share card can use the photo. Applied on staging.
+
 ## [9.7.0] - 2026-12-12
 
 Hosting and Cloud Functions (`onBlogWritten`, `rebuildRelatedContent`, `socialMetaTags`).
