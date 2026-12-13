@@ -198,9 +198,10 @@ Made by the user on 2026-12-13:
 5. **Under-18 members:** yes, allowed. Before V2 publishes member writing, a short DPDP check of what consent we need for under-18s, plus first-name-only publishing.
 6. **Existing members:** the same pop-up after their next sign-in; tap to reveal; the buddy then introduces the site.
 
-Still open:
-
-7. **Tier-1 mix:** e.g. 70% species found in India, 30% global flagships.
+7. **First buddies:** the founder's "Team Animal / Team Bird 2027" list of 500 species, checked against Wikidata on 2026-12-13 (496 found; 4 names to fix; 12 subspecies kept; its ChatGPT "Why it matters" text is not published). Indian species come later as a top-up.
+8. **Passport:** the identity page gets a "WIOF Buddy" line with a small photo, and members can choose their buddy as their Passport photo instead of their own (the photo credit stays reachable by tapping it).
+9. **Pool size:** prod has 4–5 members (2026-12-13), so 500 species are plenty for launch: the 501st member to reveal is the first who would find it empty. An admin alert at 80% used, and the top-up script, keep the pool ahead of members.
+10. **Launch target:** a slim V1 on 1 January 2027 (reveal pop-up, buddy on home, buddy page, share card, link preview, release on delete, admin pool count), with the switch off until then. The tour, speech bubbles, research, stamps and drawn characters follow in January.
 
 ## 10. Not in this proposal
 
