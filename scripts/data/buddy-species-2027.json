@@ -1,5 +1,5 @@
 {
- "note": "WIOF Buddy, first 500 species: the founder's Team Animal / Team Bird 2027 list (made with ChatGPT), checked against Wikidata on 2026-12-13. Three scientific names fixed (listedAs keeps the original). The list's Why it matters column is left out: it is unverified. photoFile: a photo picked by hand (checked on 2026-12-13) where the Wikidata one could not be used; photoSmallOk: a real photo under 400px accepted because no better free one exists; hold: kept out of the pool until fixed.",
+ "note": "WIOF Buddy, first 500 species: the founder's Team Animal / Team Bird 2027 list (made with ChatGPT), checked against Wikidata on 2026-12-13. Four scientific names fixed (listedAs keeps the original). The list's Why it matters column is left out: it is unverified. photoFile: a photo picked by hand (checked on 2026-12-13) where the Wikidata one could not be used; photoSmallOk: a real photo under 400px accepted because no better free one exists; hold: kept out of the pool until fixed.",
  "species": [
   {
    "no": 1,
@@ -13,7 +13,8 @@
    "group": "Mammal",
    "commonName": "Asian Elephant",
    "scientificName": "Elephas maximus",
-   "region": "South & SE Asia"
+   "region": "South & SE Asia",
+   "photoFile": "Wild Baby Elephant.jpg"
   },
   {
    "no": 3,
@@ -27,7 +28,8 @@
    "group": "Mammal",
    "commonName": "Bengal Tiger",
    "scientificName": "Panthera tigris tigris",
-   "region": "India"
+   "region": "India",
+   "photoFile": "Bengal tiger in Sanjay Dubri Tiger Reserve December 2024 by Tisha Mukherjee 15.jpg"
   },
   {
    "no": 5,
@@ -237,7 +239,8 @@
    "group": "Mammal",
    "commonName": "Maned Wolf",
    "scientificName": "Chrysocyon brachyurus",
-   "region": "South America"
+   "region": "South America",
+   "photoFile": "Maehnenwolf Chrysocyon brachyurus Tierpark Hellabrunn-3.jpg"
   },
   {
    "no": 35,
@@ -662,7 +665,8 @@
    "group": "Mammal",
    "commonName": "Tibetan Antelope (Chiru)",
    "scientificName": "Pantholops hodgsonii",
-   "region": "Tibetan Plateau"
+   "region": "Tibetan Plateau",
+   "photoFile": "Pantholops hodgsonii 367800821.jpg"
   },
   {
    "no": 95,
@@ -727,14 +731,17 @@
    "group": "Mammal",
    "commonName": "Sambar",
    "scientificName": "Rusa unicolor",
-   "region": "South & SE Asia"
+   "region": "South & SE Asia",
+   "photoFile": "A Sambal Deer at Peace.jpg"
   },
   {
    "no": 104,
    "group": "Mammal",
    "commonName": "Himalayan Musk Deer",
-   "scientificName": "Moschus chrysogaster",
-   "region": "Himalaya"
+   "scientificName": "Moschus leucogaster",
+   "region": "Himalaya",
+   "listedAs": "Moschus chrysogaster",
+   "photoFile": "Musk Deer.jpg"
   },
   {
    "no": 105,
@@ -832,21 +839,24 @@
    "group": "Mammal",
    "commonName": "Pygmy Hog",
    "scientificName": "Porcula salvania",
-   "region": "Assam, India"
+   "region": "Assam, India",
+   "photoFile": "Pygmy hog in Assam breeding centre AJT Johnsingh.JPG"
   },
   {
    "no": 119,
    "group": "Mammal",
    "commonName": "Babirusa",
    "scientificName": "Babyrousa babyrussa",
-   "region": "Sulawesi"
+   "region": "Sulawesi",
+   "photoFile": "Hirscheber1a.jpg"
   },
   {
    "no": 120,
    "group": "Mammal",
    "commonName": "Giant Anteater",
    "scientificName": "Myrmecophaga tridactyla",
-   "region": "South America"
+   "region": "South America",
+   "photoFile": "Tamanduá-bandeira - PARNA da Serra da Canastra - RaulMRTFonseca(001).jpg"
   },
   {
    "no": 121,
@@ -1018,14 +1028,16 @@
    "group": "Mammal",
    "commonName": "Binturong",
    "scientificName": "Arctictis binturong",
-   "region": "South & SE Asia"
+   "region": "South & SE Asia",
+   "photoFile": "Arctictis binturong Ménagerie 20250913.jpg"
   },
   {
    "no": 145,
    "group": "Mammal",
    "commonName": "Malabar Civet",
    "scientificName": "Viverra civettina",
-   "region": "Western Ghats"
+   "region": "Western Ghats",
+   "hold": "Only photo on Commons is a stuffed museum specimen; find a properly credited photo of a live civet"
   },
   {
    "no": 146,
@@ -1137,7 +1149,8 @@
    "group": "Mammal",
    "commonName": "Kitti's Hog-nosed Bat",
    "scientificName": "Craseonycteris thonglongyai",
-   "region": "Thailand & Myanmar"
+   "region": "Thailand & Myanmar",
+   "photoFile": "Craseonycteris thonglongyai 414843825.jpg"
   },
   {
    "no": 162,
@@ -1172,7 +1185,8 @@
    "group": "Mammal",
    "commonName": "Bowhead Whale",
    "scientificName": "Balaena mysticetus",
-   "region": "Arctic"
+   "region": "Arctic",
+   "photoFile": "Bowhead-1 Kate Stafford edit (16272151841).jpg"
   },
   {
    "no": 167,
@@ -1327,7 +1341,8 @@
    "group": "Bird",
    "commonName": "Bengal Florican",
    "scientificName": "Houbaropsis bengalensis",
-   "region": "India, Nepal, Cambodia"
+   "region": "India, Nepal, Cambodia",
+   "photoFile": "Bengal florican.jpg"
   },
   {
    "no": 189,
@@ -1383,7 +1398,8 @@
    "group": "Bird",
    "commonName": "Indian Peafowl",
    "scientificName": "Pavo cristatus",
-   "region": "India"
+   "region": "India",
+   "photoFile": "Carnavalesco.jpg"
   },
   {
    "no": 197,
@@ -1397,7 +1413,8 @@
    "group": "Bird",
    "commonName": "Western Tragopan",
    "scientificName": "Tragopan melanocephalus",
-   "region": "Western Himalaya"
+   "region": "Western Himalaya",
+   "photoFile": "Tragopan melanocephalus.jpg"
   },
   {
    "no": 199,
@@ -2135,7 +2152,8 @@
    "group": "Bird",
    "commonName": "Common Raven",
    "scientificName": "Corvus corax",
-   "region": "Northern Hemisphere"
+   "region": "Northern Hemisphere",
+   "photoFile": "Corvus corax ad berlin 090516.jpg"
   },
   {
    "no": 304,
@@ -2248,7 +2266,8 @@
    "group": "Bird",
    "commonName": "Edible-nest Swiftlet",
    "scientificName": "Aerodramus fuciphagus",
-   "region": "SE Asia"
+   "region": "SE Asia",
+   "photoFile": "Balinsasayaw Couple.jpg"
   },
   {
    "no": 320,
@@ -2437,7 +2456,8 @@
    "group": "Reptile",
    "commonName": "Southern Flying Lizard",
    "scientificName": "Draco dussumieri",
-   "region": "Western Ghats"
+   "region": "Western Ghats",
+   "photoFile": "Draco dussumieri Nelliyampathy.jpg"
   },
   {
    "no": 347,
@@ -2516,7 +2536,8 @@
    "group": "Reptile",
    "commonName": "Red-crowned Roofed Turtle",
    "scientificName": "Batagur kachuga",
-   "region": "Ganges, India"
+   "region": "Ganges, India",
+   "photoFile": "Batagur kachuga Adult male in National Chambal Sanctuary.jpg"
   },
   {
    "no": 358,
@@ -2572,7 +2593,8 @@
    "group": "Amphibian",
    "commonName": "Red-eyed Tree Frog",
    "scientificName": "Agalychnis callidryas",
-   "region": "Central America"
+   "region": "Central America",
+   "photoFile": "Red eyed tree frog edit2.jpg"
   },
   {
    "no": 366,
@@ -2593,7 +2615,8 @@
    "group": "Amphibian",
    "commonName": "Japanese Giant Salamander",
    "scientificName": "Andrias japonicus",
-   "region": "Japan"
+   "region": "Japan",
+   "photoFile": "Kyoto Aquarium (24827525331).jpg"
   },
   {
    "no": 369,
@@ -2678,7 +2701,8 @@
    "group": "Amphibian",
    "commonName": "Goliath Frog",
    "scientificName": "Conraua goliath",
-   "region": "Cameroon"
+   "region": "Cameroon",
+   "photoFile": "Conraua goliath photo from iNaturalist 539752953.jpg"
   },
   {
    "no": 381,
@@ -2897,7 +2921,8 @@
    "group": "Fish",
    "commonName": "Hilsa",
    "scientificName": "Tenualosa ilisha",
-   "region": "South Asia"
+   "region": "South Asia",
+   "hold": "No photo of a live hilsa on Commons (only market heaps, dishes and a sculpture); find a properly credited one"
   },
   {
    "no": 412,
@@ -2988,7 +3013,8 @@
    "group": "Fish",
    "commonName": "Indian Oil Sardine",
    "scientificName": "Sardinella longiceps",
-   "region": "Indian Ocean"
+   "region": "Indian Ocean",
+   "hold": "Only market or measured dead fish on Commons; find a properly credited photo of live sardines"
   },
   {
    "no": 425,
@@ -3156,7 +3182,8 @@
    "group": "Invertebrate",
    "commonName": "Queen Alexandra's Birdwing",
    "scientificName": "Ornithoptera alexandrae",
-   "region": "Papua New Guinea"
+   "region": "Papua New Guinea",
+   "hold": "Only pinned museum specimens on Commons; find a properly credited photo of a live birdwing"
   },
   {
    "no": 449,
@@ -3177,7 +3204,8 @@
    "group": "Invertebrate",
    "commonName": "Painted Lady",
    "scientificName": "Vanessa cardui",
-   "region": "Worldwide"
+   "region": "Worldwide",
+   "photoFile": "Painted lady (Vanessa cardui) Pokhara.jpg"
   },
   {
    "no": 452,
@@ -3409,7 +3437,8 @@
    "group": "Invertebrate",
    "commonName": "Freshwater Pearl Mussel",
    "scientificName": "Margaritifera margaritifera",
-   "region": "Europe & North America"
+   "region": "Europe & North America",
+   "photoFile": "Group of Margaritifera margaritifera.jpg"
   },
   {
    "no": 485,

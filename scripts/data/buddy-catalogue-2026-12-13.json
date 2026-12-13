@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-13T15:58:40.313Z",
+ "builtAt": "2026-12-13T17:35:58.337Z",
  "source": "buddy-species-2027.json",
  "species": [
   {
@@ -50,17 +50,19 @@
    "wikidataId": "Q133006",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Asian_elephant",
    "photo": {
-    "file": "Female elephas maximus at hamburg.JPG",
-    "author": "LadyofHats",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Female_elephas_maximus_at_hamburg.JPG",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Female_elephas_maximus_at_hamburg.JPG/1280px-Female_elephas_maximus_at_hamburg.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2304,
-    "height": 1728
+    "file": "Wild Baby Elephant.jpg",
+    "author": "Akhilesh Mahajan",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wild_Baby_Elephant.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Wild_Baby_Elephant.jpg/1280px-Wild_Baby_Elephant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4320,
+    "height": 3240
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 3,
@@ -110,18 +112,19 @@
    "wikidataId": "Q80952",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Bengal_tiger",
    "photo": {
-    "file": "Bengal tiger in Sanjay Dubri Tiger Reserve December 2024 by Tisha Mukherjee 05.jpg",
+    "file": "Bengal tiger in Sanjay Dubri Tiger Reserve December 2024 by Tisha Mukherjee 15.jpg",
     "author": "Tisha Mukherjee",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_05.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_05.jpg/1280px-Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2546,
-    "height": 3565
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_15.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_15.jpg/1280px-Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 3525,
+    "height": 2349
    },
    "ok": true,
    "problems": [
-    "rank: subspecies"
+    "rank: subspecies",
+    "photo picked by hand"
    ]
   },
   {
@@ -1023,17 +1026,19 @@
    "wikidataId": "Q184389",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Maned_wolf",
    "photo": {
-    "file": "Maned wolf “Chrysocyon brachyurus”.jpg",
-    "author": "Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva edited by Rodrigo Tetsuo Argenton",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maned_wolf_%E2%80%9CChrysocyon_brachyurus%E2%80%9D.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Maned_wolf_%E2%80%9CChrysocyon_brachyurus%E2%80%9D.jpg/1280px-Maned_wolf_%E2%80%9CChrysocyon_brachyurus%E2%80%9D.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2325,
-    "height": 2906
+    "file": "Maehnenwolf Chrysocyon brachyurus Tierpark Hellabrunn-3.jpg",
+    "author": "Rufus46",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maehnenwolf_Chrysocyon_brachyurus_Tierpark_Hellabrunn-3.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Maehnenwolf_Chrysocyon_brachyurus_Tierpark_Hellabrunn-3.jpg/1280px-Maehnenwolf_Chrysocyon_brachyurus_Tierpark_Hellabrunn-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4125,
+    "height": 3290
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 35,
@@ -2850,17 +2855,19 @@
    "wikidataId": "Q272293",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Tibetan_antelope",
    "photo": {
-    "file": "Atilope du Tibet.png",
-    "author": "6-A04-W96-K38-S41-V38",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Atilope_du_Tibet.png",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Atilope_du_Tibet.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 557,
-    "height": 541
+    "file": "Pantholops hodgsonii 367800821.jpg",
+    "author": "James Eaton",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pantholops_hodgsonii_367800821.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Pantholops_hodgsonii_367800821.jpg/1280px-Pantholops_hodgsonii_367800821.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2048,
+    "height": 1537
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 95,
@@ -3126,24 +3133,27 @@
    "wikidataId": "Q229337",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Sambar_deer",
    "photo": {
-    "file": "Sambar deer skeleton at MAV-USP.jpg",
-    "author": "Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva, edited by Rodrigo Tetsuo Argenton",
+    "file": "A Sambal Deer at Peace.jpg",
+    "author": "Rashityagi",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sambar_deer_skeleton_at_MAV-USP.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Sambar_deer_skeleton_at_MAV-USP.jpg/1280px-Sambar_deer_skeleton_at_MAV-USP.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2703,
-    "height": 2703
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Sambal_Deer_at_Peace.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/A_Sambal_Deer_at_Peace.jpg/1280px-A_Sambal_Deer_at_Peace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 3888,
+    "height": 2592
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 104,
    "slug": "himalayan-musk-deer",
    "commonName": "Himalayan Musk Deer",
-   "commonNameHi": "पर्वतीय कस्तूरी मृग",
-   "scientificName": "Moschus chrysogaster",
+   "commonNameHi": "हिमालय कस्तूरी मृग",
+   "scientificName": "Moschus leucogaster",
+   "listedAs": "Moschus chrysogaster",
    "group": "Mammal",
    "element": "earth",
    "region": "Himalaya",
@@ -3153,20 +3163,22 @@
     "label": "Endangered",
     "asOf": "2023-01-02"
    },
-   "wikidataId": "Q288881",
-   "wikipediaUrl": "https://en.wikipedia.org/wiki/Alpine_musk_deer",
+   "wikidataId": "Q1082275",
+   "wikipediaUrl": "https://en.wikipedia.org/wiki/White-bellied_musk_deer",
    "photo": {
-    "file": "Moschus chrysogaster.jpg",
-    "author": "H. Milne Edwards",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moschus_chrysogaster.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Moschus_chrysogaster.jpg/1280px-Moschus_chrysogaster.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2354,
-    "height": 1766
+    "file": "Musk Deer.jpg",
+    "author": "Gurung pratap",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Musk_Deer.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Musk_Deer.jpg/1280px-Musk_Deer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 6000,
+    "height": 4000
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 105,
@@ -3576,17 +3588,19 @@
    "wikidataId": "Q244447",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Pygmy_hog",
    "photo": {
-    "file": "PorculaSalvania.jpg",
-    "author": "Frank Finn",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:PorculaSalvania.jpg",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/d/df/PorculaSalvania.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 577,
-    "height": 434
+    "file": "Pygmy hog in Assam breeding centre AJT Johnsingh.JPG",
+    "author": "A. J. T. Johnsingh, WWF-India and NCF",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pygmy_hog_in_Assam_breeding_centre_AJT_Johnsingh.JPG",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Pygmy_hog_in_Assam_breeding_centre_AJT_Johnsingh.JPG/1280px-Pygmy_hog_in_Assam_breeding_centre_AJT_Johnsingh.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4608,
+    "height": 3456
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 119,
@@ -3606,17 +3620,19 @@
    "wikidataId": "Q629015",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Buru_babirusa",
    "photo": {
-    "file": "Babyrousa babyrussa 05 MWNH 123a.jpg",
-    "author": "Klaus Rassinger und Gerhard Cammerer , Museum Wiesbaden",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Babyrousa_babyrussa_05_MWNH_123a.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Babyrousa_babyrussa_05_MWNH_123a.jpg/1280px-Babyrousa_babyrussa_05_MWNH_123a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 4288,
-    "height": 2848
+    "file": "Hirscheber1a.jpg",
+    "author": "Masteraah at German Wikipedia",
+    "licence": "CC BY-SA 2.0 de",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hirscheber1a.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hirscheber1a.jpg/1280px-Hirscheber1a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2048,
+    "height": 1536
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 120,
@@ -3636,17 +3652,19 @@
    "wikidataId": "Q203033",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Giant_anteater",
    "photo": {
-    "file": "Giant anteater at MAV-USP.jpg",
-    "author": "Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva",
+    "file": "Tamanduá-bandeira - PARNA da Serra da Canastra - RaulMRTFonseca(001).jpg",
+    "author": "RaulMRTFonseca",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giant_anteater_at_MAV-USP.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Giant_anteater_at_MAV-USP.jpg/1280px-Giant_anteater_at_MAV-USP.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 4241,
-    "height": 2386
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamandu%C3%A1-bandeira_-_PARNA_da_Serra_da_Canastra_-_RaulMRTFonseca(001).jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Tamandu%C3%A1-bandeira_-_PARNA_da_Serra_da_Canastra_-_RaulMRTFonseca%28001%29.jpg/1280px-Tamandu%C3%A1-bandeira_-_PARNA_da_Serra_da_Canastra_-_RaulMRTFonseca%28001%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4000,
+    "height": 3000
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 121,
@@ -4370,17 +4388,19 @@
    "wikidataId": "Q213141",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Binturong",
    "photo": {
-    "file": "Binturong.jpg",
-    "author": "sheilaellen",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Binturong.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Binturong.jpg/1280px-Binturong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2592,
-    "height": 1944
+    "file": "Arctictis binturong Ménagerie 20250913.jpg",
+    "author": "Marie-Lan Taÿ Pamart",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arctictis_binturong_M%C3%A9nagerie_20250913.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Arctictis_binturong_M%C3%A9nagerie_20250913.jpg/1280px-Arctictis_binturong_M%C3%A9nagerie_20250913.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 7884,
+    "height": 5256
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 145,
@@ -4409,8 +4429,10 @@
     "width": 4206,
     "height": 3006
    },
-   "ok": true,
-   "problems": []
+   "ok": false,
+   "problems": [
+    "on hold: Only photo on Commons is a stuffed museum specimen; find a properly credited photo of a live civet"
+   ]
   },
   {
    "no": 146,
@@ -4880,17 +4902,19 @@
    "wikidataId": "Q370965",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Kitti's_hog-nosed_bat",
    "photo": {
-    "file": "Kitti's hog-nosed bat Stuffed specimen.jpg",
-    "author": "Momotarou2012",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kitti%27s_hog-nosed_bat_Stuffed_specimen.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Kitti%27s_hog-nosed_bat_Stuffed_specimen.jpg/1280px-Kitti%27s_hog-nosed_bat_Stuffed_specimen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2396,
-    "height": 1348
+    "file": "Craseonycteris thonglongyai 414843825.jpg",
+    "author": "Jan Ebr & Ivana Ebrová",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Craseonycteris_thonglongyai_414843825.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Craseonycteris_thonglongyai_414843825.jpg/1280px-Craseonycteris_thonglongyai_414843825.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1300,
+    "height": 1833
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 162,
@@ -5034,17 +5058,19 @@
    "wikidataId": "Q174652",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Bowhead_whale",
    "photo": {
-    "file": "Gemeinnüzzige Naturgeschichte des Thierreichs (Plate 50) (6008528637).jpg",
-    "author": "Borowski, Georg Heinrich; Herbst, Johann Friedrich Wilhelm; Sotzmann, D. F.",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gemeinn%C3%BCzzige_Naturgeschichte_des_Thierreichs_(Plate_50)_(6008528637).jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Gemeinn%C3%BCzzige_Naturgeschichte_des_Thierreichs_%28Plate_50%29_%286008528637%29.jpg/1280px-Gemeinn%C3%BCzzige_Naturgeschichte_des_Thierreichs_%28Plate_50%29_%286008528637%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 3048,
-    "height": 1716
+    "file": "Bowhead-1 Kate Stafford edit (16272151841).jpg",
+    "author": "Bering Land Bridge National Preserve",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowhead-1_Kate_Stafford_edit_(16272151841).jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Bowhead-1_Kate_Stafford_edit_%2816272151841%29.jpg/1280px-Bowhead-1_Kate_Stafford_edit_%2816272151841%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2060,
+    "height": 1544
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 167,
@@ -5704,17 +5730,19 @@
    "wikidataId": "Q809610",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Bengal_florican",
    "photo": {
-    "file": "BengalFlorican.jpg",
-    "author": "Richard Lydekker",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BengalFlorican.jpg",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/BengalFlorican.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 616,
-    "height": 587
+    "file": "Bengal florican.jpg",
+    "author": "Daudabdullah",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bengal_florican.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Bengal_florican.jpg/1280px-Bengal_florican.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2920,
+    "height": 1643
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 189,
@@ -5942,17 +5970,19 @@
    "wikidataId": "Q61865",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Indian_peafowl",
    "photo": {
-    "file": "Indian peafowls 1.jpg",
-    "author": "Jameela P.",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Indian_peafowls_1.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Indian_peafowls_1.jpg/1280px-Indian_peafowls_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 3648,
-    "height": 2736
+    "file": "Carnavalesco.jpg",
+    "author": "Gabriel Castaldini",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carnavalesco.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Carnavalesco.jpg/1280px-Carnavalesco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 5702,
+    "height": 3802
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 197,
@@ -6002,17 +6032,19 @@
    "wikidataId": "Q845992",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Western_tragopan",
    "photo": {
-    "file": "WestTragopan.jpg",
-    "author": "Daniel Giraud Elliot",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:WestTragopan.jpg",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fa/WestTragopan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 585,
-    "height": 760
+    "file": "Tragopan melanocephalus.jpg",
+    "author": "Arnab21th",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tragopan_melanocephalus.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Tragopan_melanocephalus.jpg/1280px-Tragopan_melanocephalus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2991,
+    "height": 2598
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 199,
@@ -9165,17 +9197,19 @@
    "wikidataId": "Q25357",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Common_raven",
    "photo": {
-    "file": "Corvus corax tingitanus MHNT 232 HdB Djebel Messaad Algerie.jpg",
-    "author": "Didier Descouens",
+    "file": "Corvus corax ad berlin 090516.jpg",
+    "author": "Accipiter (R. Altenkamp, Berlin)",
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Corvus_corax_tingitanus_MHNT_232_HdB_Djebel_Messaad_Algerie.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Corvus_corax_tingitanus_MHNT_232_HdB_Djebel_Messaad_Algerie.jpg/1280px-Corvus_corax_tingitanus_MHNT_232_HdB_Djebel_Messaad_Algerie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 4904,
-    "height": 3369
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Corvus_corax_ad_berlin_090516.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Corvus_corax_ad_berlin_090516.jpg/1280px-Corvus_corax_ad_berlin_090516.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1656,
+    "height": 1069
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 304,
@@ -9647,18 +9681,18 @@
    "wikidataId": "Q31801",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Edible-nest_swiftlet",
    "photo": {
-    "file": "Apodidae - Aerodramus fuciphagus (Edible-nest swiftlet).JPG",
-    "author": "Hectonichus",
+    "file": "Balinsasayaw Couple.jpg",
+    "author": "MarvinBikolano",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apodidae_-_Aerodramus_fuciphagus_(Edible-nest_swiftlet).JPG",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Apodidae_-_Aerodramus_fuciphagus_%28Edible-nest_swiftlet%29.JPG/1280px-Apodidae_-_Aerodramus_fuciphagus_%28Edible-nest_swiftlet%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1960,
-    "height": 1472
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Balinsasayaw_Couple.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Balinsasayaw_Couple.jpg/1280px-Balinsasayaw_Couple.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 6000,
+    "height": 4000
    },
    "ok": true,
    "problems": [
-    "photo from the Wikipedia article"
+    "photo picked by hand"
    ]
   },
   {
@@ -10465,17 +10499,19 @@
    "wikidataId": "Q3014692",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Draco_dussumieri",
    "photo": {
-    "file": "DracoDussumieriFemaleCrop.jpg",
-    "author": "@rawjeev / Rajeev B / Rawlife",
+    "file": "Draco dussumieri Nelliyampathy.jpg",
+    "author": "Ajith U",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:DracoDussumieriFemaleCrop.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/DracoDussumieriFemaleCrop.jpg/1280px-DracoDussumieriFemaleCrop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1424,
-    "height": 1785
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Draco_dussumieri_Nelliyampathy.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Draco_dussumieri_Nelliyampathy.jpg/1280px-Draco_dussumieri_Nelliyampathy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2048,
+    "height": 1306
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 347,
@@ -10793,17 +10829,19 @@
    "wikidataId": "Q306355",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Red-crowned_roofed_turtle",
    "photo": {
-    "file": "BatagurKachuga.jpg",
-    "author": "Thomas Hardwicke",
-    "licence": "Public domain",
-    "licenceUrl": null,
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BatagurKachuga.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/BatagurKachuga.jpg/1280px-BatagurKachuga.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1496,
-    "height": 812
+    "file": "Batagur kachuga Adult male in National Chambal Sanctuary.jpg",
+    "author": "Hari arcw",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Batagur_kachuga_Adult_male_in_National_Chambal_Sanctuary.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Batagur_kachuga_Adult_male_in_National_Chambal_Sanctuary.jpg/1280px-Batagur_kachuga_Adult_male_in_National_Chambal_Sanctuary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2500,
+    "height": 1875
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 358,
@@ -11031,17 +11069,19 @@
    "wikidataId": "Q337616",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Agalychnis_callidryas",
    "photo": {
-    "file": "Red-eyed tree froglet (03337).jpg",
-    "author": "Rhododendrites",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red-eyed_tree_froglet_(03337).jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Red-eyed_tree_froglet_%2803337%29.jpg/1280px-Red-eyed_tree_froglet_%2803337%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 2735,
-    "height": 2056
+    "file": "Red eyed tree frog edit2.jpg",
+    "author": "Careyjamesbalboa (Carey James Balboa)",
+    "licence": "Public domain",
+    "licenceUrl": null,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_eyed_tree_frog_edit2.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Red_eyed_tree_frog_edit2.jpg/1280px-Red_eyed_tree_frog_edit2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2293,
+    "height": 1720
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 366,
@@ -11121,17 +11161,19 @@
    "wikidataId": "Q112045",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Japanese_giant_salamander",
    "photo": {
-    "file": "Naturalis Biodiversity Center - Andrias japonicus - Japanese giant salamander - Siebold Collection.jpg",
-    "author": "Naturalis Biodiversity Center",
-    "licence": "CC0",
-    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_Andrias_japonicus_-_Japanese_giant_salamander_-_Siebold_Collection.jpg",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Naturalis_Biodiversity_Center_-_Andrias_japonicus_-_Japanese_giant_salamander_-_Siebold_Collection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 1000,
-    "height": 674
+    "file": "Kyoto Aquarium (24827525331).jpg",
+    "author": "Laika ac from UK",
+    "licence": "CC BY-SA 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kyoto_Aquarium_(24827525331).jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Kyoto_Aquarium_%2824827525331%29.jpg/1280px-Kyoto_Aquarium_%2824827525331%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4608,
+    "height": 3456
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 369,
@@ -11483,17 +11525,19 @@
    "wikidataId": "Q739887",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Goliath_frog",
    "photo": {
-    "file": "Goliath Frog.jpg",
-    "author": "Ryan Somma",
-    "licence": "CC BY-SA 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Goliath_Frog.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Goliath_Frog.jpg/1280px-Goliath_Frog.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1536,
-    "height": 1024
+    "file": "Conraua goliath photo from iNaturalist 539752953.jpg",
+    "author": "jeanlouisamiet",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Conraua_goliath_photo_from_iNaturalist_539752953.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Conraua_goliath_photo_from_iNaturalist_539752953.jpg/1280px-Conraua_goliath_photo_from_iNaturalist_539752953.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1500,
+    "height": 1000
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 381,
@@ -12433,8 +12477,10 @@
     "width": 4160,
     "height": 3120
    },
-   "ok": true,
-   "problems": []
+   "ok": false,
+   "problems": [
+    "on hold: No photo of a live hilsa on Commons (only market heaps, dishes and a sculpture); find a properly credited one"
+   ]
   },
   {
    "no": 412,
@@ -12825,9 +12871,10 @@
     "width": 2256,
     "height": 1496
    },
-   "ok": true,
+   "ok": false,
    "problems": [
-    "photo from the Wikipedia article"
+    "photo from the Wikipedia article",
+    "on hold: Only market or measured dead fish on Commons; find a properly credited photo of live sardines"
    ]
   },
   {
@@ -13541,8 +13588,10 @@
     "width": 8688,
     "height": 5792
    },
-   "ok": true,
-   "problems": []
+   "ok": false,
+   "problems": [
+    "on hold: Only pinned museum specimens on Commons; find a properly credited photo of a live birdwing"
+   ]
   },
   {
    "no": 449,
@@ -13620,17 +13669,19 @@
    "wikidataId": "Q158603",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Vanessa_cardui",
    "photo": {
-    "file": "Vanessa cardui MHNT CUT 2013 3 14 Pontfaverger-Moronvilliers.jpg",
-    "author": "Didier Descouens",
+    "file": "Painted lady (Vanessa cardui) Pokhara.jpg",
+    "author": "Charles J. Sharp",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vanessa_cardui_MHNT_CUT_2013_3_14_Pontfaverger-Moronvilliers.jpg",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Vanessa_cardui_MHNT_CUT_2013_3_14_Pontfaverger-Moronvilliers.jpg/1280px-Vanessa_cardui_MHNT_CUT_2013_3_14_Pontfaverger-Moronvilliers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 9451,
-    "height": 3745
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Painted_lady_(Vanessa_cardui)_Pokhara.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Painted_lady_%28Vanessa_cardui%29_Pokhara.jpg/1280px-Painted_lady_%28Vanessa_cardui%29_Pokhara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 4933,
+    "height": 3290
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 452,
@@ -14579,17 +14630,19 @@
    "wikidataId": "Q772012",
    "wikipediaUrl": "https://en.wikipedia.org/wiki/Freshwater_pearl_mussel",
    "photo": {
-    "file": "Margaritifera margaritifera (10.3897-zse.90.8231) Figure 3 (cropped).jpg",
-    "author": "Albano P, Bongiovanni B, D'Occhio P, Sabelli B (2014) Natural history museums as repositories of endangered diversity: the case of the United States Unionida in the Museo di Zoologia dell’Università d",
-    "licence": "CC BY 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Margaritifera_margaritifera_(10.3897-zse.90.8231)_Figure_3_(cropped).jpg",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Margaritifera_margaritifera_%2810.3897-zse.90.8231%29_Figure_3_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 1009,
-    "height": 1088
+    "file": "Group of Margaritifera margaritifera.jpg",
+    "author": "Joel Berglund",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Group_of_Margaritifera_margaritifera.jpg",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Group_of_Margaritifera_margaritifera.jpg/1280px-Group_of_Margaritifera_margaritifera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 2816,
+    "height": 2112
    },
    "ok": true,
-   "problems": []
+   "problems": [
+    "photo picked by hand"
+   ]
   },
   {
    "no": 485,

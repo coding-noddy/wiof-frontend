@@ -113,7 +113,12 @@ async function contactSheets(entries) {
     const dir = path.join(CACHE, e.slug);
     fs.mkdirSync(dir, { recursive: true });
     const src = path.join(dir, 'source');
-    if (await download(e.photo.thumbUrl, src)) { fetched++; await sleep(2000); }
+    // A different photo picked since the last run: drop the cached one.
+    const urlFile = path.join(dir, 'source.url');
+    const cachedUrl = fs.existsSync(urlFile) ? fs.readFileSync(urlFile, 'utf8') : null;
+    if (cachedUrl && cachedUrl !== e.photo.thumbUrl && fs.existsSync(src)) fs.unlinkSync(src);
+    if (await download(e.photo.thumbUrl, src)) { fetched++; fs.writeFileSync(urlFile, e.photo.thumbUrl); await sleep(2000); }
+    else if (!cachedUrl) fs.writeFileSync(urlFile, e.photo.thumbUrl);
     if (!fs.existsSync(path.join(dir, 'avatar.webp')) || fs.statSync(src).mtimeMs > fs.statSync(path.join(dir, 'avatar.webp')).mtimeMs) await makeImages(src, dir);
     if ((i + 1) % 25 === 0) console.log(`  images ${i + 1}/${entries.length} (${fetched} downloaded)`);
   }
