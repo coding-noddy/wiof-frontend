@@ -221,6 +221,8 @@ The app-store app, collecting more than one species, trading or choosing species
 | A4 | **"Still waiting" count for visitors.** On a shared buddy page: "482 buddies are still waiting for a member." | A true number that tells a visitor from WhatsApp there's one for them too, today. | pool count already in admin |
 | A5 | **Calmer on phones.** The speech bubble tucks itself away after the first line on small screens; a small dot on the portrait shows when it has something new. | On a phone the bubble covers a quarter of the screen (seen in the staging test). | companion component |
 
+**Status (2026-12-14):** the user approved A1, A2, A3 and A5, built as 9.9.0. **A4 is dropped** (user, 2026-12-14): no "still waiting" count.
+
 ### B. January
 
 | # | Idea | Why | Reuses |

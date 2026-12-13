@@ -4,7 +4,7 @@
  * Reads a species list (scripts/data/buddy-species-<name>.json) and, for each
  * species, looks up public open data:
  *   - Wikidata: the taxon, its rank, IUCN Red List status, photo (P18),
- *     English Wikipedia article and Hindi name;
+ *     English Wikipedia article (and its opening, for the buddy page) and Hindi name;
  *   - Wikimedia Commons: the photo's licence, author and source page.
  *
  * Writes scripts/data/buddy-catalogue-<date>.json for a person to review.
@@ -177,6 +177,46 @@ async function wikipediaPhotos(titles) {
   return out;
 }
 
+/**
+ * The opening of each English Wikipedia article, as plain text (CC BY-SA 4.0):
+ * shown on the buddy page with credit, so members read its story on WIOF.
+ * At most 20 per request (the API's limit for intro extracts).
+ */
+async function wikipediaIntros(titles) {
+  const out = {};
+  for (let i = 0; i < titles.length; i += 20) {
+    const batch = titles.slice(i, i + 20);
+    const j = await getJson(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&exintro=1&explaintext=1&exlimit=20&redirects=1&titles=${encodeURIComponent(batch.join('|'))}`);
+    const back = {};
+    for (const n of j.query.normalized || []) back[n.to] = n.from;
+    for (const r of j.query.redirects || []) back[r.to] = back[r.from] || r.from;
+    for (const pg of Object.values(j.query.pages || {})) {
+      const text = storyText(pg.extract || '');
+      if (text) out[back[pg.title] || pg.title] = { text, title: pg.title };
+    }
+    await sleep(500);
+  }
+  return out;
+}
+
+/** The intro, tidied: whole paragraphs up to about 700 characters, never cut mid-sentence. */
+function storyText(extract) {
+  const paras = extract.split(/\n+/).map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x.length > 40);
+  let text = '';
+  for (const para of paras) {
+    if (!text) text = para;
+    else if (text.length + para.length < 700) text += '\n\n' + para;
+    else break;
+  }
+  if (text.length > 900) {
+    const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+    text = '';
+    for (const sn of sentences) { if ((text + sn).length > 700 && text) break; text += sn; }
+    text = text.trim();
+  }
+  return text;
+}
+
 /** Why a Commons photo can't be used, or null if it can. */
 function photoProblem(photo, minSide = 400) {
   if (!photo) return 'photo not found on Commons';
@@ -286,6 +326,10 @@ async function commonsInfo(files) {
     photoFor[n] = first && !photoProblem(photos[first]) ? first : alt && !photoProblem(photos[alt]) ? alt : first || alt || null;
   }
 
+  // 3c. The opening of each Wikipedia article, for "Its story" on the buddy page.
+  const intros = await wikipediaIntros([...new Set(Object.values(chosen).filter((it) => it && it.wpTitle).map((it) => it.wpTitle))]);
+  const retrieved = new Date().toISOString().slice(0, 10);
+
   // 4. The review file.
   const slugs = new Set();
   const catalogue = list.map((s) => {
@@ -322,6 +366,15 @@ async function commonsInfo(files) {
       iucn,
       wikidataId: it ? it.qid : null,
       wikipediaUrl: it && it.wpTitle ? `https://en.wikipedia.org/wiki/${encodeURIComponent(it.wpTitle.replace(/ /g, '_'))}` : null,
+      story: it && it.wpTitle && intros[it.wpTitle] ? {
+        text: intros[it.wpTitle].text,
+        source: 'Wikipedia',
+        title: intros[it.wpTitle].title,
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(intros[it.wpTitle].title.replace(/ /g, '_'))}`,
+        licence: 'CC BY-SA 4.0',
+        licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        retrieved
+      } : null,
       photo: photo ? { file: photo.file, author: photo.author || (/public domain|cc0|^pd/i.test(photo.licence) ? 'Public domain' : null), licence: photo.licence, licenceUrl: photo.licenceUrl, sourceUrl: photo.sourceUrl, thumbUrl: photo.thumbUrl, width: photo.width, height: photo.height } : null,
       ok: !blocking,
       problems
@@ -334,7 +387,7 @@ async function commonsInfo(files) {
 
   const count = (f) => catalogue.filter(f).length;
   console.log(`Species: ${catalogue.length}  ready: ${count((c) => c.ok)}  need review: ${count((c) => !c.ok)}`);
-  console.log(`With IUCN status: ${count((c) => c.iucn)}  Hindi name: ${count((c) => c.commonNameHi)}  Wikipedia: ${count((c) => c.wikipediaUrl)}`);
+  console.log(`With IUCN status: ${count((c) => c.iucn)}  Hindi name: ${count((c) => c.commonNameHi)}  Wikipedia: ${count((c) => c.wikipediaUrl)}  Story: ${count((c) => c.story)}`);
   const byEl = {};
   for (const c of catalogue) byEl[c.element] = (byEl[c.element] || 0) + 1;
   console.log('By element:', JSON.stringify(byEl));

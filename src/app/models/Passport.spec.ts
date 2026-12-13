@@ -77,6 +77,13 @@ describe('Planet Passport stamps (v1)', () => {
     expect(progressFor({ type: 'action_weeks', target: 6 }, input)).toBe(5);
   });
 
+  it('shows the WIOF Buddy stamp as earned once the member has a buddy', () => {
+    const rule = { type: 'buddy_met', target: 1 } as StampDef['rule'];
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' } } })).toBe(1);
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [] } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe('Meet your WIOF Buddy');
+  });
+
   it('counts the five first steps, with chosen elements cleaned up', () => {
     const m = metrics({ qualityReads: 1, videosCompleted: 1, lastEqScore: 0, totalActionsCompleted: 1 });
     expect(firstStepsDone({ metrics: m, profile: { preferredElements: ['Water'], longestStreak: 0 } as any })).toBe(5);

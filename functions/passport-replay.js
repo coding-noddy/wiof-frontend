@@ -78,7 +78,7 @@ async function applyEvent(s, data, getBlog, isConversationVideo) {
 
 /**
  * @param {{id: string, data: object}[]} events the member's activity_log docs (any order)
- * @param {object} profile the member's users doc (preferredElements, longestStreak, onboarding)
+ * @param {object} profile the member's users doc (preferredElements, longestStreak, onboarding, buddy)
  * @param {object} currentMetrics the member's user_metrics now (after a recompute)
  * @param {(id: string) => Promise<object|null>} getBlog
  * @param {object[]} [catalogue]
@@ -115,10 +115,14 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
   }
 
   // Only what the member's trusted state earns now; streaks without a known date.
-  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0 } }, catalogue);
+  const hasBuddy = !!(p.buddy && p.buddy.slug);
+  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0, hasBuddy } }, catalogue);
+  // The buddy stamp's date is when the buddy was given (users.buddy.assignedAt).
+  const buddyAt = hasBuddy ? toMillis(p.buddy.assignedAt) : NaN;
   const result = new Map();
   for (const r of now.filter((x) => x.earned)) {
     const evidence = { rule: byId.get(r.id).rule.type, target: r.target, value: r.value };
+    if (evidence.rule === 'buddy_met' && Number.isFinite(buddyAt)) earned.set(r.id, { earnedAtMs: buddyAt, dateKnown: true });
     const found = earned.get(r.id);
     result.set(r.id, found ? { ...found, evidence } : { earnedAtMs: null, dateKnown: false, evidence });
   }

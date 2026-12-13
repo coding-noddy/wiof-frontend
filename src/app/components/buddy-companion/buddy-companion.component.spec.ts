@@ -1,0 +1,88 @@
+import { ComponentFixture, TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BuddyCompanionComponent } from './buddy-companion.component';
+import { BuddyService } from 'src/app/services/buddy.service';
+import { UserProfileService } from 'src/app/services/user-profile.service';
+import { ActivityService } from 'src/app/services/activity.service';
+import { PassportService } from 'src/app/services/passport.service';
+import { VoiceService } from 'src/app/services/voice.service';
+
+const kea = {
+  slug: 'kea', no: 239, commonName: 'Kea', scientificName: 'Nestor notabilis', group: 'Bird', element: 'air', wikidataId: 'Q1',
+  iucn: null, photo: { card: '', og: '', avatar: 'a.webp', author: 'A', licence: 'CC BY 4.0', sourceUrl: '' }, isActive: true, claimed: true
+};
+
+describe('BuddyCompanionComponent', () => {
+  let fixture: ComponentFixture<BuddyCompanionComponent>;
+  let component: BuddyCompanionComponent;
+  let router: { url: string; events: Subject<unknown>; navigate: jasmine.Spy };
+  let state$: BehaviorSubject<any>;
+
+  function setUp(phone: boolean) {
+    spyOn(window, 'matchMedia').and.returnValue({ matches: phone } as MediaQueryList);
+    localStorage.removeItem('wiof_buddy_minimised');
+    router = { url: '/home', events: new Subject(), navigate: jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true)) };
+    state$ = new BehaviorSubject<any>({
+      uid: 'u1', available: true, species: kea,
+      profile: { uid: 'u1', displayName: 'Ravi Kumar', currentStreak: 4, preferredElements: ['air'], onboarding: {} }
+    });
+    TestBed.configureTestingModule({
+      declarations: [BuddyCompanionComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        { provide: Router, useValue: router },
+        { provide: BuddyService, useValue: { state: state$, revealOpen$: new BehaviorSubject(false), openReveal$: new Subject() } },
+        { provide: UserProfileService, useValue: { resolveFirstName: () => 'Ravi' } },
+        { provide: ActivityService, useValue: { getActivityCounts: () => of({ qualityReads: 1, videosCompleted: 0, totalActionsCompleted: 0, actionsByElement: {} }) } },
+        { provide: PassportService, useValue: { stampDefs: () => of([]), stamps: () => of([]) } },
+        { provide: VoiceService, useValue: { getPublishedItems: () => of([]) } }
+      ]
+    });
+    fixture = TestBed.createComponent(BuddyCompanionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  afterEach(() => localStorage.removeItem('wiof_buddy_minimised'));
+
+  it('talks about what the member has really done, with somewhere to go', fakeAsync(() => {
+    setUp(false);
+    tick();
+    const texts = component.lines.map((l) => l.text);
+    expect(texts[0]).toBe("Hi Ravi! I'm your Kea. No one else on WIOF has me.");
+    expect(texts).toContain("Your next first step: watch a video. I'll be right here.");
+    expect(texts).toContain("You haven't tried an Air action yet. Birds like me would love that.");
+    expect(texts).toContain('4 days in a row on WIOF. I love seeing you here.');
+    const act = component.lines.find((l) => /Air action/.test(l.text))!;
+    component.follow(act);
+    expect(router.navigate).toHaveBeenCalledWith(['/element/air/take-action'], {});
+    component.ngOnDestroy();
+    discardPeriodicTasks();
+  }));
+
+  it('stays hidden away from the home page', fakeAsync(() => {
+    setUp(false);
+    router.events.next(new NavigationEnd(1, '/voice', '/voice'));
+    tick();
+    expect(component.mode).toBe('hidden');
+    component.ngOnDestroy();
+  }));
+
+  it('on a phone, tucks the bubble away by itself and brings the next line back on a tap', fakeAsync(() => {
+    setUp(true);
+    tick();
+    expect(component.tucked).toBeFalse();
+    tick(8000);
+    expect(component.tucked).toBeTrue();
+    expect(component.hasNews).toBeTrue();
+    const before = component.lineIndex;
+    component.portraitTap();
+    expect(component.tucked).toBeFalse();
+    expect(component.lineIndex).not.toBe(before);
+    expect(router.navigate).not.toHaveBeenCalled();
+    tick(8000);
+    component.ngOnDestroy();
+  }));
+});

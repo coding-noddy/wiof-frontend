@@ -1,21 +1,37 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { BuddySpecies, buddyMotion, companionLines } from 'src/app/models/Buddy';
-import { BuddyService } from 'src/app/services/buddy.service';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { catchError, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap, takeUntil } from 'rxjs/operators';
+import { BuddySpecies, CompanionContext, CompanionLine, buddyMotion, companionLines } from 'src/app/models/Buddy';
+import { firstSteps, showFirstSteps } from 'src/app/models/Journey';
+import { voicePublishedDate } from 'src/app/models/VoiceItem';
+import { ActivityService } from 'src/app/services/activity.service';
+import { BuddyService, BuddyState } from 'src/app/services/buddy.service';
+import { PassportService } from 'src/app/services/passport.service';
 import { UserProfileService } from 'src/app/services/user-profile.service';
+import { VoiceService } from 'src/app/services/voice.service';
 import { WELCOME_PATHS } from '../onboarding-overlay/onboarding-overlay.component';
 
 const MINIMISED_KEY = 'wiof_buddy_minimised';
 const LINE_EVERY_MS = 9000;
+/** On a phone the bubble tucks itself away after this long, leaving just the portrait. */
+const TUCK_AFTER_MS = 8000;
+/** A stamp or a Voice item counts as new for two weeks. */
+const NEW_FOR_MS = 14 * 24 * 60 * 60 * 1000;
+const PHONE = '(max-width: 600px)';
 
 /**
- * The member's buddy on the home page (docs/SPECIES_PROPOSAL.md §4a): a small
- * round portrait in the corner that moves the way its kind moves and says
- * something new now and then. Tapping it opens the buddy's page. It can be
- * tucked away to just the portrait. Before the reveal it is a "your buddy is
- * waiting" card that opens the reveal again.
+ * The member's buddy on the home page (docs/SPECIES_PROPOSAL.md §4a, §11): a
+ * small round portrait in the corner that moves the way its kind moves and
+ * talks about what the member has really been doing (models/Buddy.ts
+ * companionLines). Lines with somewhere to go get a button.
+ *
+ * Desktop: the bubble changes line every few seconds; "–" tucks the buddy away
+ * (remembered). Phone: the bubble shows one line, then tucks itself away so it
+ * doesn't cover the page; a dot on the portrait says there's more to hear, and
+ * tapping the portrait brings the next line.
+ *
+ * Before the reveal it is a "your buddy is waiting" card that opens the reveal.
  */
 @Component({
   selector: 'app-buddy-companion',
@@ -26,18 +42,31 @@ const LINE_EVERY_MS = 9000;
 export class BuddyCompanionComponent implements OnInit, OnDestroy {
   mode: 'hidden' | 'waiting' | 'buddy' = 'hidden';
   species: BuddySpecies | null = null;
-  lines: string[] = [];
+  lines: CompanionLine[] = [];
   lineIndex = 0;
   minimised = localStorage.getItem(MINIMISED_KEY) === '1';
+  /** Phone only: the bubble tucked away by itself (not remembered, unlike minimised). */
+  tucked = false;
   /** The bubble re-mounts per line so its entrance plays again. */
   lineKey = 0;
+  readonly phone = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(PHONE).matches;
 
   readonly motion = buddyMotion;
 
+  /** Lines already shown this visit (by text), for the phone's "something new" dot. */
+  private seen = new Set<string>();
   private destroy$ = new Subject<void>();
   private timer?: ReturnType<typeof setInterval>;
+  private tuckTimer?: ReturnType<typeof setTimeout>;
 
-  constructor(private buddies: BuddyService, private profiles: UserProfileService, private router: Router) {}
+  constructor(
+    private buddies: BuddyService,
+    private profiles: UserProfileService,
+    private activity: ActivityService,
+    private passport: PassportService,
+    private voice: VoiceService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     const onHome$ = this.router.events.pipe(
@@ -47,8 +76,14 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
       map((url) => WELCOME_PATHS.includes(url.split(/[?#]/)[0] || '/'))
     );
     combineLatest([onHome$, this.buddies.state, this.buddies.revealOpen$])
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(([onHome, state, revealOpen]) => {
+      .pipe(
+        switchMap(([onHome, state, revealOpen]) => {
+          if (!onHome || !state || !state.available || revealOpen || !state.species) return of({ onHome, state, revealOpen, ctx: null });
+          return this.context(state).pipe(map((ctx) => ({ onHome, state, revealOpen, ctx })));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(({ onHome, state, revealOpen, ctx }) => {
         if (!onHome || !state || !state.available || revealOpen) {
           this.mode = 'hidden';
           this.stopLines();
@@ -61,12 +96,18 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
           return;
         }
         const changed = this.species?.slug !== state.species.slug;
+        const lines = companionLines(state.species, ctx || { firstName: this.profiles.resolveFirstName(state.profile) });
+        const sameLines = !changed && lines.length === this.lines.length && lines.every((l, i) => l.text === this.lines[i].text);
         this.species = state.species;
         this.mode = 'buddy';
-        if (changed || !this.lines.length) {
-          this.lines = companionLines(state.species, this.profiles.resolveFirstName(state.profile));
-          this.lineIndex = 0;
+        if (!sameLines) {
+          // Keep the member's place when the lines only gain or lose a nudge.
+          const current = this.lines[this.lineIndex]?.text;
+          this.lines = lines;
+          const kept = current ? lines.findIndex((l) => l.text === current) : -1;
+          this.lineIndex = changed || kept < 0 ? 0 : kept;
         }
+        this.markSeen();
         this.startLines();
       });
   }
@@ -77,8 +118,35 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
     this.stopLines();
   }
 
+  get line(): CompanionLine | null {
+    return this.lines[this.lineIndex] || null;
+  }
+
+  /** Phone, tucked: a dot when a line not yet shown this visit is waiting. */
+  get hasNews(): boolean {
+    return this.lines.some((l) => !this.seen.has(l.text));
+  }
+
+  /** The portrait: on a tucked phone it brings the next line; otherwise it opens the buddy's page. */
+  portraitTap(): void {
+    if (this.minimised) {
+      this.toggleMinimised();
+    } else if (this.phone && this.tucked) {
+      this.tucked = false;
+      this.nextLine(true);
+    } else {
+      this.openPage();
+    }
+  }
+
   openPage(): void {
     if (this.species) void this.router.navigate(['/buddy', this.species.slug]);
+  }
+
+  /** The bubble's button. */
+  follow(line: CompanionLine): void {
+    if (!line.link) return;
+    void this.router.navigate([line.link], line.fragment ? { fragment: line.fragment } : {});
   }
 
   openReveal(): void {
@@ -88,17 +156,80 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
   toggleMinimised(): void {
     this.minimised = !this.minimised;
     localStorage.setItem(MINIMISED_KEY, this.minimised ? '1' : '0');
-    if (!this.minimised) this.nextLine();
+    if (!this.minimised) {
+      this.tucked = false;
+      this.nextLine(true);
+    }
   }
 
-  nextLine(): void {
+  /** The next line; on a phone, the next one not yet heard when there is one. */
+  nextLine(preferNew = false): void {
     if (!this.lines.length) return;
-    this.lineIndex = (this.lineIndex + 1) % this.lines.length;
+    const unseen = preferNew ? this.lines.findIndex((l, i) => i !== this.lineIndex && !this.seen.has(l.text)) : -1;
+    this.lineIndex = unseen >= 0 ? unseen : (this.lineIndex + 1) % this.lines.length;
     this.lineKey++;
+    this.markSeen();
+  }
+
+  /** What the home page knows about the member, for the buddy's nudges. */
+  private context(state: BuddyState): Observable<CompanionContext> {
+    const firstName = this.profiles.resolveFirstName(state.profile);
+    const metrics$ = this.activity.getActivityCounts(state.uid).pipe(catchError(() => of(null)), startWith(null));
+    const stamp$ = combineLatest([this.passport.stampDefs(), this.passport.stamps(state.uid)]).pipe(
+      map(([defs, records]) => {
+        const since = Date.now() - NEW_FOR_MS;
+        const newest = records
+          .filter((r) => r.earnedAt && r.earnedAt.getTime() >= since)
+          .sort((a, b) => b.earnedAt!.getTime() - a.earnedAt!.getTime())[0];
+        const def = newest ? defs.find((d) => d.id === newest.stampId) : null;
+        return def ? { name: def.name || def.title.join(' ') } : null;
+      }),
+      catchError(() => of(null)),
+      startWith(null)
+    );
+    const voice$ = this.voice.getPublishedItems().pipe(
+      map((items) => {
+        const item = items[0];
+        const at = item ? voicePublishedDate(item) : null;
+        return item?.id && at && at.getTime() >= Date.now() - NEW_FOR_MS ? { id: item.id, title: item.title, type: item.type } : null;
+      }),
+      catchError(() => of(null)),
+      startWith(null)
+    );
+    return combineLatest([metrics$, stamp$, voice$]).pipe(
+      map(([metrics, newStamp, newVoice]) => {
+        const steps = firstSteps(state.profile, metrics);
+        const next = metrics && showFirstSteps(state.profile, steps) ? steps.find((s) => !s.done) : null;
+        const species = state.species!;
+        return {
+          firstName,
+          nextStep: next ? { title: next.title, link: next.link, fragment: next.fragment } : null,
+          elementActions: metrics ? (metrics.actionsByElement || {})[species.element] || 0 : undefined,
+          streak: state.profile?.currentStreak || 0,
+          newStamp,
+          newVoice
+        };
+      }),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+  }
+
+  private markSeen(): void {
+    const line = this.line;
+    if (!line || this.minimised || (this.phone && this.tucked)) return;
+    this.seen.add(line.text);
+    if (this.phone) this.scheduleTuck();
+  }
+
+  private scheduleTuck(): void {
+    if (this.tuckTimer) clearTimeout(this.tuckTimer);
+    this.tuckTimer = setTimeout(() => (this.tucked = true), TUCK_AFTER_MS);
   }
 
   private startLines(): void {
-    if (this.timer) return;
+    // On a phone, lines change only when the member asks (the portrait or "More").
+    if (this.timer || this.phone) return;
     this.timer = setInterval(() => {
       if (!this.minimised && document.visibilityState === 'visible') this.nextLine();
     }, LINE_EVERY_MS);
@@ -107,5 +238,7 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
   private stopLines(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+    if (this.tuckTimer) clearTimeout(this.tuckTimer);
+    this.tuckTimer = undefined;
   }
 }

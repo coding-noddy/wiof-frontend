@@ -1,14 +1,23 @@
 @if (mode === 'buddy' && species) {
-  <aside class="companion" [class.is-min]="minimised" aria-label="Your WIOF Buddy">
-    @if (!minimised) {
+  <aside class="companion" [class.is-min]="minimised" [class.is-tucked]="phone && tucked" aria-label="Your WIOF Buddy">
+    @if (!minimised && !(phone && tucked) && line; as current) {
       @for (k of [lineKey]; track k) {
         <div class="bubble" aria-live="polite">
           <button class="bubble-close" type="button" (click)="toggleMinimised()" aria-label="Tuck your buddy away">
             <ion-icon aria-hidden="true" name="remove-outline"></ion-icon>
           </button>
           <p class="who">{{ species.commonName }}</p>
-          <p class="line">{{ lines[lineIndex] }}</p>
-          <button class="more" type="button" (click)="nextLine()">More <ion-icon aria-hidden="true" name="chatbubble-ellipses-outline"></ion-icon></button>
+          <p class="line">{{ current.text }}</p>
+          <div class="bubble-actions">
+            @if (current.link) {
+              <button class="go" type="button" (click)="follow(current)">
+                {{ current.linkLabel || 'Go' }} <ion-icon aria-hidden="true" name="arrow-forward-outline"></ion-icon>
+              </button>
+            }
+            @if (lines.length > 1) {
+              <button class="more" type="button" (click)="nextLine(phone)">More <ion-icon aria-hidden="true" name="chatbubble-ellipses-outline"></ion-icon></button>
+            }
+          </div>
         </div>
       }
     }
@@ -16,8 +25,9 @@
       class="portrait"
       type="button"
       [ngClass]="'motion-' + motion(species.group)"
-      (click)="minimised ? toggleMinimised() : openPage()"
-      [attr.aria-label]="minimised ? 'Show your buddy, the ' + species.commonName : 'Visit your buddy, the ' + species.commonName"
+      [class.has-news]="phone && tucked && !minimised && hasNews"
+      (click)="portraitTap()"
+      [attr.aria-label]="minimised || (phone && tucked) ? 'Hear from your buddy, the ' + species.commonName : 'Visit your buddy, the ' + species.commonName"
       >
       <img [src]="species.photo.avatar" alt="" width="256" height="256" />
     </button>

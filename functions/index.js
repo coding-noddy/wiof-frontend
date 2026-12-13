@@ -957,7 +957,7 @@ exports.passportStampStats = functions
       const profiles = new Map(usersSnap.docs.map((u) => [u.id, u.data()]));
       wouldEarn = metricsSnap.docs.filter((m) => {
         const p = profiles.get(m.id) || {};
-        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [] } }) >= clean.rule.target;
+        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [], hasBuddy: !!(p.buddy && p.buddy.slug) } }) >= clean.rule.target;
       }).length;
     }
     return { earned, wouldEarn };

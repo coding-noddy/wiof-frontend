@@ -25,6 +25,8 @@ export interface BuddySpecies {
   iucn?: { code: IucnCode; label: string; asOf?: string | null; source: string } | null;
   wikidataId: string;
   wikipediaUrl?: string | null;
+  /** The opening of its English Wikipedia article (CC BY-SA 4.0), saved at import and shown with credit. */
+  story?: BuddyStory | null;
   photo: {
     card: string;
     og: string;
@@ -36,6 +38,23 @@ export interface BuddySpecies {
   };
   isActive: boolean;
   claimed: boolean;
+}
+
+export interface BuddyStory {
+  /** Plain text; paragraphs separated by a blank line. */
+  text: string;
+  source: string;
+  title: string;
+  url: string;
+  licence: string;
+  licenceUrl: string;
+  /** YYYY-MM-DD, when it was read from Wikipedia. */
+  retrieved: string;
+}
+
+/** A story's paragraphs, for the page. */
+export function storyParagraphs(story: Pick<BuddyStory, 'text'> | null | undefined): string[] {
+  return String(story?.text || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 }
 
 /** What assignBuddy (functions/buddy.js) answers. */
@@ -82,10 +101,11 @@ export function groupNoun(group: BuddyGroup | string): string {
 }
 
 /** Ways to take care of a buddy's kind: honest, small, and linked to real pages. */
-export function careIdeas(s: Pick<BuddySpecies, 'commonName' | 'element' | 'wikipediaUrl'>): { icon: string; title: string; text: string; link?: string; external?: boolean }[] {
+export function careIdeas(s: Pick<BuddySpecies, 'commonName' | 'element' | 'wikipediaUrl' | 'story'>): { icon: string; title: string; text: string; link?: string; external?: boolean }[] {
   const element = ELEMENT_NAME[s.element];
   const ideas: { icon: string; title: string; text: string; link?: string; external?: boolean }[] = [];
-  if (s.wikipediaUrl) {
+  // With its story on the page, the card would only repeat it.
+  if (s.wikipediaUrl && !s.story) {
     ideas.push({ icon: 'book-outline', title: 'Learn its story', text: `Where it lives, what it eats and what threatens it.`, link: s.wikipediaUrl, external: true });
   }
   ideas.push({ icon: 'leaf-outline', title: `Do one ${element} action`, text: `Small things that help the places its kind needs.`, link: `/element/${s.element}/take-action` });
@@ -93,18 +113,71 @@ export function careIdeas(s: Pick<BuddySpecies, 'commonName' | 'element' | 'wiki
   return ideas;
 }
 
-/** What the buddy says on the home page, in turn. Never claims more than is true. */
-export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'element' | 'iucn'>, firstName: string): string[] {
+/** One thing the buddy says, with somewhere to go if there is one. */
+export interface CompanionLine {
+  text: string;
+  /** A router link, and its fragment, for the bubble's button. */
+  link?: string;
+  fragment?: string;
+  linkLabel?: string;
+  /** A nudge about the member's own progress (shown first; on phones it earns the "something new" dot). */
+  nudge?: boolean;
+}
+
+/** What the member has been doing, as far as the home page already knows. Anything unknown is left out. */
+export interface CompanionContext {
+  firstName: string;
+  /** The next unfinished first step, while the first-steps checklist is showing. */
+  nextStep?: { title: string; link: string; fragment?: string } | null;
+  /** Actions done in the buddy's element (user_metrics.actionsByElement); undefined while unknown. */
+  elementActions?: number;
+  /** Days in a row on WIOF (users.currentStreak). */
+  streak?: number;
+  /** The newest Passport stamp, if earned in the last two weeks. */
+  newStamp?: { name: string } | null;
+  /** The newest Voice item, if published in the last two weeks. */
+  newVoice?: { id: string; title: string; type: 'post' | 'petition' } | null;
+}
+
+/** "Birds like me", "Fish like me"… */
+const KIND_PLURAL: Record<string, string> = { Mammal: 'Mammals', Bird: 'Birds', Reptile: 'Reptiles', Amphibian: 'Amphibians', Fish: 'Fish', Invertebrate: 'Little creatures' };
+
+/** "an Air action", "a Water action". */
+const anElement = (name: string) => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`;
+
+/**
+ * What the buddy says on the home page, in turn: a hello, then nudges from the
+ * member's real progress (the next first step, an action in its element, a new
+ * stamp, the streak, something new on Voice), then facts about its kind.
+ * Every line is true; none claims the member saves or affects the animal.
+ */
+export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'element' | 'iucn' | 'slug'>, ctx: CompanionContext): CompanionLine[] {
   const element = ELEMENT_NAME[s.element];
-  const hi = firstName ? `Hi ${firstName}!` : 'Hi!';
-  const lines = [
-    `${hi} I'm your ${s.commonName}. No one else on WIOF has me.`,
-    `Tried an ${element} action yet? Small steps help my kind.`,
-    `Tap me to see my page and the ways to take care of me.`,
-    `Share me with a friend and they can meet their own buddy.`
-  ];
-  if (s.iucn && IUCN_INFO[s.iucn.code]) {
-    lines.splice(1, 0, `On the IUCN Red List my kind is "${IUCN_INFO[s.iucn.code].label}". ${IUCN_INFO[s.iucn.code].plain}`);
+  const hi = ctx.firstName ? `Hi ${ctx.firstName}!` : 'Hi!';
+  const lines: CompanionLine[] = [{ text: `${hi} I'm your ${s.commonName}. No one else on WIOF has me.` }];
+
+  if (ctx.nextStep) {
+    lines.push({ text: `Your next first step: ${ctx.nextStep.title.toLowerCase()}. I'll be right here.`, link: ctx.nextStep.link, fragment: ctx.nextStep.fragment, linkLabel: "Let's go", nudge: true });
   }
+  const actions = ctx.elementActions;
+  if (actions === 0) {
+    lines.push({ text: `You haven't tried ${anElement(element)} action yet. ${KIND_PLURAL[s.group] || 'Animals'} like me would love that.`, link: `/element/${s.element}/take-action`, linkLabel: 'Find one', nudge: true });
+  } else if (typeof actions === 'number' && actions > 0) {
+    lines.push({ text: `You've done ${actions} ${element} action${actions === 1 ? '' : 's'}. Shall we find another?`, link: `/element/${s.element}/take-action`, linkLabel: 'Show me', nudge: true });
+  }
+  if (ctx.newStamp) {
+    lines.push({ text: `New in your Planet Passport: the ${ctx.newStamp.name} stamp. Let's go and look!`, link: '/passport', linkLabel: 'Open Passport', nudge: true });
+  }
+  if ((ctx.streak || 0) >= 2) {
+    lines.push({ text: `${ctx.streak} days in a row on WIOF. I love seeing you here.`, nudge: true });
+  }
+  if (ctx.newVoice) {
+    lines.push({ text: `New on Voice: "${ctx.newVoice.title}"`, link: `/voice/${ctx.newVoice.id}`, linkLabel: ctx.newVoice.type === 'petition' ? 'See the petition' : 'Read it', nudge: true });
+  }
+
+  if (s.iucn && IUCN_INFO[s.iucn.code]) {
+    lines.push({ text: `On the IUCN Red List my kind is "${IUCN_INFO[s.iucn.code].label}". ${IUCN_INFO[s.iucn.code].plain}`, link: `/buddy/${s.slug}`, linkLabel: 'My page' });
+  }
+  lines.push({ text: 'Share me with a friend, and they can meet a buddy of their own.', link: `/buddy/${s.slug}`, linkLabel: 'Share me' });
   return lines;
 }

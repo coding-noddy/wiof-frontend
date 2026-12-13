@@ -21,6 +21,7 @@
  *   node scripts/add-buddy-species.js --project staging scripts/data/buddy-catalogue-2026-12-13.json --apply
  *   ... --only 4,121          just these list numbers
  *   ... --sheets              also write contact sheets (scripts/.cache/buddy/sheets/) to check the photos by eye
+ *   ... --facts-only          refresh the words (names, status, story) of species already imported; photos untouched
  */
 const path = require('path');
 const fs = require('fs');
@@ -39,12 +40,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const sheets = args.includes('--sheets');
+const factsOnly = args.includes('--facts-only');
 const projectName = args.includes('--project') ? args[args.indexOf('--project') + 1] : null;
 const project = PROJECTS[projectName];
 const file = args.find((a, i) => a.endsWith('.json') && args[i - 1] !== '--project');
 const only = args.includes('--only') ? new Set(args[args.indexOf('--only') + 1].split(',').map(Number)) : null;
 if (!project || !file) {
-  console.error('Usage: node scripts/add-buddy-species.js --project staging|prod <buddy-catalogue.json> [--only 1,2] [--sheets] [--apply]');
+  console.error('Usage: node scripts/add-buddy-species.js --project staging|prod <buddy-catalogue.json> [--only 1,2] [--sheets] [--facts-only] [--apply]');
   process.exit(1);
 }
 
@@ -106,23 +108,25 @@ async function contactSheets(entries) {
   const entries = catalogue.filter((c) => c.ok && c.photo && (!only || only.has(c.no)));
   console.log(`${apply ? 'APPLY' : 'DRY RUN'} on ${projectName}: ${entries.length} species (${catalogue.length - catalogue.filter((c) => c.ok).length} not ok, skipped)`);
 
-  // 1–2. Download and resize (both modes).
-  fs.mkdirSync(CACHE, { recursive: true });
-  let fetched = 0;
-  for (const [i, e] of entries.entries()) {
-    const dir = path.join(CACHE, e.slug);
-    fs.mkdirSync(dir, { recursive: true });
-    const src = path.join(dir, 'source');
-    // A different photo picked since the last run: drop the cached one.
-    const urlFile = path.join(dir, 'source.url');
-    const cachedUrl = fs.existsSync(urlFile) ? fs.readFileSync(urlFile, 'utf8') : null;
-    if (cachedUrl && cachedUrl !== e.photo.thumbUrl && fs.existsSync(src)) fs.unlinkSync(src);
-    if (await download(e.photo.thumbUrl, src)) { fetched++; fs.writeFileSync(urlFile, e.photo.thumbUrl); await sleep(2000); }
-    else if (!cachedUrl) fs.writeFileSync(urlFile, e.photo.thumbUrl);
-    if (!fs.existsSync(path.join(dir, 'avatar.webp')) || fs.statSync(src).mtimeMs > fs.statSync(path.join(dir, 'avatar.webp')).mtimeMs) await makeImages(src, dir);
-    if ((i + 1) % 25 === 0) console.log(`  images ${i + 1}/${entries.length} (${fetched} downloaded)`);
+  // 1–2. Download and resize (both modes; not needed when only the words change).
+  if (!factsOnly) {
+    fs.mkdirSync(CACHE, { recursive: true });
+    let fetched = 0;
+    for (const [i, e] of entries.entries()) {
+      const dir = path.join(CACHE, e.slug);
+      fs.mkdirSync(dir, { recursive: true });
+      const src = path.join(dir, 'source');
+      // A different photo picked since the last run: drop the cached one.
+      const urlFile = path.join(dir, 'source.url');
+      const cachedUrl = fs.existsSync(urlFile) ? fs.readFileSync(urlFile, 'utf8') : null;
+      if (cachedUrl && cachedUrl !== e.photo.thumbUrl && fs.existsSync(src)) fs.unlinkSync(src);
+      if (await download(e.photo.thumbUrl, src)) { fetched++; fs.writeFileSync(urlFile, e.photo.thumbUrl); await sleep(2000); }
+      else if (!cachedUrl) fs.writeFileSync(urlFile, e.photo.thumbUrl);
+      if (!fs.existsSync(path.join(dir, 'avatar.webp')) || fs.statSync(src).mtimeMs > fs.statSync(path.join(dir, 'avatar.webp')).mtimeMs) await makeImages(src, dir);
+      if ((i + 1) % 25 === 0) console.log(`  images ${i + 1}/${entries.length} (${fetched} downloaded)`);
+    }
+    console.log(`Images ready: ${entries.length} (${fetched} downloaded now, the rest from the cache)`);
   }
-  console.log(`Images ready: ${entries.length} (${fetched} downloaded now, the rest from the cache)`);
   if (sheets) await contactSheets(entries);
 
   if (!apply) {
@@ -144,16 +148,18 @@ async function contactSheets(entries) {
     return url(objectPath, token);
   }
 
-  let created = 0, updated = 0;
+  let created = 0, updated = 0, skipped = 0;
   for (const [i, e] of entries.entries()) {
     const dir = path.join(CACHE, e.slug);
     const base = `buddy-species/${e.slug}`;
-    const images = {
+    const ref = db.collection('buddy_species').doc(e.slug);
+    // --facts-only: refresh the words of species already imported, keeping their photos.
+    if (factsOnly && !(await ref.get()).exists) { skipped++; continue; }
+    const images = factsOnly ? null : {
       card: await upload(path.join(dir, 'card.webp'), `${base}/card.webp`, 'image/webp'),
       og: await upload(path.join(dir, 'og.jpg'), `${base}/og.jpg`, 'image/jpeg'),
       avatar: await upload(path.join(dir, 'avatar.webp'), `${base}/avatar.webp`, 'image/webp')
     };
-    const ref = db.collection('buddy_species').doc(e.slug);
     const facts = {
       slug: e.slug,
       no: e.no,
@@ -167,10 +173,16 @@ async function contactSheets(entries) {
       iucn: e.iucn ? { code: e.iucn.code, label: e.iucn.label, asOf: e.iucn.asOf || null, source: 'Wikidata' } : null,
       wikidataId: e.wikidataId,
       wikipediaUrl: e.wikipediaUrl || null,
-      photo: {
-        card: images.card, og: images.og, avatar: images.avatar,
-        author: e.photo.author, licence: e.photo.licence, licenceUrl: e.photo.licenceUrl || null, sourceUrl: e.photo.sourceUrl
-      },
+      story: e.story ? {
+        text: e.story.text, source: e.story.source, title: e.story.title, url: e.story.url,
+        licence: e.story.licence, licenceUrl: e.story.licenceUrl, retrieved: e.story.retrieved
+      } : null,
+      ...(images ? {
+        photo: {
+          card: images.card, og: images.og, avatar: images.avatar,
+          author: e.photo.author, licence: e.photo.licence, licenceUrl: e.photo.licenceUrl || null, sourceUrl: e.photo.sourceUrl
+        }
+      } : {}),
       factsCheckedAt: admin.firestore.Timestamp.fromDate(new Date(JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')).builtAt)),
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     };
@@ -186,5 +198,5 @@ async function contactSheets(entries) {
     });
     if ((i + 1) % 25 === 0) console.log(`  written ${i + 1}/${entries.length}`);
   }
-  console.log(`Done: ${created} added, ${updated} refreshed.`);
+  console.log(`Done: ${created} added, ${updated} refreshed${factsOnly ? `, ${skipped} not imported yet (skipped)` : ''}.`);
 })().catch((e) => { console.error(e); process.exit(1); });

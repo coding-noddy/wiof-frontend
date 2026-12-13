@@ -39,6 +39,15 @@ describe('passport catalogue', () => {
     assert.equal(byId('three-seeds').name, 'Three Seeds');
     assert.equal(byId('energy-guardian').name, 'Sun Keeper');
     assert.equal(byId('water-guardian').hint, 'Take a Water action on 5 different days');
+    assert.deepEqual(byId('wiof-buddy').rule, { type: 'buddy_met', target: 1 });
+    assert.equal(byId('wiof-buddy').family, 'travel');
+  });
+
+  it('the WIOF Buddy stamp counts only a buddy the server gave', () => {
+    assert.equal(progressFor({ type: 'buddy_met', target: 1 }, { metrics: {}, profile: { hasBuddy: true } }), 1);
+    assert.equal(progressFor({ type: 'buddy_met', target: 1 }, { metrics: {}, profile: {} }), 0);
+    assert.ok(!earnedIds({ metrics: {}, profile: {} }).includes('wiof-buddy'));
+    assert.ok(earnedIds({ metrics: {}, profile: { hasBuddy: true } }).includes('wiof-buddy'));
   });
 
   it('every milestone polygon has as many corners as it counts', () => {

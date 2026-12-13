@@ -41,7 +41,7 @@ async function loadState(db, uid) {
   const profile = profileSnap.exists ? profileSnap.data() : {};
   return {
     metrics: metricsSnap.exists ? metricsSnap.data() : {},
-    profile: { longestStreak: profile.longestStreak || 0, preferredElements: profile.preferredElements || [] }
+    profile: { longestStreak: profile.longestStreak || 0, preferredElements: profile.preferredElements || [], hasBuddy: !!(profile.buddy && profile.buddy.slug) }
   };
 }
 
@@ -87,7 +87,7 @@ function shouldEvaluateMetricsWrite(before, after) {
 /** Whether a users/{uid} write changed anything the rules read (most profile writes are lastLogin). */
 function shouldEvaluateProfileWrite(before, after) {
   if (!after) return false;
-  const pick = (p) => JSON.stringify([p ? p.longestStreak || 0 : 0, p ? p.preferredElements || [] : []]);
+  const pick = (p) => JSON.stringify([p ? p.longestStreak || 0 : 0, p ? p.preferredElements || [] : [], !!(p && p.buddy && p.buddy.slug)]);
   return pick(before) !== pick(after);
 }
 

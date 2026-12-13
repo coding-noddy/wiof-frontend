@@ -9,7 +9,8 @@ import {
   buddyMotion,
   buddyShareText,
   careIdeas,
-  groupNoun
+  groupNoun,
+  storyParagraphs
 } from 'src/app/models/Buddy';
 import { AnalyticsService } from 'src/app/services/analytics.service';
 import { AuthService } from 'src/app/services/auth.service';
@@ -55,6 +56,7 @@ export class BuddyPage implements OnInit {
   readonly motion = buddyMotion;
   readonly groupNoun = groupNoun;
   readonly careIdeas = careIdeas;
+  readonly storyParagraphs = storyParagraphs;
 
   constructor(
     private route: ActivatedRoute,

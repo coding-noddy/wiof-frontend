@@ -35,6 +35,47 @@
 }
 
 .is-min .portrait { width: 58px; height: 58px; }
+.is-tucked .portrait { width: 64px; height: 64px; }
+
+// Phone, tucked away: a soft marigold ring says the buddy has something new to say.
+.portrait.has-news {
+  box-shadow: 0 0 0 3px var(--wiof-marigold), 0 6px 18px rgba(43, 36, 32, 0.25);
+  animation: arrive 700ms cubic-bezier(.2, .9, .3, 1.3), news-ring 2.4s ease-in-out 700ms infinite;
+}
+
+@keyframes news-ring {
+  0%, 100% { box-shadow: 0 0 0 3px var(--wiof-marigold), 0 6px 18px rgba(43, 36, 32, 0.25); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 194, 111, 0.4), 0 6px 18px rgba(43, 36, 32, 0.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait.has-news { animation: none; }
+}
+
+.bubble-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--wiof-teal-shade-20);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover { background: var(--wiof-teal-shade-40); }
+  &:focus-visible { outline: 2px solid var(--wiof-marigold-shade-20); outline-offset: 2px; }
+}
 
 .bubble {
   position: relative;
@@ -83,7 +124,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  margin-top: 0.4rem;
   padding: 0.15rem 0;
   border: none;
   background: none;

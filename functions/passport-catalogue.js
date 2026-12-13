@@ -13,7 +13,7 @@
 /** Bumped when the meaning of a rule type changes (passport.js). */
 const RULES_VERSION = 1;
 /** Bumped whenever this file changes. */
-const CATALOGUE_VERSION = 6; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row
+const CATALOGUE_VERSION = 7; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy
 
 const ELEMENTS = [
   { slug: 'air', name: 'Air' },
@@ -38,6 +38,8 @@ const RULE_TYPES = new Set([
   'different_actions', 'elements_acted', 'element_action_days', 'action_weeks', 'visit_streak',
   // Consistency (catalogue 6): the longest run of weeks, or months, in a row with any action (passport.js ladderAfter).
   'weeks_in_a_row', 'months_in_a_row',
+  // WIOF Buddy (catalogue 7): the member has met their buddy (users.buddy, set only by assignBuddy).
+  'buddy_met',
   // Admin → Passport: one particular action, done N times (user_metrics.actionCompletions).
   'specific_action'
 ]);
@@ -68,7 +70,7 @@ const FAMILY_SHAPES = {
 };
 
 /** Highest target a rule can reach (undefined: no limit). */
-const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, elements_acted: ELEMENTS.length };
+const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, buddy_met: 1, elements_acted: ELEMENTS.length };
 
 const GUARDIAN = {
   air: ['Clean Air', 'Guardian'],
@@ -227,6 +229,11 @@ function buildCatalogue() {
     add({ id: mid, family: 'milestone', shape, ink: INK.earth, title: mtitle, caption: 'EVERY MONTH', meaning: mmeaning, unit: 'months',
       hint: `Take an action every month, ${n} months in a row`, rule: { type: 'months_in_a_row', target: n } });
   }
+
+  // Catalogue 7: WIOF Buddy. Added last so every earlier stamp keeps its order.
+  add({ id: 'wiof-buddy', family: 'travel', shape: 'oval', ink: INK.earth, title: ['WIOF', 'Buddy'], caption: 'ONE FAMILY',
+    meaning: 'You met your WIOF Buddy: an animal or bird in your care, and no one else on WIOF has it.', unit: 'buddy',
+    hint: 'Meet your WIOF Buddy', rule: { type: 'buddy_met', target: 1 } });
 
   return stamps;
 }

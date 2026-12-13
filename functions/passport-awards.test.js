@@ -100,6 +100,13 @@ describe('awardStamps', () => {
     assert.deepEqual((await awardStamps(db, 'alice', { FieldValue })).awarded, ['seven-sunrises']);
   });
 
+  it('awards the WIOF Buddy stamp once the server has given the member a buddy', async () => {
+    const db = fakeDb({ user_metrics: { alice: {} }, users: { alice: { buddy: { slug: 'indian-pangolin' } } } });
+    assert.deepEqual((await awardStamps(db, 'alice', { FieldValue })).awarded, ['wiof-buddy']);
+    const none = fakeDb({ user_metrics: { bob: {} }, users: { bob: { buddy: { slug: '' } } } });
+    assert.deepEqual((await awardStamps(none, 'bob', { FieldValue })).awarded, []);
+  });
+
   it('does nothing without a uid or with no data', async () => {
     assert.deepEqual(await awardStamps(fakeDb(), '', { FieldValue }), { awarded: [], issued: false });
     assert.deepEqual(await awardStamps(fakeDb(), 'nobody', { FieldValue }), { awarded: [], issued: false });
@@ -122,5 +129,7 @@ describe('which writes are evaluated', () => {
     assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3 }, { longestStreak: 4 }), true);
     assert.equal(shouldEvaluateProfileWrite({ preferredElements: [] }, { preferredElements: ['air'] }), true);
     assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3 }, null), false);
+    assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3 }, { longestStreak: 3, buddy: { slug: 'kea' } }), true);
+    assert.equal(shouldEvaluateProfileWrite({ buddy: { slug: 'kea' } }, { buddy: { slug: 'kea' }, passportPhoto: 'buddy' }), false);
   });
 });

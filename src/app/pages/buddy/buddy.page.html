@@ -114,6 +114,21 @@
           </div>
         </div>
 
+        @if (view.species.story; as story) {
+          <section class="story" aria-labelledby="story-title">
+            <h2 id="story-title">{{ view.mine ? 'Get to know your buddy' : 'Its story' }}</h2>
+            @for (para of storyParagraphs(story); track $index) {
+              <p>{{ para }}</p>
+            }
+            <p class="source">
+              From the Wikipedia article
+              <a [href]="story.url" target="_blank" rel="noopener">"{{ story.title }}"</a>,
+              under <a [href]="story.licenceUrl" target="_blank" rel="noopener">{{ story.licence }}</a>.
+              <a class="read-more" [href]="story.url" target="_blank" rel="noopener">Read more on Wikipedia <ion-icon aria-hidden="true" name="open-outline"></ion-icon></a>
+            </p>
+          </section>
+        }
+
         @if (view.species.iucn && iucnInfo[view.species.iucn.code]) {
           <section class="status tone-{{ iucnInfo[view.species.iucn.code].tone }}" aria-labelledby="status-title">
             <h2 id="status-title">How its kind is doing</h2>

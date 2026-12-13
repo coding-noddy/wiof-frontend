@@ -52,6 +52,15 @@ describe('replayEarnedDates', () => {
     assert.deepEqual(result.get('good-watch').dateKnown, false);
   });
 
+  it('dates the WIOF Buddy stamp when the buddy was given', async () => {
+    const profile = { buddy: { slug: 'kea', assignedAt: at('2027-01-01T05:00:00Z') } };
+    const result = await replayEarnedDates([], profile, {}, getBlog);
+    assert.deepEqual(result.get('wiof-buddy'), {
+      earnedAtMs: ms('2027-01-01T05:00:00Z'), dateKnown: true, evidence: { rule: 'buddy_met', target: 1, value: 1 }
+    });
+    assert.equal((await replayEarnedDates([], {}, {}, getBlog)).has('wiof-buddy'), false);
+  });
+
   it('dates element stamps from per-element reads and visits', async () => {
     const reads = ['w1', 'w2', 'w3', 'w4', 'w5'].map((id, i) => ev('blog_read_complete', `2026-09-0${i + 1}T10:00:00Z`, { contentId: id }));
     const visit = ev('element_visit', '2026-08-30T10:00:00Z', { element: 'water' });

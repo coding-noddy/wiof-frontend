@@ -7,6 +7,23 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.9.0] - 2026-12-14
+
+Hosting and Cloud Functions (the Passport award triggers read the buddy). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) so the new stamp shows in the booklet, then `scripts/add-buddy-species.js --facts-only` with the new catalogue so species pages get their story. Review: `docs/SPECIES_PROPOSAL.md` §11.
+
+### Added
+- **WIOF Buddy stamp (Planet Passport):** meeting your buddy earns the "WIOF Buddy" travel stamp (rule `buddy_met`, catalogue 7). It is awarded by the existing profile trigger when the server gives the member a buddy, dated from `users.buddy.assignedAt` by the backfill, and admins can use the rule in Admin → Passport. Added last in the catalogue, so no other stamp moves; the journey pages still hold at most 4 stamps each.
+- **The buddy knows what you've done:** the home-page buddy now talks about the member's real progress, most useful first: their next first step, an action in its element (or how many they've done), a stamp earned in the last two weeks, their visit streak, and something new on Voice. Lines with somewhere to go get a button ("Let's go", "Find one", "Open Passport", "Read it").
+- **Its story on WIOF:** each buddy page shows the opening of the species' Wikipedia article (CC BY-SA 4.0, credited, with "Read more on Wikipedia"), so people read about their buddy without leaving the site. Saved at import (`buddy_species.story`); the "Learn its story" card now shows only for a species without one.
+
+### Changed
+- **Calmer on phones:** the buddy's speech bubble shows one line, then tucks itself away after a few seconds so it doesn't cover the page. A soft marigold ring on the portrait says it has something new; tapping the portrait brings the next line. Lines no longer change by themselves on phones.
+- `scripts/build-buddy-catalogue.js` also saves each species' Wikipedia opening; `scripts/add-buddy-species.js --facts-only` refreshes names, status and story without touching photos.
+
+### Fixed
+- The buddy said "Tried an Water action yet?"; it now says "a Water action".
+- The buddy page's breadcrumb had no style; it now matches the Passport's (also on 9.8.0 staging).
+
 ## [9.8.0] - 2026-12-13
 
 Hosting, Cloud Functions (`assignBuddy`, `releaseBuddyOnUserDelete`, `socialMetaTags`), Firestore rules and indexes, and a Storage CORS setting. Needs `-Backend`. Proposal: `docs/SPECIES_PROPOSAL.md`.
