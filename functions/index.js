@@ -1054,7 +1054,7 @@ exports.saveBuddyStory = functions
   .region(REGION)
   .runWith(APP_CHECK)
   .https.onCall(withErrorLogging('saveBuddyStory', async (data, context) => {
-    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in to write your buddy's story.');
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', "Sign in to write your buddy's story.");
     try {
       return await saveStory(db, context.auth.uid, data, { FieldValue: admin.firestore.FieldValue });
     } catch (error) {
