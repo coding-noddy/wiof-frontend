@@ -2,16 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, combineLatest, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap, take, tap } from 'rxjs/operators';
-import {
-  BuddySpecies,
-  ELEMENT_NAME,
-  IUCN_INFO,
-  buddyMotion,
-  buddyShareText,
-  careIdeas,
-  groupNoun,
-  storyParagraphs
-} from 'src/app/models/Buddy';
+import { BuddySpecies, ELEMENT_NAME, IUCN_INFO, buddyMotion, buddyShareText, careIdeas, daysTogether, groupNoun, storyParagraphs } from 'src/app/models/Buddy';
 import { AnalyticsService } from 'src/app/services/analytics.service';
 import { AuthService } from 'src/app/services/auth.service';
 import { BuddyService, BuddyState } from 'src/app/services/buddy.service';
@@ -31,6 +22,8 @@ interface BuddyView {
   ownSlug: string | null;
   /** Members can get one now (open, or an admin trying it). */
   available: boolean;
+  /** For its member: "since 14 December 2026", and whole days together. */
+  since: { date: string; days: number } | null;
 }
 
 /**
@@ -96,7 +89,10 @@ export class BuddyPage implements OnInit {
     const ownSlug = state?.species?.slug || null;
     const mine = !!ownSlug && ownSlug === species.slug;
     const visitor: BuddyView['visitor'] = !state ? 'guest' : mine ? 'owner' : ownSlug ? 'member-with' : 'member-without';
-    return { species, mine, visitor, ownSlug, available: !!state?.available };
+    const at = mine ? state?.profile?.buddy?.assignedAt?.toDate?.() : null;
+    const days = at ? daysTogether(at) : undefined;
+    const since = at && days !== undefined ? { date: at.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), days } : null;
+    return { species, mine, visitor, ownSlug, available: !!state?.available, since };
   }
 
   /** "As of 4 January 2023", from the Wikidata reference date. */

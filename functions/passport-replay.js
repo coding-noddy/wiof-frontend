@@ -87,7 +87,9 @@ async function applyEvent(s, data, getBlog, isConversationVideo) {
  */
 async function replayEarnedDates(events, profile, currentMetrics, getBlog, catalogue = CATALOGUE, isConversationVideo = null) {
   const p = profile || {};
-  const replayProfile = { preferredElements: p.preferredElements || [], longestStreak: 0 };
+  const hasBuddy = !!(p.buddy && p.buddy.slug);
+  const buddyElement = hasBuddy ? p.buddy.element || null : null;
+  const replayProfile = { preferredElements: p.preferredElements || [], longestStreak: 0, hasBuddy, buddyElement };
   const byId = new Map(catalogue.map((s) => [s.id, s]));
   const earned = new Map();
   const state = emptyState();
@@ -99,7 +101,8 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
   for (const { data } of accepted) {
     if (!(await applyEvent(state, data, getBlog, isConversationVideo))) continue;
     for (const r of evaluate({ metrics: metricsOf(state), profile: replayProfile }, catalogue)) {
-      if (r.earned && !earned.has(r.id) && byId.get(r.id).rule.type !== STREAK_RULE) {
+      // Streaks have no date in history; the buddy stamp is dated by the reveal (below).
+      if (r.earned && !earned.has(r.id) && byId.get(r.id).rule.type !== STREAK_RULE && byId.get(r.id).rule.type !== 'buddy_met') {
         earned.set(r.id, { earnedAtMs: toMillis(data.timestamp), dateKnown: true });
       }
     }
@@ -115,14 +118,18 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
   }
 
   // Only what the member's trusted state earns now; streaks without a known date.
-  const hasBuddy = !!(p.buddy && p.buddy.slug);
-  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0, hasBuddy } }, catalogue);
+  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0, hasBuddy, buddyElement } }, catalogue);
   // The buddy stamp's date is when the buddy was given (users.buddy.assignedAt).
   const buddyAt = hasBuddy ? toMillis(p.buddy.assignedAt) : NaN;
   const result = new Map();
   for (const r of now.filter((x) => x.earned)) {
     const evidence = { rule: byId.get(r.id).rule.type, target: r.target, value: r.value };
     if (evidence.rule === 'buddy_met' && Number.isFinite(buddyAt)) earned.set(r.id, { earnedAtMs: buddyAt, dateKnown: true });
+    // Buddy Keeper can't be earned before there was a buddy: the later of the third day and the reveal.
+    if (evidence.rule === 'buddy_element_action_days' && earned.has(r.id)) {
+      const e = earned.get(r.id);
+      earned.set(r.id, Number.isFinite(buddyAt) ? { earnedAtMs: Math.max(e.earnedAtMs, buddyAt), dateKnown: true } : { earnedAtMs: null, dateKnown: false });
+    }
     const found = earned.get(r.id);
     result.set(r.id, found ? { ...found, evidence } : { earnedAtMs: null, dateKnown: false, evidence });
   }

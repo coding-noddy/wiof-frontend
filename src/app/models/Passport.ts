@@ -174,6 +174,10 @@ export function progressFor(rule: StampDef['rule'], input: PassportInput): numbe
     case 'months_in_a_row': return n(ladder.bestMonthRun);
     case 'visit_streak': return n(input.profile?.longestStreak);
     case 'buddy_met': return input.profile?.buddy?.slug ? 1 : 0;
+    case 'buddy_element_action_days': {
+      const el = input.profile?.buddy?.slug ? input.profile.buddy.element : undefined;
+      return el ? n((ladder.elementDays || {})[el]) : 0;
+    }
     default: return 0;
   }
 }
@@ -380,6 +384,7 @@ export const RULE_OPTIONS: RuleOption[] = [
   { type: 'months_in_a_row', label: 'Months in a row with an action (any action)', families: ['milestone'], element: 'none', action: false, unit: 'months' },
   { type: 'visit_streak', label: 'Visit streak (days in a row)', families: ['streak'], element: 'none', action: false, unit: 'days' },
   { type: 'buddy_met', label: 'Met their WIOF Buddy', families: ['travel'], element: 'none', action: false, maxTarget: 1, unit: 'buddy' },
+  { type: 'buddy_element_action_days', label: "Days with an action in their buddy's element", families: ['travel'], element: 'none', action: false, unit: 'days' },
   { type: 'window_actions', label: 'Different actions done in the window', families: ['challenge'], element: 'optional', action: false, unit: 'actions' },
   { type: 'window_stories', label: 'Stories read in the window', families: ['challenge'], element: 'optional', action: false, unit: 'stories' },
   { type: 'window_specific_action', label: 'A specific action done in the window', families: ['challenge'], element: 'none', action: true, unit: 'times' }
@@ -419,6 +424,7 @@ export function earnedWhen(def: Pick<StampDef, 'rule'> & { window?: { start: str
     case 'months_in_a_row': return `Take an action every month, ${n} months in a row`;
     case 'visit_streak': return `Visit ${n} days in a row`;
     case 'buddy_met': return 'Meet your WIOF Buddy';
+    case 'buddy_element_action_days': return `Take an action in your buddy's element on ${plural(n, 'different day')}`;
     case 'window_actions': return `Do ${plural(n, `different ${el ? el + ' ' : ''}action`)}${inWindow}`;
     case 'window_stories': return `Read ${plural(n, `${el ? el + ' ' : ''}story`, `${el ? el + ' ' : ''}stories`)} to the end${inWindow}`;
     case 'window_specific_action': return `${n === 1 ? `Do ${action}` : `Do ${action} ${n} times`}${inWindow}`;
@@ -466,6 +472,7 @@ export function earnedBecause(stamp: Pick<Stamp, 'rule' | 'evidence' | 'window' 
     case 'months_in_a_row': return `You took an action every month, ${n} months in a row.`;
     case 'visit_streak': return `You visited ${n} days in a row.`;
     case 'buddy_met': return 'You met your WIOF Buddy.';
+    case 'buddy_element_action_days': return `You took actions in your buddy's element on ${plural(n, 'different day')}.`;
     case 'window_actions': return `You did ${plural(n, `different ${el ? el + ' ' : ''}action`)}${during}.`;
     case 'window_stories': return `You read ${plural(n, `${el ? el + ' ' : ''}story`, `${el ? el + ' ' : ''}stories`)} to the end${during}.`;
     case 'window_specific_action': return `${n === 1 ? `You did ${action}` : `You did ${action} ${n} times`}${during}.`;

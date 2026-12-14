@@ -84,7 +84,8 @@ export interface UserProfile {
   /** The new-badge moment (Passport §6a): stamps earned after this are celebrated once. Server clock only. */
   passportSeenAt?: firebase.firestore.Timestamp;
   /** WIOF Buddy: set only by the assignBuddy function (firestore.rules keeps members from writing it). */
-  buddy?: { slug: string; assignedAt?: firebase.firestore.Timestamp };
+  /** Set only by the assignBuddy function; element is its species' element (for the Buddy Keeper stamp). */
+  buddy?: { slug: string; element?: 'air' | 'water' | 'earth'; assignedAt?: firebase.firestore.Timestamp };
   /** Planet Passport identity page: show the member's buddy instead of their own photo. */
   passportPhoto?: 'buddy' | 'own';
 }

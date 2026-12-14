@@ -7,6 +7,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.10.0] - 2026-12-14
+
+Hosting and Cloud Functions (the reveal saves the buddy's element; the award triggers read it). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp, then `scripts/backfill-passport.js` (dry run, then `--apply`) for members who have already earned it. Review: `docs/SPECIES_PROPOSAL.md` §11 B1, B3, B5.
+
+### Added
+- **Buddy Keeper stamp (Planet Passport):** actions in your buddy's own element (Air, Water or Earth) on three different days earn the "Buddy Keeper" travel stamp (rule `buddy_element_action_days`, catalogue 8), counted from the same ladder as the element stamps. Added last, so no other stamp moves. The backfill dates it at the third day, never before the reveal. The reveal now saves the species' element on the profile (`users.buddy.element`); for older buddies the award reads it from the species.
+- **The buddy points at it:** until the stamp is earned, the buddy's action nudge says how many days are left ("Take a Water action on 1 more day, and we'll earn the Buddy Keeper stamp together.").
+- **Days together:** the buddy says how long you've been together, and marks the 7th, 30th, 50th, 100th, 200th and 300th days and each year ("Today is our 30th day together."). The buddy page shows "In your care since 14 December 2026 · 3 days together" to its member.
+- **The family on each element page:** Air, Water and Earth show "The Air family", every buddy of that element already in a member's care (species and photos only, never who holds them), yours first and marked "Yours", with photo credits. Guests are invited to sign in to meet theirs; members without one, to meet it. Hidden while WIOF Buddy is closed or the element has no buddies yet.
+
+### Not done
+- "Did you know" facts (§11 B2): Wikidata's sizes, weights and life spans for these species are too patchy and often unsourced (a jaguar listed at 800 g, likely a birth weight). Left out rather than show facts we can't stand behind.
+
 ## [9.9.0] - 2026-12-14
 
 Hosting and Cloud Functions (the Passport award triggers read the buddy). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) so the new stamp shows in the booklet, then `scripts/add-buddy-species.js --facts-only` with the new catalogue so species pages get their story. Review: `docs/SPECIES_PROPOSAL.md` §11.

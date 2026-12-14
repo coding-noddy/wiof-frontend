@@ -1,4 +1,4 @@
-import { buddyMotion, buddyShareText, careIdeas, companionLines, groupNoun } from './Buddy';
+import { buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine } from './Buddy';
 
 describe('WIOF Buddy wording', () => {
   it('uses the agreed share line', () => {
@@ -62,5 +62,38 @@ describe('WIOF Buddy wording', () => {
     expect(companionLines({ ...kea, element: 'water' }, { firstName: '', elementActions: 1 })[1].text).toBe("You've done 1 Water action. Shall we find another?");
     expect(companionLines({ ...kea, element: 'water' }, { firstName: '', elementActions: 0 })[1].text).toContain('a Water action');
     expect(companionLines(kea, { firstName: '', streak: 1 }).some((l) => /in a row/.test(l.text))).toBeFalse();
+  });
+
+  it('counts whole days together from the reveal, in local time', () => {
+    expect(daysTogether(new Date(2026, 11, 14, 23, 50), new Date(2026, 11, 15, 0, 10))).toBe(1);
+    expect(daysTogether(new Date(2026, 11, 14, 8, 0), new Date(2026, 11, 14, 22, 0))).toBe(0);
+    expect(daysTogether(new Date(2026, 0, 1), new Date(2027, 0, 1))).toBe(365);
+    expect(daysTogether(null)).toBeUndefined();
+  });
+
+  it('marks a week, a month, round numbers and years', () => {
+    expect([1, 7, 8, 30, 50, 100, 365, 730, 731].filter(isTogetherMilestone)).toEqual([7, 30, 50, 100, 365, 730]);
+    expect(milestoneLine(30)).toBe('Today is our 30th day together. Thank you for looking after my kind!');
+    expect(milestoneLine(7)).toBe('Today is our 7th day together. Thank you for looking after my kind!');
+    expect(milestoneLine(730)).toBe("Today it's two years since we met. Thank you for looking after my kind!");
+  });
+
+  it('says how long we have been together, and celebrates milestones near the top', () => {
+    const s = { commonName: 'Gharial', group: 'Reptile', element: 'water', iucn: null, slug: 'gharial' } as any;
+    const plain = companionLines(s, { firstName: 'Asha', daysTogether: 12 }).map((l) => l.text);
+    expect(plain).toContain("We've been together 12 days. I'm glad it's you.");
+    const day30 = companionLines(s, { firstName: 'Asha', daysTogether: 30 });
+    expect(day30[1].text).toContain('30th day together');
+    expect(day30.map((l) => l.text).join(' ')).not.toContain("We've been together");
+    expect(companionLines(s, { firstName: 'Asha', daysTogether: 0 }).map((l) => l.text).join(' ')).not.toContain('together');
+  });
+
+  it('points the action nudge at the Buddy Keeper stamp until it is earned', () => {
+    const s = { commonName: 'Gharial', group: 'Reptile', element: 'water', iucn: null, slug: 'gharial' } as any;
+    const keeper = (done: number) => companionLines(s, { firstName: '', elementActions: done, keeper: { name: 'Buddy Keeper', target: 3, done } });
+    expect(keeper(0).map((l) => l.text)).toContain("Take a Water action on 3 different days, and we'll earn the Buddy Keeper stamp together.");
+    expect(keeper(2).map((l) => l.text)).toContain("Take a Water action on 1 more day, and we'll earn the Buddy Keeper stamp together.");
+    const earned = companionLines(s, { firstName: '', elementActions: 4, keeper: null }).map((l) => l.text);
+    expect(earned).toContain("You've done 4 Water actions. Shall we find another?");
   });
 });

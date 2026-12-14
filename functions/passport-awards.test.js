@@ -107,6 +107,16 @@ describe('awardStamps', () => {
     assert.deepEqual((await awardStamps(none, 'bob', { FieldValue })).awarded, []);
   });
 
+  it("awards Buddy Keeper from the buddy's element, read from the species for older buddies", async () => {
+    const metrics = { ladder: { actionDays: 3, elementDays: { water: 3 }, actionWeeks: {} } };
+    const saved = fakeDb({ user_metrics: { alice: metrics }, users: { alice: { buddy: { slug: 'gharial', element: 'water' } } } });
+    assert.ok((await awardStamps(saved, 'alice', { FieldValue })).awarded.includes('buddy-keeper'));
+    const older = fakeDb({ user_metrics: { bob: metrics }, users: { bob: { buddy: { slug: 'gharial' } } }, buddy_species: { gharial: { element: 'water' } } });
+    assert.ok((await awardStamps(older, 'bob', { FieldValue })).awarded.includes('buddy-keeper'));
+    const other = fakeDb({ user_metrics: { cy: metrics }, users: { cy: { buddy: { slug: 'kea', element: 'air' } } } });
+    assert.ok(!(await awardStamps(other, 'cy', { FieldValue })).awarded.includes('buddy-keeper'));
+  });
+
   it('does nothing without a uid or with no data', async () => {
     assert.deepEqual(await awardStamps(fakeDb(), '', { FieldValue }), { awarded: [], issued: false });
     assert.deepEqual(await awardStamps(fakeDb(), 'nobody', { FieldValue }), { awarded: [], issued: false });

@@ -223,6 +223,8 @@ The app-store app, collecting more than one species, trading or choosing species
 
 **Status (2026-12-14):** the user approved A1, A2, A3 and A5, built as 9.9.0. **A4 is dropped** (user, 2026-12-14): no "still waiting" count.
 
+**Status of B (2026-12-14):** the user asked for the next buddy and stamp items. B1, B3 and B5 are built as 9.10.0 (B5 as a lasting "Buddy Keeper" stamp, three days with an action in the buddy's element, rather than a monthly challenge). **B2 is not built:** on Wikidata only some species have a size, weight or life span, many without a source, and some are wrong for an adult (a jaguar at 800 g). B4 waits for the weekly email.
+
 ### B. January
 
 | # | Idea | Why | Reuses |

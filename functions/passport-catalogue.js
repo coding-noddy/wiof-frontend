@@ -13,7 +13,7 @@
 /** Bumped when the meaning of a rule type changes (passport.js). */
 const RULES_VERSION = 1;
 /** Bumped whenever this file changes. */
-const CATALOGUE_VERSION = 7; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy
+const CATALOGUE_VERSION = 8; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy; 8: Buddy Keeper
 
 const ELEMENTS = [
   { slug: 'air', name: 'Air' },
@@ -40,6 +40,8 @@ const RULE_TYPES = new Set([
   'weeks_in_a_row', 'months_in_a_row',
   // WIOF Buddy (catalogue 7): the member has met their buddy (users.buddy, set only by assignBuddy).
   'buddy_met',
+  // Catalogue 8: days with an action in the element of the member's buddy (users.buddy.element; ladder.elementDays).
+  'buddy_element_action_days',
   // Admin → Passport: one particular action, done N times (user_metrics.actionCompletions).
   'specific_action'
 ]);
@@ -234,6 +236,10 @@ function buildCatalogue() {
   add({ id: 'wiof-buddy', family: 'travel', shape: 'oval', ink: INK.earth, title: ['WIOF', 'Buddy'], caption: 'ONE FAMILY',
     meaning: 'You met your WIOF Buddy: an animal or bird in your care, and no one else on WIOF has it.', unit: 'buddy',
     hint: 'Meet your WIOF Buddy', rule: { type: 'buddy_met', target: 1 } });
+  // Catalogue 8: Buddy Keeper. Actions in the buddy's own element (Air, Water or Earth) on three different days.
+  add({ id: 'buddy-keeper', family: 'travel', shape: 'rect', ink: INK.water, title: ['Buddy', 'Keeper'], caption: 'IN MY CARE',
+    meaning: "Actions in your WIOF Buddy's element on three different days: small things for the places its kind needs.", unit: 'days',
+    hint: "Take an action in your buddy's element on 3 different days", rule: { type: 'buddy_element_action_days', target: 3 } });
 
   return stamps;
 }

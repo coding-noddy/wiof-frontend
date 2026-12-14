@@ -53,7 +53,7 @@ function fakeDb(seed) {
   };
 }
 
-const species = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`s${i}`, { isActive: true, claimed: false, rand: i / n }]));
+const species = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`s${i}`, { isActive: true, claimed: false, rand: i / n, element: 'air' }]));
 const users = (...ids) => Object.fromEntries(ids.map((id) => [id, { uid: id }]));
 
 describe('assignBuddy', () => {
@@ -64,6 +64,8 @@ describe('assignBuddy', () => {
     assert.equal(db.data.buddy_claims.get(r.slug).uid, 'u1');
     assert.equal(db.data.buddy_species.get(r.slug).claimed, true);
     assert.equal(db.data.users.get('u1').buddy.slug, r.slug);
+    // The element goes on the profile, for the Buddy Keeper stamp.
+    assert.equal(db.data.users.get('u1').buddy.element, 'air');
   });
 
   it('returns the same buddy when asked again', async () => {

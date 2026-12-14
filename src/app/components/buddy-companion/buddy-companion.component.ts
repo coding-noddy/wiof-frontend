@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap, takeUntil } from 'rxjs/operators';
-import { BuddySpecies, CompanionContext, CompanionLine, buddyMotion, companionLines } from 'src/app/models/Buddy';
+import { BUDDY_KEEPER_STAMP, BuddySpecies, CompanionContext, CompanionLine, buddyMotion, companionLines, daysTogether } from 'src/app/models/Buddy';
 import { firstSteps, showFirstSteps } from 'src/app/models/Journey';
 import { voicePublishedDate } from 'src/app/models/VoiceItem';
 import { ActivityService } from 'src/app/services/activity.service';
@@ -182,10 +182,15 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
           .filter((r) => r.earnedAt && r.earnedAt.getTime() >= since)
           .sort((a, b) => b.earnedAt!.getTime() - a.earnedAt!.getTime())[0];
         const def = newest ? defs.find((d) => d.id === newest.stampId) : null;
-        return def ? { name: def.name || def.title.join(' ') } : null;
+        // The Buddy Keeper stamp, while it is still to earn.
+        const keeperDef = defs.find((d) => d.id === BUDDY_KEEPER_STAMP && d.status === 'active');
+        const keeper = keeperDef && !records.some((r) => r.stampId === BUDDY_KEEPER_STAMP)
+          ? { name: keeperDef.name || keeperDef.title.join(' '), target: keeperDef.rule.target }
+          : null;
+        return { newStamp: def ? { name: def.name || def.title.join(' ') } : null, keeper };
       }),
-      catchError(() => of(null)),
-      startWith(null)
+      catchError(() => of({ newStamp: null, keeper: null })),
+      startWith({ newStamp: null, keeper: null })
     );
     const voice$ = this.voice.getPublishedItems().pipe(
       map((items) => {
@@ -197,17 +202,21 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
       startWith(null)
     );
     return combineLatest([metrics$, stamp$, voice$]).pipe(
-      map(([metrics, newStamp, newVoice]) => {
+      map(([metrics, { newStamp, keeper }, newVoice]) => {
         const steps = firstSteps(state.profile, metrics);
         const next = metrics && showFirstSteps(state.profile, steps) ? steps.find((s) => !s.done) : null;
         const species = state.species!;
+        const assignedAt = state.profile?.buddy?.assignedAt;
         return {
           firstName,
           nextStep: next ? { title: next.title, link: next.link, fragment: next.fragment } : null,
           elementActions: metrics ? (metrics.actionsByElement || {})[species.element] || 0 : undefined,
           streak: state.profile?.currentStreak || 0,
           newStamp,
-          newVoice
+          newVoice,
+          daysTogether: daysTogether(assignedAt?.toDate ? assignedAt.toDate() : null),
+          // Days with an action in its element, as the stamp counts them (user_metrics.ladder.elementDays).
+          keeper: keeper && metrics ? { ...keeper, done: (metrics.ladder?.elementDays || {})[species.element] || 0 } : null
         };
       }),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),

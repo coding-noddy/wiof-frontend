@@ -1,0 +1,55 @@
+@if (view$ | async; as view) {
+  <section class="family" [attr.aria-labelledby]="'buddy-family-' + view.element">
+    <header class="family-header">
+      <p class="eyebrow">WIOF Buddy</p>
+      <h2 [id]="'buddy-family-' + view.element">The {{ view.name }} family</h2>
+      <p class="sub">
+        {{ view.members.length + view.more === 1 ? 'This animal is' : 'These animals and birds are' }} in the care of WIOF members.
+        No two members share one.
+      </p>
+    </header>
+
+    <ul class="strip">
+      @for (s of view.members; track s.slug) {
+        <li [class.is-mine]="s.slug === view.mineSlug">
+          <a [routerLink]="['/buddy', s.slug]" [attr.aria-label]="s.slug === view.mineSlug ? s.commonName + ', your buddy' : s.commonName">
+            <span class="face" [ngClass]="'motion-' + motion(s.group)">
+              <img [src]="s.photo.avatar" [alt]="''" loading="lazy" width="88" height="88" />
+            </span>
+            <span class="name">{{ s.commonName }}</span>
+            @if (s.slug === view.mineSlug) { <span class="yours">Yours</span> }
+          </a>
+        </li>
+      }
+      @if (view.more > 0) {
+        <li class="more"><span>and {{ view.more }} more</span></li>
+      }
+    </ul>
+
+    @if (view.invite === 'sign-in') {
+      <p class="invite">
+        Every member gets one of their own. <a routerLink="/buddy">Sign in to meet yours</a>
+      </p>
+    } @else if (view.invite === 'meet') {
+      <p class="invite">
+        Yours is waiting. <button type="button" class="link" (click)="meetYours()">Meet your buddy</button>
+      </p>
+    }
+    <details class="credit">
+      <summary>Photo credits</summary>
+      <ul>
+        @for (s of view.members; track s.slug) {
+          <li>
+            {{ s.commonName }}: {{ s.photo.author }},
+            @if (s.photo.licenceUrl) {
+              <a [href]="s.photo.licenceUrl" target="_blank" rel="noopener">{{ s.photo.licence }}</a>
+            } @else {
+              {{ s.photo.licence }}
+            },
+            <a [href]="s.photo.sourceUrl" target="_blank" rel="noopener">Wikimedia Commons</a>
+          </li>
+        }
+      </ul>
+    </details>
+  </section>
+}

@@ -150,6 +150,7 @@ function progressFor(rule, state) {
     case 'months_in_a_row': return num(ladder.bestMonthRun);
     case 'visit_streak': return num(profile.longestStreak);
     case 'buddy_met': return profile.hasBuddy ? 1 : 0;
+    case 'buddy_element_action_days': return profile.hasBuddy && profile.buddyElement ? num((ladder.elementDays || {})[profile.buddyElement]) : 0;
     case 'specific_action': return num((m.actionCompletions || {})[rule.actionId]);
     default: return 0;
   }

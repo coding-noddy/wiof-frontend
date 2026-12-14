@@ -137,6 +137,42 @@ export interface CompanionContext {
   newStamp?: { name: string } | null;
   /** The newest Voice item, if published in the last two weeks. */
   newVoice?: { id: string; title: string; type: 'post' | 'petition' } | null;
+  /** Whole days since the buddy was revealed (0 on the day itself); undefined while unknown. */
+  daysTogether?: number;
+  /** The Buddy Keeper stamp while it is not yet earned: its name, its target and the days done so far. */
+  keeper?: { name: string; target: number; done: number } | null;
+}
+
+/** The Passport stamp for actions in the buddy's element (functions/passport-catalogue.js). */
+export const BUDDY_KEEPER_STAMP = 'buddy-keeper';
+
+/** Whole calendar days from the reveal to now, in the member's own time zone (0 on the day of the reveal). */
+export function daysTogether(assignedAt: Date | null | undefined, now: Date = new Date()): number | undefined {
+  if (!assignedAt || isNaN(assignedAt.getTime())) return undefined;
+  const start = new Date(assignedAt.getFullYear(), assignedAt.getMonth(), assignedAt.getDate());
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((today.getTime() - start.getTime()) / 86400000));
+}
+
+/** Days worth marking: a week, a month, then round numbers and every year. */
+export function isTogetherMilestone(days: number): boolean {
+  return [7, 30, 50, 100, 200, 300].includes(days) || (days > 0 && days % 365 === 0);
+}
+
+const ORDINAL = (n: number) => {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] || 'th';
+  return `${n}${suffix}`;
+};
+const YEARS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** What the buddy says on a milestone day. */
+export function milestoneLine(days: number): string {
+  if (days % 365 === 0) {
+    const years = days / 365;
+    return `Today it's ${YEARS[years - 1] || years} year${years === 1 ? '' : 's'} since we met. Thank you for looking after my kind!`;
+  }
+  return `Today is our ${ORDINAL(days)} day together. Thank you for looking after my kind!`;
 }
 
 /** "Birds like me", "Fish like me"… */
@@ -155,12 +191,22 @@ export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'e
   const element = ELEMENT_NAME[s.element];
   const hi = ctx.firstName ? `Hi ${ctx.firstName}!` : 'Hi!';
   const lines: CompanionLine[] = [{ text: `${hi} I'm your ${s.commonName}. No one else on WIOF has me.` }];
+  const days = ctx.daysTogether;
+  if (typeof days === 'number' && isTogetherMilestone(days)) {
+    lines.push({ text: milestoneLine(days), link: `/buddy/${s.slug}`, linkLabel: 'My page', nudge: true });
+  }
 
   if (ctx.nextStep) {
     lines.push({ text: `Your next first step: ${ctx.nextStep.title.toLowerCase()}. I'll be right here.`, link: ctx.nextStep.link, fragment: ctx.nextStep.fragment, linkLabel: "Let's go", nudge: true });
   }
   const actions = ctx.elementActions;
-  if (actions === 0) {
+  const keeper = ctx.keeper;
+  if (keeper && keeper.done < keeper.target) {
+    // Until the Buddy Keeper stamp is earned, the action nudge points at it.
+    const left = keeper.target - keeper.done;
+    const more = keeper.done > 0 ? ` on ${left} more day${left === 1 ? '' : 's'}` : ` on ${keeper.target} different days`;
+    lines.push({ text: `Take ${anElement(element)} action${more}, and we'll earn the ${keeper.name} stamp together.`, link: `/element/${s.element}/take-action`, linkLabel: 'Find one', nudge: true });
+  } else if (actions === 0) {
     lines.push({ text: `You haven't tried ${anElement(element)} action yet. ${KIND_PLURAL[s.group] || 'Animals'} like me would love that.`, link: `/element/${s.element}/take-action`, linkLabel: 'Find one', nudge: true });
   } else if (typeof actions === 'number' && actions > 0) {
     lines.push({ text: `You've done ${actions} ${element} action${actions === 1 ? '' : 's'}. Shall we find another?`, link: `/element/${s.element}/take-action`, linkLabel: 'Show me', nudge: true });
@@ -175,6 +221,9 @@ export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'e
     lines.push({ text: `New on Voice: "${ctx.newVoice.title}"`, link: `/voice/${ctx.newVoice.id}`, linkLabel: ctx.newVoice.type === 'petition' ? 'See the petition' : 'Read it', nudge: true });
   }
 
+  if (typeof days === 'number' && days >= 2 && !isTogetherMilestone(days)) {
+    lines.push({ text: `We've been together ${days} days. I'm glad it's you.` });
+  }
   if (s.iucn && IUCN_INFO[s.iucn.code]) {
     lines.push({ text: `On the IUCN Red List my kind is "${IUCN_INFO[s.iucn.code].label}". ${IUCN_INFO[s.iucn.code].plain}`, link: `/buddy/${s.slug}`, linkLabel: 'My page' });
   }

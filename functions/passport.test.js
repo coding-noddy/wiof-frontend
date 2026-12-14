@@ -50,6 +50,19 @@ describe('passport catalogue', () => {
     assert.ok(earnedIds({ metrics: {}, profile: { hasBuddy: true } }).includes('wiof-buddy'));
   });
 
+  it("Buddy Keeper counts action days in the buddy's own element only", () => {
+    assert.deepEqual(byId('buddy-keeper').rule, { type: 'buddy_element_action_days', target: 3 });
+    assert.equal(byId('buddy-keeper').family, 'travel');
+    const metrics = { ladder: { actionDays: 5, elementDays: { water: 3, air: 1 }, actionWeeks: {} } };
+    const rule = { type: 'buddy_element_action_days', target: 3 };
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: true, buddyElement: 'water' } }), 3);
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: true, buddyElement: 'air' } }), 1);
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: false, buddyElement: 'water' } }), 0);
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: true } }), 0);
+    assert.ok(earnedIds({ metrics, profile: { hasBuddy: true, buddyElement: 'water' } }).includes('buddy-keeper'));
+    assert.ok(!earnedIds({ metrics, profile: { hasBuddy: true, buddyElement: 'air' } }).includes('buddy-keeper'));
+  });
+
   it('every milestone polygon has as many corners as it counts', () => {
     for (const s of CATALOGUE.filter((x) => x.family === 'milestone' && x.rule.type !== 'first_steps')) {
       assert.equal(s.shape, MILESTONE_SHAPE[s.rule.target], s.id);

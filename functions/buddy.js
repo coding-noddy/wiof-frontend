@@ -8,7 +8,7 @@
  *                          whether it is taken, never by whom
  *   buddy_claims/{slug}    { uid, claimedAt }: admin-only. The doc id is the
  *                          species, so a species can be claimed only once
- *   users/{uid}.buddy      { slug, assignedAt }: written only here (the
+ *   users/{uid}.buddy      { slug, element, assignedAt }: written only here (the
  *                          profile rules don't let members write it)
  *
  * Uniqueness comes from the transaction: it reads the claim doc and the
@@ -69,7 +69,8 @@ async function assignBuddy(db, uid, { FieldValue, random = Math.random } = {}) {
         if (s.claimed === true || s.isActive !== true) return null;
         t.create(claimRef, { uid, slug, claimedAt: FieldValue.serverTimestamp() });
         t.update(speciesRef, { claimed: true });
-        t.update(userRef, { buddy: { slug, assignedAt: FieldValue.serverTimestamp() } });
+        // The element goes on the profile too, for the Buddy Keeper stamp (passport.js).
+        t.update(userRef, { buddy: { slug, element: s.element || null, assignedAt: FieldValue.serverTimestamp() } });
         return { slug, isNew: true };
       });
       if (result) return result;

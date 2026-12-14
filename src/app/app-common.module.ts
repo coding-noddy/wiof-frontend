@@ -50,6 +50,7 @@ import { NextForYouComponent } from './components/next-for-you/next-for-you.comp
 import { CookieSettingsLinkComponent } from './components/cookie-settings-link/cookie-settings-link.component';
 import { RelatedContentEditorComponent } from './components/related-content-editor/related-content-editor.component';
 import { ContinueJourneyBannerComponent } from './components/continue-journey-banner/continue-journey-banner.component';
+import { BuddyFamilyComponent } from './components/buddy-family/buddy-family.component';
 import { BlogReadTrackerDirective } from './directives/blog-read-tracker.directive';
 import { YoutubeWatchTrackerDirective } from './directives/youtube-watch-tracker.directive';
 import { YoutubeLiteDirective } from './directives/youtube-lite.directive';
@@ -104,6 +105,7 @@ const COMPONENTS = [
   CookieSettingsLinkComponent,
   RelatedContentEditorComponent,
   ContinueJourneyBannerComponent,
+  BuddyFamilyComponent,
   SearchBoxComponent,
   BlogReadTrackerDirective,
   YoutubeWatchTrackerDirective,

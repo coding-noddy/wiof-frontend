@@ -213,6 +213,23 @@ ion-content { --background: var(--wiof-ivory); }
   font-size: 1.25rem;
 }
 
+// Days together (proposal §11 B3), under the care line.
+.care-line:has(+ .since) { margin-bottom: 0.35rem; }
+
+.since {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1.1rem;
+  font-size: 0.92rem;
+  color: var(--wiof-teal-text);
+  font-weight: 600;
+
+  ion-icon { font-size: 1.05rem; flex-shrink: 0; }
+
+  @media (max-width: 820px) { justify-content: center; }
+}
+
 .share {
   display: flex;
   flex-wrap: wrap;

@@ -75,6 +75,13 @@
 
             @if (view.mine) {
               <p class="care-line">It's in your care, and no one else on WIOF has it.</p>
+              @if (view.since) {
+                <p class="since">
+                  <ion-icon aria-hidden="true" name="heart-outline"></ion-icon>
+                  In your care since {{ view.since.date }}
+                  @if (view.since.days === 0) { · you met today } @else { · {{ view.since.days }} {{ view.since.days === 1 ? 'day' : 'days' }} together }
+                </p>
+              }
               <div class="share">
                 <button class="btn-main" type="button" (click)="shareImage(view)" [disabled]="sharing">
                   <ion-icon aria-hidden="true" name="share-social-outline"></ion-icon>
