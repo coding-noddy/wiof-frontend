@@ -50,7 +50,7 @@
     <section class="section-block news-row">
       <div class="section-header">
         <p class="eyebrow">Happening now</p>
-        <h2>This Week</h2>
+        <h2 id="this-week" tabindex="-1">This Week</h2>
       </div>
       <app-breaking-news [newsList]="newsList$ | async"></app-breaking-news>
     </section>
@@ -65,6 +65,7 @@
         <app-polls-widget></app-polls-widget>
         <app-voice-highlights></app-voice-highlights>
       </div>
+      <app-buddy-story-week></app-buddy-story-week>
     </section>
 
     <!-- Guest invite (members see their panel near the top) -->

@@ -31,6 +31,8 @@ export function clearDeviceEngagement(includeActions: boolean): void {
   }
 }
 
+import { BuddyService } from 'src/app/services/buddy.service';
+import { BuddySpecies } from 'src/app/models/Buddy';
 @Component({
     selector: 'app-settings',
     templateUrl: './settings.page.html',
@@ -108,8 +110,42 @@ export class SettingsPage implements OnDestroy {
     private authService: AuthService,
     private userProfileService: UserProfileService,
     private uiUtil: UiUtilService,
-    private router: Router
-  ) {}
+    private router: Router,
+    private buddies: BuddyService
+  ) {
+    // WIOF Buddy as the member's picture (only offered once they have one).
+    this.buddies.state.pipe(takeUntil(this.destroy$)).subscribe((s) => {
+      this.buddy = s?.species || null;
+      this.avatarChoice = s?.profile?.avatarChoice === 'buddy' ? 'buddy' : 'own';
+    });
+  }
+
+  /** The member's buddy, if they have one. */
+  buddy: BuddySpecies | null = null;
+  /** Their picture across the site: their own photo or their buddy. */
+  avatarChoice: 'buddy' | 'own' = 'own';
+  savingAvatarChoice = false;
+
+  get usesBuddyPicture(): boolean {
+    return !!this.buddy && this.avatarChoice === 'buddy';
+  }
+
+  async setBuddyPicture(useBuddy: boolean): Promise<void> {
+    if (!this.lastUid || !this.buddy || this.savingAvatarChoice) return;
+    const choice = useBuddy ? 'buddy' : 'own';
+    const before = this.avatarChoice;
+    this.avatarChoice = choice;
+    this.savingAvatarChoice = true;
+    try {
+      await this.userProfileService.setAvatarChoice(this.lastUid, choice);
+      void this.uiUtil.presentToast(useBuddy ? `Your ${this.buddy.commonName} is now your picture.` : 'Your own photo is back.', 'success');
+    } catch (err) {
+      this.avatarChoice = before;
+      void this.uiUtil.presentToast("Couldn't change your picture just now.", 'error');
+    } finally {
+      this.savingAvatarChoice = false;
+    }
+  }
 
   /**
    * Ionic lifecycle hook — fires every time the page becomes visible.

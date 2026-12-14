@@ -23,6 +23,9 @@ const { awardStamps, shouldEvaluateMetricsWrite, shouldEvaluateProfileWrite } = 
 const { visitTimezones } = require('./visit-timezone');
 const { auditSnapshot, cleanInput, loadDefinitions, planChange, resetDefinitionsCache } = require('./passport-definitions');
 const { recordChallengeEvent } = require('./passport-challenges');
+const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
+const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
+const { buddyDayVisitUpdate } = require('./buddy-days');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -343,6 +346,13 @@ exports.recordUserVisit = functions
         update.daysVisited = admin.firestore.FieldValue.increment(1);
         update.currentStreak = newStreak;
         update.longestStreak = Math.max(profile.longestStreak || 0, newStreak);
+      }
+
+      // WIOF Buddy special day (buddy-days.js): a visit on the buddy's day, once a day, in the member's own day.
+      const buddySlug = profile.buddy && profile.buddy.slug;
+      if (buddySlug && (!profile.buddyDays || profile.buddyDays.last !== today)) {
+        const species = await tx.get(db.collection('buddy_species').doc(String(buddySlug)));
+        Object.assign(update, buddyDayVisitUpdate(profile, species.exists ? species.data() : null, today, admin.firestore.FieldValue) || {});
       }
 
       tx.update(userRef, update);
@@ -956,7 +966,7 @@ exports.passportStampStats = functions
       const profiles = new Map(usersSnap.docs.map((u) => [u.id, u.data()]));
       wouldEarn = metricsSnap.docs.filter((m) => {
         const p = profiles.get(m.id) || {};
-        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [] } }) >= clean.rule.target;
+        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [], hasBuddy: !!(p.buddy && p.buddy.slug), buddyElement: (p.buddy && p.buddy.element) || null, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0, hasBuddyStory: !!(p.buddyStory && p.buddyStory.publishedAt) } }) >= clean.rule.target;
       }).length;
     }
     return { earned, wouldEarn };
@@ -990,6 +1000,85 @@ exports.awardPassportOnProfile = functions
  * blog-summary.js). The admin editor uploads the cover image before saving
  * the blog, so the image's download token exists by the time this runs.
  */
+// ─── WIOF Buddy (docs/SPECIES_PROPOSAL.md) ───────────────────────────────
+// A member taps Reveal: they get an animal or bird of their own, unique on
+// WIOF (functions/buddy.js). Until site_settings/buddy.enabled is on, only
+// admins can get one, so the team can try it on prod before launch.
+
+exports.assignBuddy = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('assignBuddy', async (data, context) => {
+    if (!context.auth) {
+      throw new functions.https.HttpsError('unauthenticated', 'Sign in to meet your WIOF Buddy.');
+    }
+    const uid = context.auth.uid;
+    const settings = await db.collection('site_settings').doc('buddy').get();
+    if (!(settings.exists && settings.data().enabled === true)) {
+      const adminDoc = await db.collection('admins').doc(uid).get();
+      if (!adminDoc.exists) {
+        throw new functions.https.HttpsError('failed-precondition', 'WIOF Buddy is not open yet.');
+      }
+    }
+    try {
+      return await assignBuddy(db, uid, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error instanceof PoolEmptyError) {
+        console.error(JSON.stringify({ fn: 'assignBuddy', alert: 'buddy pool empty', uid }));
+        throw new functions.https.HttpsError('resource-exhausted', 'New buddies are on their way. Please try again soon.');
+      }
+      if (error && error.message === 'profile-missing') {
+        throw new functions.https.HttpsError('failed-precondition', 'Your profile is still being set up. Please try again in a moment.');
+      }
+      throw error;
+    }
+  }));
+
+/** An account is deleted (any way: Firebase console today, a self-serve button later): its buddy goes back into the pool. */
+exports.releaseBuddyOnUserDelete = functions
+  .region(REGION)
+  .auth.user()
+  .onDelete(async (user) => {
+    try {
+      const freed = await releaseBuddy(db, user.uid);
+      const storyDeleted = await deleteStoriesOf(db, user.uid);
+      if (freed || storyDeleted) console.log(JSON.stringify({ fn: 'releaseBuddyOnUserDelete', uid: user.uid, freed, storyDeleted }));
+    } catch (error) {
+      logFunctionError('releaseBuddyOnUserDelete', user.uid, error);
+      throw error;
+    }
+  });
+
+/** Buddy stories (functions/buddy-stories.js): a member saves or sends theirs. */
+exports.saveBuddyStory = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('saveBuddyStory', async (data, context) => {
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', "Sign in to write your buddy's story.");
+    try {
+      return await saveStory(db, context.auth.uid, data, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error instanceof StoryError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/** Buddy stories: an admin publishes one, sends it back with a note, or unpublishes it. */
+exports.reviewBuddyStory = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('reviewBuddyStory', async (data, context) => {
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in first.');
+    const adminDoc = await db.collection('admins').doc(context.auth.uid).get();
+    if (!adminDoc.exists) throw new functions.https.HttpsError('permission-denied', 'Only WIOF admins review stories.');
+    try {
+      return await reviewStory(db, context.auth.uid, data, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error instanceof StoryError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
 exports.onBlogWritten = functions
   .region(REGION)
   .firestore.document('Blogs/{blogId}')
@@ -1428,6 +1517,25 @@ exports.socialMetaTags = functions
       res.status(200).send(html);
     } catch (error) {
       console.error('Error serving Voice meta tags:', error);
+      res.redirect(originalUrl);
+    }
+    return;
+  }
+
+  // A WIOF Buddy species page: /buddy/:slug. Never names who holds it.
+  const buddyMatch = req.path.match(/^\/buddy\/([a-z0-9-]{1,60})\/?$/);
+  if (buddyMatch) {
+    try {
+      const snap = await db.collection('buddy_species').doc(buddyMatch[1]).get();
+      if (!snap.exists || snap.data().isActive !== true) {
+        res.status(404).send('Not found');
+        return;
+      }
+      const html = metaHtml({ ...buddyMeta(snap.data(), FALLBACK_IMAGE_URL), url: originalUrl });
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.status(200).send(html);
+    } catch (error) {
+      console.error('Error serving Buddy meta tags:', error);
       res.redirect(originalUrl);
     }
     return;

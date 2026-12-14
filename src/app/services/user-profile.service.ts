@@ -83,6 +83,17 @@ export interface UserProfile {
   };
   /** The new-badge moment (Passport §6a): stamps earned after this are celebrated once. Server clock only. */
   passportSeenAt?: firebase.firestore.Timestamp;
+  /** WIOF Buddy: set only by the assignBuddy function (firestore.rules keeps members from writing it). */
+  /** Set only by the assignBuddy function; element is its species' element (for the Buddy Keeper stamp). */
+  buddy?: { slug: string; element?: 'air' | 'water' | 'earth'; assignedAt?: firebase.firestore.Timestamp };
+  /** Visits on the buddy's special day, counted only by recordUserVisit (functions/buddy-days.js). */
+  buddyDays?: { count?: number; last?: string; dayId?: string; firstAt?: firebase.firestore.Timestamp };
+  /** Set only by reviewBuddyStory: when WIOF first published the member's buddy story (the Buddy Story stamp). */
+  buddyStory?: { publishedAt?: firebase.firestore.Timestamp };
+  /** Planet Passport identity page: show the member's buddy instead of their own photo. */
+  passportPhoto?: 'buddy' | 'own';
+  /** The member's picture across the site (header, and a public profile later): their own photo or their WIOF Buddy. */
+  avatarChoice?: 'buddy' | 'own';
 }
 
 /** Result of the resetEngagementData Cloud Function — see UserProfileService.resetEngagementData(). */
@@ -156,6 +167,16 @@ export class UserProfileService {
    * document is client-writable. See firestore.rules `isAdmin()` for the
    * matching security-rule authority.
    */
+  /** Planet Passport identity page: show the member's own photo or their WIOF Buddy. */
+  /** Settings: use the member's WIOF Buddy as their picture across the site, or their own photo. */
+  async setAvatarChoice(uid: string, avatarChoice: 'buddy' | 'own'): Promise<void> {
+    await this.firestore.collection(FIREBASE_COLLECTION.USERS).doc(uid).update({ avatarChoice });
+  }
+
+  async setPassportPhoto(uid: string, passportPhoto: 'buddy' | 'own'): Promise<void> {
+    await this.firestore.collection(FIREBASE_COLLECTION.USERS).doc(uid).update({ passportPhoto });
+  }
+
   async getRole(uid: string): Promise<'admin' | 'public'> {
     const cached = this.roleCache.get(uid);
     if (cached) {

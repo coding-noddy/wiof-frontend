@@ -144,6 +144,15 @@ export class AnalyticsService {
   }
 
   /** "Share" on a Voice item, and taps on its source link. */
+  /** WIOF Buddy: the member revealed their buddy, or shared it (image or link). */
+  logBuddyRevealed(slug: string): void {
+    this.log('buddy_revealed', { content_id: slug });
+  }
+
+  logBuddyShared(slug: string, how: 'image' | 'link'): void {
+    this.log('buddy_shared', { content_id: slug, method: how });
+  }
+
   logVoiceShared(itemId: string): void {
     this.log('voice_shared', { content_id: itemId });
   }

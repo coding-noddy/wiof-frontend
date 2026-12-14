@@ -250,7 +250,7 @@ export class PassportAdminPage implements OnInit {
     try {
       await Promise.all(months.filter((m) => !this.occasionsByMonth.has(m)).map(async (m) => {
         const days = await firstValueFrom(this.envcal.getEnvCal(m));
-        this.occasionsByMonth.set(m, days.map((d) => ({ id: d.id, month: d.month, day: d.day, occasion: d.occasion })));
+        this.occasionsByMonth.set(m, days.map((d) => ({ id: d.id, month: d.month, day: d.day, occasion: d.occasion, moves: d.moves || null })));
       }));
     } catch {
       // The pick-list stays as it was; a linked occasion is kept below.

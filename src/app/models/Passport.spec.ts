@@ -77,6 +77,35 @@ describe('Planet Passport stamps (v1)', () => {
     expect(progressFor({ type: 'action_weeks', target: 6 }, input)).toBe(5);
   });
 
+  it('shows the WIOF Buddy stamp as earned once the member has a buddy', () => {
+    const rule = { type: 'buddy_met', target: 1 } as StampDef['rule'];
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' } } })).toBe(1);
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [] } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe('Meet your WIOF Buddy');
+  });
+
+  it("shows Buddy Keeper progress from action days in the buddy's element", () => {
+    const rule = { type: 'buddy_element_action_days', target: 3 } as StampDef['rule'];
+    const m = metrics({ ladder: { actionDays: 4, lastActionDay: null, elementDays: { water: 2, air: 4 }, elementLastDay: {}, actionWeeks: {}, actionLastWeek: {}, weekRun: 0, bestWeekRun: 0, monthRun: 0, bestMonthRun: 0 } } as any);
+    expect(progressFor(rule, { metrics: m, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'gharial', element: 'water' } } })).toBe(2);
+    expect(progressFor(rule, { metrics: m, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'gharial' } } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe("Take an action in your buddy's element on 3 different days");
+  });
+
+  it("shows Buddy's Day once the server counted a visit on the buddy's day", () => {
+    const rule = { type: 'buddy_day_visit', target: 1 } as StampDef['rule'];
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' }, buddyDays: { count: 1 } } })).toBe(1);
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' } } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe("Visit WIOF on your buddy's special day");
+  });
+
+  it('shows Buddy Story once WIOF published the story', () => {
+    const rule = { type: 'buddy_story_published', target: 1 } as StampDef['rule'];
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' }, buddyStory: { publishedAt: {} as any } } })).toBe(1);
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' } } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe("Write your buddy's story and have it published");
+  });
+
   it('counts the five first steps, with chosen elements cleaned up', () => {
     const m = metrics({ qualityReads: 1, videosCompleted: 1, lastEqScore: 0, totalActionsCompleted: 1 });
     expect(firstStepsDone({ metrics: m, profile: { preferredElements: ['Water'], longestStreak: 0 } as any })).toBe(5);

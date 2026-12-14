@@ -78,7 +78,7 @@ async function applyEvent(s, data, getBlog, isConversationVideo) {
 
 /**
  * @param {{id: string, data: object}[]} events the member's activity_log docs (any order)
- * @param {object} profile the member's users doc (preferredElements, longestStreak, onboarding)
+ * @param {object} profile the member's users doc (preferredElements, longestStreak, onboarding, buddy)
  * @param {object} currentMetrics the member's user_metrics now (after a recompute)
  * @param {(id: string) => Promise<object|null>} getBlog
  * @param {object[]} [catalogue]
@@ -87,7 +87,9 @@ async function applyEvent(s, data, getBlog, isConversationVideo) {
  */
 async function replayEarnedDates(events, profile, currentMetrics, getBlog, catalogue = CATALOGUE, isConversationVideo = null) {
   const p = profile || {};
-  const replayProfile = { preferredElements: p.preferredElements || [], longestStreak: 0 };
+  const hasBuddy = !!(p.buddy && p.buddy.slug);
+  const buddyElement = hasBuddy ? p.buddy.element || null : null;
+  const replayProfile = { preferredElements: p.preferredElements || [], longestStreak: 0, hasBuddy, buddyElement };
   const byId = new Map(catalogue.map((s) => [s.id, s]));
   const earned = new Map();
   const state = emptyState();
@@ -99,7 +101,8 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
   for (const { data } of accepted) {
     if (!(await applyEvent(state, data, getBlog, isConversationVideo))) continue;
     for (const r of evaluate({ metrics: metricsOf(state), profile: replayProfile }, catalogue)) {
-      if (r.earned && !earned.has(r.id) && byId.get(r.id).rule.type !== STREAK_RULE) {
+      // Streaks have no date in history; the buddy stamp is dated by the reveal (below).
+      if (r.earned && !earned.has(r.id) && byId.get(r.id).rule.type !== STREAK_RULE && byId.get(r.id).rule.type !== 'buddy_met') {
         earned.set(r.id, { earnedAtMs: toMillis(data.timestamp), dateKnown: true });
       }
     }
@@ -115,10 +118,24 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
   }
 
   // Only what the member's trusted state earns now; streaks without a known date.
-  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0 } }, catalogue);
+  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0, hasBuddy, buddyElement, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0, hasBuddyStory: !!(p.buddyStory && p.buddyStory.publishedAt) } }, catalogue);
+  // The buddy stamp's date is when the buddy was given (users.buddy.assignedAt).
+  const buddyAt = hasBuddy ? toMillis(p.buddy.assignedAt) : NaN;
   const result = new Map();
   for (const r of now.filter((x) => x.earned)) {
     const evidence = { rule: byId.get(r.id).rule.type, target: r.target, value: r.value };
+    if (evidence.rule === 'buddy_met' && Number.isFinite(buddyAt)) earned.set(r.id, { earnedAtMs: buddyAt, dateKnown: true });
+    // Buddy's Day: the first visit on the buddy's day (users.buddyDays.firstAt).
+    const dayAt = p.buddyDays ? toMillis(p.buddyDays.firstAt) : NaN;
+    if (evidence.rule === 'buddy_day_visit' && Number.isFinite(dayAt)) earned.set(r.id, { earnedAtMs: dayAt, dateKnown: true });
+    // Buddy Story: when WIOF first published the member's story (users.buddyStory.publishedAt).
+    const storyAt = p.buddyStory ? toMillis(p.buddyStory.publishedAt) : NaN;
+    if (evidence.rule === 'buddy_story_published' && Number.isFinite(storyAt)) earned.set(r.id, { earnedAtMs: storyAt, dateKnown: true });
+    // Buddy Keeper can't be earned before there was a buddy: the later of the third day and the reveal.
+    if (evidence.rule === 'buddy_element_action_days' && earned.has(r.id)) {
+      const e = earned.get(r.id);
+      earned.set(r.id, Number.isFinite(buddyAt) ? { earnedAtMs: Math.max(e.earnedAtMs, buddyAt), dateKnown: true } : { earnedAtMs: null, dateKnown: false });
+    }
     const found = earned.get(r.id);
     result.set(r.id, found ? { ...found, evidence } : { earnedAtMs: null, dateKnown: false, evidence });
   }

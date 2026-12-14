@@ -196,7 +196,7 @@ Made by the user on 2026-12-13:
 3. **Where:** a pop-up after sign-in, then the buddy stays on the home page as a companion and guide (§4a).
 4. **Member research:** public, after WIOF reviews the draft; shown on element pages as a slider, or another idea (§4, step 7).
 5. **Under-18 members:** yes, allowed. Before V2 publishes member writing, a short DPDP check of what consent we need for under-18s, plus first-name-only publishing.
-6. **Existing members:** the same pop-up after their next sign-in; tap to reveal; the buddy then introduces the site.
+6. **Existing members:** the same pop-up, shown on their **first visit after launch** while signed in (the site keeps people signed in, so it must not depend on the sign-in step itself). Tap to reveal; the buddy then introduces the site. If they close it, a "Your buddy is waiting" card stays on home. Admins get buddies too.
 
 7. **First buddies:** the founder's "Team Animal / Team Bird 2027" list of 500 species, checked against Wikidata on 2026-12-13 (496 found; 4 names to fix; 12 subspecies kept; its ChatGPT "Why it matters" text is not published). Indian species come later as a top-up.
 8. **Passport:** the identity page gets a "WIOF Buddy" line with a small photo, and members can choose their buddy as their Passport photo instead of their own (the photo credit stays reachable by tapping it).
@@ -206,3 +206,85 @@ Made by the user on 2026-12-13:
 ## 10. Not in this proposal
 
 The app-store app, collecting more than one species, trading or choosing species, leaderboards.
+
+## 11. Review after the staging test (2026-12-13): keeping members connected
+
+9.8.0 works end to end on staging (reveal, intro, home companion, buddy page, guest view, share card, link preview, admin pool count). What it does not yet do is **give a member a reason to come back**: the companion says the same 4–5 lines every visit, the buddy page's main link ("Learn its story") sends people off to Wikipedia, and the buddy is not connected to the Passport, element pages or the weekly email. Everything below reuses something WIOF already has.
+
+### A. Small, worth doing before 1 January
+
+| # | Idea | Why it pulls people in | Reuses |
+|---|---|---|---|
+| A1 | **Buddy stamp.** Revealing your buddy earns a Passport stamp (a milestone, like Earthrise). | Promised in §4 step 5 but not built. Links the two features: the buddy leads to the Passport. | `passport-catalogue.js`, `passport-awards.js` |
+| A2 | **The companion knows what you have done.** Lines picked from the member's real progress: their next unfinished first step, an action in the buddy's element they haven't tried, their visit streak, their newest stamp, the newest Voice item. | This is what makes it a guide rather than a sticker: a different, true nudge each visit. | profile (streak), first-steps checklist, `user-action.service`, `passport.service`, `voice.service` |
+| A3 | **Keep "its story" on WIOF.** Show the opening paragraph of the buddy's Wikipedia article on its page (CC BY-SA, credited, saved at import), with "Read more on Wikipedia" below. | Members and shared-link visitors stay on our site; the page has real content. | import script (one more field) |
+| A4 | **"Still waiting" count for visitors.** On a shared buddy page: "482 buddies are still waiting for a member." | A true number that tells a visitor from WhatsApp there's one for them too, today. | pool count already in admin |
+| A5 | **Calmer on phones.** The speech bubble tucks itself away after the first line on small screens; a small dot on the portrait shows when it has something new. | On a phone the bubble covers a quarter of the screen (seen in the staging test). | companion component |
+
+**Status (2026-12-14):** the user approved A1, A2, A3 and A5, built as 9.9.0. **A4 is dropped** (user, 2026-12-14): no "still waiting" count.
+
+**Status of B (2026-12-14):** the user asked for the next buddy and stamp items. B1, B3 and B5 are built as 9.10.0 (B5 as a lasting "Buddy Keeper" stamp, three days with an action in the buddy's element, rather than a monthly challenge). **B2 is not built:** on Wikidata only some species have a size, weight or life span, many without a source, and some are wrong for an adult (a jaguar at 800 g). B4 waits for the weekly email.
+
+### B. January
+
+| # | Idea | Why | Reuses |
+|---|---|---|---|
+| B1 | **Buddies on their element page.** "The Air family": a strip of every bird already given to a member (photos and species names only, never member names), yours marked "yours". | The element pages get living content, and members see their buddy as part of WIOF, not only on home. Early form of the V2 "Buddy stories" slider. | element pages, `buddy_species.claimed` |
+| B2 | **"Did you know" facts.** One new, sourced fact on each visit (lifespan, size, countries it lives in) taken from Wikidata at import, with the source shown. | A small reason to come back daily, without unverified text. | build script |
+| B3 | **Days together.** "We've been together 30 days" on the anniversaries of the reveal. | Warm and true; pairs with the existing streak stamps (Seven Sunrises, Thirty Dawns). | `buddy.assignedAt` |
+| B4 | **Buddy in the weekly email.** "Buddy of the week" (a species, never a member), or "your buddy says" for members. | Brings people back from the inbox. | growth plan weekly email |
+| B5 | **A buddy challenge.** A Passport challenge such as "Three actions for your buddy's element this month". | Turns "take care of it" into something done on WIOF, with a stamp. | `passport-challenges.js` |
+
+### C. Later (already planned or needs a check first)
+
+- V2 research stories (§4 step 7), after the DPDP check.
+- "Brought a friend" stamp when someone reveals a buddy after opening your shared link: needs a privacy check before we track it.
+- The five drawn group characters (§4a).
+
+### Not recommended
+
+- A buddy that gets sad, sick or "dies" when the member stays away: it guilt-trips, and it implies our app affects a real animal.
+- Leaderboards or rare-species bragging: against §10, and members can't choose their species.
+
+## 12. Buddy special days (2026-12-14)
+
+The user's idea: a buddy whose kind has an official day of its own celebrates it. Agreed with the user on 2026-12-14; built as 9.11.0.
+
+**Which days.**
+- Only days that are in WIOF's Environment Calendar and were started by the UN, a treaty body or a named conservation group. Each day names its founder and links to their page.
+- 25 days, linked by hand to 84 species: `scripts/data/buddy-days.json`, which also lists the sources checked.
+- Left out:
+  - pet days (International Cat Day, International Dog Day);
+  - a protest day (Japan Dolphin Day);
+  - days with no known founder (World Penguin Day, World Snake Day, World Hippo Day, Monkey Day, Zebra Day, the Wolf and Jellyfish days);
+  - US national days (Save the Eagles Day, National Panda Day).
+- No species gets a day by name alone. These are excluded: the Bee-eater, Tiger Salamander, Tiger Shark, Lion-tailed Macaque, Golden Lion Tamarin, Rhinoceros Hornbill, Sloth Bear, the sea dolphins and the Bonobo.
+
+**Every buddy has a day.** Species without one celebrate World Wildlife Day (3 March, UN).
+
+**Dates.** Days on a weekday rule are worked out each year: World Pangolin Day, World Otter Day, Manatee Appreciation Day, Vulture Awareness Day, Red Panda Day, World Lemur Day and World Numbat Day. The Environment Calendar keeps one fixed date for these and may need updating each year; for example, it has World Pangolin Day on 19 February, but in 2027 it is 20 February.
+
+**What the member sees.**
+- The buddy opens with "Today is … , my special day!", and says "My special day is in N days" in the week before.
+- The buddy page shows its special day and who started it.
+- **Buddy's Day stamp:** a normal travel stamp, as agreed with the user. Earned by visiting WIOF on the day. The server's `recordUserVisit` records the visit, using the member's own calendar day (`users.buddyDays`), so a visit can't be claimed from the browser. When it is earned, the pop-up says "You were here for your buddy's day."
+
+## 13. Welcome back, stories and the calendar (9.12.0, 2026-12-14)
+
+The user asked for three quick items before launch (2, 3 and 6 of the improvement list), and for the buddy to welcome members back each visit, like a language-app mascot.
+
+- **Welcome back.** The buddy's first line on the first home visit of the day greets by name and time of day and says how long since it last saw the member (kept in localStorage per device, per member). It hops once (none with reduced motion). No extra pop-up: the site already has the subscribe panel, the reveal and the sign-in welcome.
+- **Stories about its kind.** Matching is on the species' full common or scientific name as a whole word, plural allowed; a broader match ("tiger" for a Bengal Tiger) is left out so the buddy never claims a story is about its kind when it isn't. Blogs any age; news from the last 30 days. Opened stories are remembered per device.
+- **Calendar.** The buddy's day is marked on the member's calendar. Envcal occasions can carry `moves: { weekday, nth }`; seven animal days get it from the checked rules in `scripts/data/buddy-days.json`.
+- **Passport.** The identity page's "WIOF Buddy" line and "Use my buddy" photo were checked on staging.
+
+## 14. Buddy stories (9.13.0, 2026-12-14)
+
+The user asked to build the V2 research task now (§4 step 7, decision 4). Design:
+
+- **Four questions**, each answered in the member's own words (30–600 characters) with a source link: where it lives, what it eats, its biggest threat, one thing people can do.
+- **Private draft → WIOF review → public copy.** `buddy_stories/{uid}` is the member's own (read by them and admins). Publishing writes `buddy_story_public/{slug}` (no uid; a hash links it to its writer so deleting an account removes only their copy). Both are written only by Cloud Functions (`saveBuddyStory`, `reviewBuddyStory`), which check every field.
+- **Under-18 members (decision 5).** The DPDP check: under India's DPDP Rules, 2025, a child is anyone under 18, and verifiable parental consent (Rule 10) is due to come into force around 13 May 2027. Until the site has a consent flow, a story is published as "a WIOF member" unless the member says they are 18 or older; then only their first name is shown. The form also asks them to leave out anything personal, and WIOF checks every story before publishing. Site-wide parental consent before May 2027 is a separate TODO item.
+- **Stamp:** Buddy Story (catalogue 10), from `users.buddyStory.publishedAt`, written only by the server.
+- **Where it shows:** the buddy's page; a "Story" mark and earlier place in the element family strip; companion nudges. A "Buddy of the week" on home or in the email is left for later.
+

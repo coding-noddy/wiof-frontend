@@ -33,6 +33,14 @@ describe('AvatarDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('offers My Buddy only while WIOF Buddy is open', () => {
+    const labels = () => [...fixture.nativeElement.querySelectorAll('.dropdown-item span')].map((e: HTMLElement) => e.textContent);
+    expect(labels()).not.toContain('My Buddy');
+    component.showBuddy = true;
+    fixture.detectChanges();
+    expect(labels()).toContain('My Buddy');
+  });
+
   describe('Avatar Display', () => {
     it('should display user photo when photoURL is provided', () => {
       component.photoURL = 'https://example.com/photo.jpg';

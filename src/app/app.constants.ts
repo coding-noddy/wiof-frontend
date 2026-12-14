@@ -206,7 +206,12 @@ export const FIREBASE_COLLECTION = {
   VOICE_ITEMS: 'voice_items',
   VOICE_LIKES: 'voice_likes',
   VOICE_LIKE_COUNTS: 'voice_like_counts',
-  VOICE_IMAGE_STORAGE: 'voice-images'
+  VOICE_IMAGE_STORAGE: 'voice-images',
+  // WIOF Buddy: species are public; claims are admin-only (firestore.rules).
+  BUDDY_SPECIES: 'buddy_species',
+  BUDDY_CLAIMS: 'buddy_claims',
+  BUDDY_STORIES: 'buddy_stories',
+  BUDDY_STORY_PUBLIC: 'buddy_story_public'
 };
 
 export const ACTION_TYPE = {

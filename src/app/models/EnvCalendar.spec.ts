@@ -1,5 +1,5 @@
 import { EnvDay } from './env-cal-data';
-import { cellLabel, monthGrid, occasionsOn, weekAgenda } from './EnvCalendar';
+import { cellLabel, monthGrid, movesLabel, occasionDayIn, occasionsOn, weekAgenda } from './EnvCalendar';
 
 const occ = (month: number, day: number, name: string) => ({ id: name, month, day: String(day), occasion: name } as EnvDay);
 
@@ -45,5 +45,35 @@ describe('Environment Calendar dates', () => {
     expect(cellLabel(cells.find((c) => c.day === 10)!)).toBe('Thursday 10 December, today: Animal Rights Day');
     expect(cellLabel(cells.find((c) => c.day === 3)!)).toBe('Thursday 3 December');
     expect(cellLabel(cells[0])).toBe('');
+  });
+
+  it('works out a day that moves each year', () => {
+    const pangolin = { month: 1, day: '19', moves: { weekday: 6, nth: 3 } } as any;
+    expect(occasionDayIn(pangolin, 2026)).toBe(21);
+    expect(occasionDayIn(pangolin, 2027)).toBe(20);
+    expect(occasionDayIn({ month: 4, day: '31', moves: { weekday: 3, nth: -1 } } as any, 2027)).toBe(26);
+    expect(occasionDayIn({ month: 6, day: '29' } as any, 2027)).toBe(29);
+    // A broken rule falls back to the stored day.
+    expect(occasionDayIn({ month: 1, day: '19', moves: { weekday: 9, nth: 3 } } as any, 2027)).toBe(19);
+    expect(movesLabel(pangolin)).toBe('Third Saturday of February');
+    expect(movesLabel({ month: 4, moves: { weekday: 3, nth: -1 } } as any)).toBe('Last Wednesday of May');
+    expect(movesLabel({ month: 6 } as any)).toBeNull();
+  });
+
+  it('puts a moving day on its date for the year', () => {
+    const pangolin = { id: 'p', month: 1, day: '19', occasion: 'World Pangolin Day', moves: { weekday: 6, nth: 3 } } as EnvDay;
+    expect(occasionsOn([pangolin], new Date(2027, 1, 20)).length).toBe(1);
+    expect(occasionsOn([pangolin], new Date(2027, 1, 19)).length).toBe(0);
+    const cells = monthGrid(2027, 1, [pangolin], new Date(2027, 0, 1));
+    expect(cells.find((c) => c.day === 20)!.occasions.length).toBe(1);
+  });
+
+  it('keeps a quiet day in the week when asked (the buddy\'s day)', () => {
+    const today = new Date(2027, 6, 26);
+    const upcoming = [1, 2, 3].map((n) => ({ date: new Date(2027, 6, 26 + n), days: [] as EnvDay[] }));
+    expect(weekAgenda(today, [], upcoming).length).toBe(1);
+    const week = weekAgenda(today, [], upcoming, (d) => d.getDate() === 29);
+    expect(week.map((s) => s.kind)).toEqual(['today', 'later']);
+    expect(week[1].entries[0].date.getDate()).toBe(29);
   });
 });

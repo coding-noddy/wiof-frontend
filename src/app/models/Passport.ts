@@ -12,6 +12,7 @@
 import type { EngagementMetrics, PassportLadder } from '../services/activity.service';
 import type { UserProfile } from '../services/user-profile.service';
 import { ElementSlug, JOURNEY_ELEMENTS, preferredElements } from './Journey';
+import { occasionDayIn } from './EnvCalendar';
 
 export type StampFamily = 'milestone' | 'travel' | 'streak' | 'challenge';
 export type StampShape = 'circle' | 'triangle' | 'square' | 'pentagon' | 'hexagon' | 'heptagon' | 'octagon' | 'oval' | 'rect' | 'rosette';
@@ -125,7 +126,7 @@ export interface Stamp {
 
 export interface PassportInput {
   metrics: EngagementMetrics | null;
-  profile: Pick<UserProfile, 'longestStreak' | 'preferredElements'> | null;
+  profile: (Pick<UserProfile, 'longestStreak' | 'preferredElements'> & Partial<Pick<UserProfile, 'buddy' | 'buddyDays' | 'buddyStory'>>) | null;
 }
 
 /** Ink per element: real passport stamps vary in ink; these stay close to the brand. */
@@ -173,6 +174,13 @@ export function progressFor(rule: StampDef['rule'], input: PassportInput): numbe
     case 'weeks_in_a_row': return n(ladder.bestWeekRun);
     case 'months_in_a_row': return n(ladder.bestMonthRun);
     case 'visit_streak': return n(input.profile?.longestStreak);
+    case 'buddy_met': return input.profile?.buddy?.slug ? 1 : 0;
+    case 'buddy_day_visit': return input.profile?.buddy?.slug && n(input.profile.buddyDays?.count) > 0 ? 1 : 0;
+    case 'buddy_story_published': return input.profile?.buddy?.slug && input.profile.buddyStory?.publishedAt ? 1 : 0;
+    case 'buddy_element_action_days': {
+      const el = input.profile?.buddy?.slug ? input.profile.buddy.element : undefined;
+      return el ? n((ladder.elementDays || {})[el]) : 0;
+    }
     default: return 0;
   }
 }
@@ -275,9 +283,12 @@ export interface OccasionRef {
   month: number;
   day: string | number;
   occasion: string;
+  moves?: { weekday: number; nth: number } | null;
 }
 
-const occasionDay = (o: Pick<OccasionRef, 'month' | 'day'>) => `${String(o.month + 1).padStart(2, '0')}-${String(o.day).padStart(2, '0')}`;
+/** 'MM-DD' of an occasion in a year (a day that moves each year is worked out for it). */
+const occasionDay = (o: Pick<OccasionRef, 'month' | 'day' | 'moves'>, year: number) =>
+  `${String(o.month + 1).padStart(2, '0')}-${String(occasionDayIn({ ...o, day: String(o.day) }, year) ?? o.day).padStart(2, '0')}`;
 
 /**
  * The calendar occasions a challenge can link to: those falling inside its
@@ -289,12 +300,10 @@ export function occasionsInWindow<T extends OccasionRef>(occasions: T[], start: 
   const from = start.slice(5);
   const to = end.slice(5);
   const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  const y1 = Number(start.slice(0, 4)), y2 = Number(end.slice(0, 4));
   return occasions
-    .filter((o) => {
-      const d = occasionDay(o);
-      return sameYear ? d >= from && d <= to : d >= from || d <= to;
-    })
-    .sort((a, b) => occasionDay(a).localeCompare(occasionDay(b)) || a.occasion.localeCompare(b.occasion));
+    .filter((o) => (sameYear ? occasionDay(o, y1) >= from && occasionDay(o, y1) <= to : occasionDay(o, y1) >= from || occasionDay(o, y2) <= to))
+    .sort((a, b) => occasionDay(a, y1).localeCompare(occasionDay(b, y1)) || a.occasion.localeCompare(b.occasion));
 }
 
 /** The published challenge open today and linked to this calendar occasion, if any (Today on WIOF). */
@@ -378,6 +387,10 @@ export const RULE_OPTIONS: RuleOption[] = [
   { type: 'weeks_in_a_row', label: 'Weeks in a row with an action (any action)', families: ['milestone'], element: 'none', action: false, unit: 'weeks' },
   { type: 'months_in_a_row', label: 'Months in a row with an action (any action)', families: ['milestone'], element: 'none', action: false, unit: 'months' },
   { type: 'visit_streak', label: 'Visit streak (days in a row)', families: ['streak'], element: 'none', action: false, unit: 'days' },
+  { type: 'buddy_met', label: 'Met their WIOF Buddy', families: ['travel'], element: 'none', action: false, maxTarget: 1, unit: 'buddy' },
+  { type: 'buddy_day_visit', label: "Visited on their buddy's special day", families: ['travel'], element: 'none', action: false, maxTarget: 1, unit: 'visit' },
+  { type: 'buddy_story_published', label: 'Their buddy story was published by WIOF', families: ['travel'], element: 'none', action: false, maxTarget: 1, unit: 'story' },
+  { type: 'buddy_element_action_days', label: "Days with an action in their buddy's element", families: ['travel'], element: 'none', action: false, unit: 'days' },
   { type: 'window_actions', label: 'Different actions done in the window', families: ['challenge'], element: 'optional', action: false, unit: 'actions' },
   { type: 'window_stories', label: 'Stories read in the window', families: ['challenge'], element: 'optional', action: false, unit: 'stories' },
   { type: 'window_specific_action', label: 'A specific action done in the window', families: ['challenge'], element: 'none', action: true, unit: 'times' }
@@ -416,6 +429,10 @@ export function earnedWhen(def: Pick<StampDef, 'rule'> & { window?: { start: str
     case 'weeks_in_a_row': return `Take an action every week, ${n} weeks in a row`;
     case 'months_in_a_row': return `Take an action every month, ${n} months in a row`;
     case 'visit_streak': return `Visit ${n} days in a row`;
+    case 'buddy_met': return 'Meet your WIOF Buddy';
+    case 'buddy_day_visit': return "Visit WIOF on your buddy's special day";
+    case 'buddy_story_published': return "Write your buddy's story and have it published";
+    case 'buddy_element_action_days': return `Take an action in your buddy's element on ${plural(n, 'different day')}`;
     case 'window_actions': return `Do ${plural(n, `different ${el ? el + ' ' : ''}action`)}${inWindow}`;
     case 'window_stories': return `Read ${plural(n, `${el ? el + ' ' : ''}story`, `${el ? el + ' ' : ''}stories`)} to the end${inWindow}`;
     case 'window_specific_action': return `${n === 1 ? `Do ${action}` : `Do ${action} ${n} times`}${inWindow}`;
@@ -462,6 +479,10 @@ export function earnedBecause(stamp: Pick<Stamp, 'rule' | 'evidence' | 'window' 
     case 'weeks_in_a_row': return `You took an action every week, ${n} weeks in a row.`;
     case 'months_in_a_row': return `You took an action every month, ${n} months in a row.`;
     case 'visit_streak': return `You visited ${n} days in a row.`;
+    case 'buddy_met': return 'You met your WIOF Buddy.';
+    case 'buddy_day_visit': return "You came to WIOF on your buddy's special day.";
+    case 'buddy_story_published': return "You researched your buddy, and WIOF published its story.";
+    case 'buddy_element_action_days': return `You took actions in your buddy's element on ${plural(n, 'different day')}.`;
     case 'window_actions': return `You did ${plural(n, `different ${el ? el + ' ' : ''}action`)}${during}.`;
     case 'window_stories': return `You read ${plural(n, `${el ? el + ' ' : ''}story`, `${el ? el + ' ' : ''}stories`)} to the end${during}.`;
     case 'window_specific_action': return `${n === 1 ? `You did ${action}` : `You did ${action} ${n} times`}${during}.`;

@@ -1,0 +1,229 @@
+<app-header></app-header>
+<ion-content>
+  @if (view$ | async; as view) {
+    @if (view === 'missing') {
+      <div class="buddy-missing">
+        <h1>This buddy isn't here</h1>
+        <p>It may have been moved or taken out of WIOF Buddy.</p>
+        <a routerLink="/buddy" class="text-link">What is WIOF Buddy?</a>
+      </div>
+    } @else if (view === 'about') {
+      <section class="about">
+        <div class="about-art" aria-hidden="true">
+          <span class="egg"><span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span></span>
+        </div>
+        <p class="kicker">WIOF Buddy</p>
+        <h1>An animal or bird of your own to take care of</h1>
+        <p class="lead">
+          Every WIOF member is given one species, chosen at random, and no one else on WIOF has it.
+          Learn its story, speak up for it, and do small things that help its kind.
+        </p>
+        <ul class="how">
+          <li><ion-icon aria-hidden="true" name="log-in-outline"></ion-icon> Sign in to WIOF.</li>
+          <li><ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon> Reveal your buddy on the home page.</li>
+          <li><ion-icon aria-hidden="true" name="share-social-outline"></ion-icon> Share it: "no one else on WIOF has it".</li>
+        </ul>
+        @if (!(buddiesSignedIn$ | async)) {
+          <button class="btn-main" type="button" (click)="signIn()" [disabled]="signingIn">
+            <ion-icon aria-hidden="true" name="logo-google"></ion-icon> {{ signingIn ? 'Signing in…' : 'Sign in to meet yours' }}
+          </button>
+        } @else if (buddyAvailable$ | async) {
+          <button class="btn-main" type="button" (click)="meetMine()">
+            <ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon> Meet your buddy
+          </button>
+        } @else {
+          <a class="btn-main" routerLink="/home">Go to the home page</a>
+        }
+      </section>
+    } @else {
+      <div class="page-breadcrumb-bar">
+        <div class="breadcrumb">
+          <a routerLink="/home">Home</a>
+          <span class="sep">/</span>
+          @if (view.mine) {
+            <a routerLink="/my-buddy">My Buddy</a>
+          } @else {
+            <a routerLink="/buddy">WIOF Buddy</a>
+          }
+          <span class="sep">/</span>
+          <span class="current">{{ view.species.commonName }}</span>
+        </div>
+      </div>
+
+      <article class="buddy" [class.is-mine]="view.mine">
+        <div class="hero">
+          <figure class="photo">
+            <div class="frame" [ngClass]="'motion-' + motion(view.species.group)">
+              <img [src]="view.species.photo.card" [alt]="'Photo of the ' + view.species.commonName" />
+            </div>
+            <figcaption>
+              Photo: {{ view.species.photo.author }} ·
+              @if (view.species.photo.licenceUrl) {
+                <a [href]="view.species.photo.licenceUrl" target="_blank" rel="noopener">{{ view.species.photo.licence }}</a>
+              } @else {
+                {{ view.species.photo.licence }}
+              }
+              · <a [href]="view.species.photo.sourceUrl" target="_blank" rel="noopener">Wikimedia Commons</a>
+            </figcaption>
+          </figure>
+
+          <div class="intro">
+            <p class="kicker">{{ view.mine ? 'Your WIOF Buddy' : 'A WIOF Buddy' }}</p>
+            <h1>{{ view.species.commonName }}</h1>
+            <p class="names">
+              <i>{{ view.species.scientificName }}</i>
+              @if (view.species.commonNameHi) { <span lang="hi"> · {{ view.species.commonNameHi }}</span> }
+            </p>
+
+            <ul class="chips" aria-label="About this species">
+              <li>{{ groupNoun(view.species.group) | titlecase }}</li>
+              <li><a [routerLink]="['/element', view.species.element]">{{ elementName[view.species.element] }}</a></li>
+              @if (view.species.region) { <li>{{ view.species.region }}</li> }
+            </ul>
+
+            @if (view.mine) {
+              <p class="care-line">It's in your care, and no one else on WIOF has it.</p>
+              @if (view.since) {
+                <p class="since">
+                  <ion-icon aria-hidden="true" name="heart-outline"></ion-icon>
+                  In your care since {{ view.since.date }}
+                  @if (view.since.days === 0) { · you met today } @else { · {{ view.since.days }} {{ view.since.days === 1 ? 'day' : 'days' }} together }
+                </p>
+              }
+              <div class="share">
+                <button class="btn-main" type="button" (click)="shareImage(view)" [disabled]="sharing">
+                  <ion-icon aria-hidden="true" name="share-social-outline"></ion-icon>
+                  {{ sharing ? 'Making your card…' : 'Share my buddy' }}
+                </button>
+                <button class="btn-quiet" type="button" (click)="shareLinkOnly(view)">
+                  <ion-icon aria-hidden="true" name="link-outline"></ion-icon> Share the link
+                </button>
+              </div>
+            } @else {
+              <p class="care-line">
+                {{ view.species.claimed ? 'This buddy is in the care of a WIOF member.' : 'This one is still waiting for its WIOF member.' }}
+              </p>
+              <div class="share">
+                @switch (view.visitor) {
+                  @case ('guest') {
+                    <button class="btn-main" type="button" (click)="signIn()" [disabled]="signingIn">
+                      <ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon>
+                      {{ signingIn ? 'Signing in…' : 'Sign in to meet your own buddy' }}
+                    </button>
+                  }
+                  @case ('member-without') {
+                    @if (view.available) {
+                      <button class="btn-main" type="button" (click)="meetMine()">
+                        <ion-icon aria-hidden="true" name="sparkles-outline"></ion-icon> Meet your own buddy
+                      </button>
+                    }
+                  }
+                  @case ('member-with') {
+                    <a class="btn-main" [routerLink]="['/buddy', view.ownSlug]">
+                      <ion-icon aria-hidden="true" name="paw-outline"></ion-icon> Visit your buddy
+                    </a>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (view.species.story; as story) {
+          <section class="story" aria-labelledby="story-title">
+            <h2 id="story-title">{{ view.mine ? 'Get to know your buddy' : 'Its story' }}</h2>
+            @for (para of storyParagraphs(story); track $index) {
+              <p>{{ para }}</p>
+            }
+            <p class="source">
+              From the Wikipedia article
+              <a [href]="story.url" target="_blank" rel="noopener">"{{ story.title }}"</a>,
+              under <a [href]="story.licenceUrl" target="_blank" rel="noopener">{{ story.licence }}</a>.
+              <a class="read-more" [href]="story.url" target="_blank" rel="noopener">Read more on Wikipedia <ion-icon aria-hidden="true" name="open-outline"></ion-icon></a>
+            </p>
+          </section>
+        }
+
+        <app-buddy-story [species]="view.species" [mine]="view.mine"></app-buddy-story>
+
+        @if (view.special; as special) {
+          <section class="special-day" aria-labelledby="special-title">
+            <ion-icon class="special-icon" aria-hidden="true" name="calendar-outline"></ion-icon>
+            <div>
+              <h2 id="special-title">{{ view.mine ? "Your buddy's special day" : 'Its special day' }}</h2>
+              <p class="special-when">
+                <strong>{{ special.day.name }}</strong> · {{ special.date }}
+                @if (special.inDays === 0) { <span class="special-soon">Today!</span> }
+                @else if (special.inDays === 1) { <span class="special-soon">Tomorrow</span> }
+                @else if (special.inDays <= 7) { <span class="special-soon">In {{ special.inDays }} days</span> }
+              </p>
+              <p class="special-about">
+                @if (special.isDefault) {
+                  {{ special.day.name }} is {{ special.day.note }}. Its kind has no day of its own yet, so it celebrates this one.
+                } @else {
+                  A day for its kind, started by {{ special.day.founder }}.
+                }
+                <a [href]="special.day.url" target="_blank" rel="noopener">About the day</a>
+              </p>
+              @if (view.mine) {
+                <p class="special-stamp">Visit WIOF that day to earn the Buddy's Day stamp in your Planet Passport.</p>
+              }
+            </div>
+          </section>
+        }
+
+        @if (view.species.iucn && iucnInfo[view.species.iucn.code]) {
+          <section class="status tone-{{ iucnInfo[view.species.iucn.code].tone }}" aria-labelledby="status-title">
+            <h2 id="status-title">How its kind is doing</h2>
+            <p class="status-label">IUCN Red List: <strong>{{ iucnInfo[view.species.iucn.code].label }}</strong></p>
+            <p>{{ iucnInfo[view.species.iucn.code].plain }}</p>
+            <p class="source">
+              Source: IUCN Red List category as recorded on
+              <a [href]="'https://www.wikidata.org/wiki/' + view.species.wikidataId" target="_blank" rel="noopener">Wikidata</a>@if (asOf(view.species)) {, referenced {{ asOf(view.species) }}}.
+              Categories change; check <a href="https://www.iucnredlist.org/" target="_blank" rel="noopener">iucnredlist.org</a> for the latest.
+            </p>
+          </section>
+        }
+
+        <section class="care" aria-labelledby="care-title">
+          <h2 id="care-title">{{ view.mine ? 'Taking care of your buddy' : 'Ways to take care of its kind' }}</h2>
+          <div class="care-grid">
+            @for (idea of careIdeas(view.species); track idea.title) {
+              @if (idea.external && idea.link) {
+                <a class="care-card" [href]="idea.link" target="_blank" rel="noopener">
+                  <ion-icon aria-hidden="true" [name]="idea.icon"></ion-icon>
+                  <strong>{{ idea.title }}</strong>
+                  <span>{{ idea.text }}</span>
+                </a>
+              } @else if (idea.link) {
+                <a class="care-card" [routerLink]="idea.link">
+                  <ion-icon aria-hidden="true" [name]="idea.icon"></ion-icon>
+                  <strong>{{ idea.title }}</strong>
+                  <span>{{ idea.text }}</span>
+                </a>
+              } @else if (view.mine) {
+                <button class="care-card" type="button" (click)="shareImage(view)">
+                  <ion-icon aria-hidden="true" [name]="idea.icon"></ion-icon>
+                  <strong>{{ idea.title }}</strong>
+                  <span>{{ idea.text }}</span>
+                </button>
+              }
+            }
+          </div>
+        </section>
+
+        <p class="about-note">
+          <strong>About WIOF Buddy.</strong> Every member is given one animal or bird to take care of, chosen at random; no two members share one.
+          Names and status come from <a [href]="'https://www.wikidata.org/wiki/' + view.species.wikidataId" target="_blank" rel="noopener">Wikidata</a>,
+          the photo from Wikimedia Commons under its own licence.
+          @if (view.species.wikipediaUrl) {
+            Read more on <a [href]="view.species.wikipediaUrl" target="_blank" rel="noopener">Wikipedia</a>.
+          }
+        </p>
+      </article>
+    }
+  } @else {
+    <div class="buddy-loading" aria-busy="true"><ion-spinner name="crescent"></ion-spinner></div>
+  }
+  <app-wiof-footer></app-wiof-footer>
+</ion-content>

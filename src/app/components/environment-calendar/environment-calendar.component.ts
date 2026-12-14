@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular';
+import { Subscription } from 'rxjs';
+import { BuddyDay, BuddySpecies, buddyDayOnDate } from 'src/app/models/Buddy';
 import { EnvDay } from 'src/app/models/env-cal-data';
+import { BuddyService } from 'src/app/services/buddy.service';
 import { AgendaSection, CalendarCell, WEEKDAYS_SHORT, cellLabel, longDay, monthGrid, shortDay, weekAgenda } from 'src/app/models/EnvCalendar';
 import { dialogOccasion } from 'src/app/models/TodayOnWiof';
 import { EnvcalService } from 'src/app/services/envcal-service';
@@ -25,7 +28,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
   styleUrls: ['./environment-calendar.component.scss'],
   standalone: false
 })
-export class EnvironmentCalendarComponent implements OnInit {
+export class EnvironmentCalendarComponent implements OnInit, OnDestroy {
   readonly weekdays = WEEKDAYS_SHORT;
   readonly today = new Date();
 
@@ -42,13 +45,25 @@ export class EnvironmentCalendarComponent implements OnInit {
   /** Phones: the month is folded away until asked for. */
   monthOpen = false;
 
-  constructor(private envcal: EnvcalService, private modalCtrl: ModalController) {}
+  /** The member's buddy, once revealed: its special day is marked (docs/SPECIES_PROPOSAL.md §12). */
+  buddy: BuddySpecies | null = null;
+  private upcoming: { today: EnvDay[]; upcoming: { date: Date; days: EnvDay[] }[] } | null = null;
+  private buddySub?: Subscription;
+
+  constructor(private envcal: EnvcalService, private modalCtrl: ModalController, private buddies: BuddyService) {}
 
   ngOnInit(): void {
     this.loadMonth();
+    this.buddySub = this.buddies.state.subscribe((state) => {
+      const species = state?.available && state.species ? state.species : null;
+      if (species?.slug === this.buddy?.slug && species?.days === this.buddy?.days) return;
+      this.buddy = species;
+      if (this.upcoming) this.buildWeek();
+    });
     this.envcal.getUpcomingOccasions(this.today, 7).subscribe({
       next: (r) => {
-        this.week = weekAgenda(this.today, r.today, r.upcoming);
+        this.upcoming = r;
+        this.buildWeek();
         this.weekLoading = false;
       },
       error: () => {
@@ -56,6 +71,25 @@ export class EnvironmentCalendarComponent implements OnInit {
         this.weekLoading = false;
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.buddySub?.unsubscribe();
+  }
+
+  private buildWeek(): void {
+    const r = this.upcoming!;
+    this.week = weekAgenda(this.today, r.today, r.upcoming, (date) => !!this.buddyDayOn(date));
+  }
+
+  /** The buddy's special day on this date, if any. */
+  buddyDayOn(date: Date | null): BuddyDay | null {
+    return date && this.buddy ? buddyDayOnDate(this.buddy, date) : null;
+  }
+
+  /** "Your Bengal Tiger's special day". */
+  get buddyTitle(): string {
+    return this.buddy ? `Your ${this.buddy.commonName}'s special day` : '';
   }
 
   get monthTitle(): string {
@@ -111,7 +145,8 @@ export class EnvironmentCalendarComponent implements OnInit {
   }
 
   label(cell: CalendarCell): string {
-    return cellLabel(cell);
+    const day = this.buddyDayOn(cell.date);
+    return cellLabel(cell) + (day ? `. ${this.buddyTitle}: ${day.name}` : '');
   }
 
   long(date: Date): string {
@@ -123,7 +158,7 @@ export class EnvironmentCalendarComponent implements OnInit {
   }
 
   /** The calendar's modal for one day's occasions, opening at the one tapped. */
-  async open(occasions: EnvDay[], index: number, event?: Event): Promise<void> {
+  async open(occasions: EnvDay[], index: number, event?: Event, date?: Date): Promise<void> {
     const originRect = (event?.currentTarget as HTMLElement | null)?.getBoundingClientRect();
     // Start the slider at the tapped occasion: put it first, the rest after it in order.
     const ordered = [...occasions.slice(index), ...occasions.slice(0, index)];
@@ -131,7 +166,7 @@ export class EnvironmentCalendarComponent implements OnInit {
     await import('../../util/swiper-elements');
     const modal = await this.modalCtrl.create({
       component: EnvCalDialogComponent,
-      componentProps: { occasionDetails: { occasion: ordered.map(dialogOccasion) } },
+      componentProps: { occasionDetails: { occasion: ordered.map((o) => dialogOccasion(o, (date || this.today).getFullYear())) } },
       cssClass: 'env-cal-modal',
       backdropDismiss: true,
       enterAnimation: (baseEl: HTMLElement) => buildModalZoomAnimation(baseEl, originRect, false),

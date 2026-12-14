@@ -242,6 +242,13 @@ const routes: Routes = [
       )
   },
   {
+    path: 'buddy-stories',
+    loadChildren: () =>
+      import('./buddy-stories/buddy-stories.module').then(
+        (m) => m.BuddyStoriesPageModule
+      )
+  },
+  {
     path: 'feedback',
     loadChildren: () =>
       import('./feedback/feedback.module').then(

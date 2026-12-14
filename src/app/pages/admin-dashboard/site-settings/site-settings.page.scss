@@ -112,3 +112,11 @@
   font-size: 0.86rem;
   color: var(--wiof-ink-muted);
 }
+
+.buddy-pool {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--wiof-ink);
+
+  &--low strong { color: #B5442C; }
+}

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { EnvDay } from '../models/env-cal-data';
+import { occasionsOn } from '../models/EnvCalendar';
 import {
   AngularFirestore,
   AngularFirestoreCollection
@@ -73,10 +74,8 @@ export class EnvcalService {
           (acc, days) => acc.concat(days),
           [] as EnvDay[]
         );
-        const matching = (date: Date) =>
-          allDays.filter(
-            (d) => Number(d.day) === date.getDate() && d.month === date.getMonth()
-          );
+        // Fixed days, and days that move each year worked out for that year.
+        const matching = (date: Date) => occasionsOn(allDays, date);
         const [todayDate, ...restDates] = dates;
         return {
           today: matching(todayDate),

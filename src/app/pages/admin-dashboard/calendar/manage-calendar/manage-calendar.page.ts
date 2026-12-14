@@ -7,6 +7,7 @@ import { EnvcalService } from 'src/app/services/envcal-service';
 import { takeUntil, switchMap, map, catchError } from 'rxjs/operators';
 import { Months, UI_MESSAGES, ITEMS } from 'src/app/app.constants';
 
+import { movesLabel, occasionDayIn } from 'src/app/models/EnvCalendar';
 @Component({
     selector: 'app-manage-calendar',
     templateUrl: './manage-calendar.page.html',
@@ -40,13 +41,19 @@ export class ManageCalendarPage implements OnInit, OnDestroy {
     this.initPage();
   }
 
+  readonly thisYear = new Date().getFullYear();
+  readonly movesLabel = movesLabel;
+  readonly dayIn = occasionDayIn;
+
   initPage() {
     this.occasionsList$ = this.calendarService
       .getEnvCal(this.selectedMonth)
       .pipe(
         takeUntil(this.destroy$),
         map((occasionList) => {
-          return occasionList.sort((a, b) => parseInt(a.day) - parseInt(b.day));
+          // This year's dates, so a day that moves each year sits where it falls now.
+          const year = new Date().getFullYear();
+          return occasionList.sort((a, b) => (occasionDayIn(a, year) || 0) - (occasionDayIn(b, year) || 0));
         }),
         catchError((err) => {
           return throwError(err);

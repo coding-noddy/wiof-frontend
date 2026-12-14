@@ -79,6 +79,33 @@
         </ul>
       </section>
 
+      <section class="ceremony-card" aria-labelledby="buddy-title">
+        <h2 class="setting-title" id="buddy-title">WIOF Buddy</h2>
+        <div class="ceremony-status-row">
+          <span class="status-badge" [ngClass]="buddyOpen ? 'published' : 'inactive'">
+            {{ buddyOpen ? 'Open — every member can get a buddy' : 'Closed — only admins can try it' }}
+          </span>
+          <button class="btn-primary ceremony-toggle" [class.ceremony-toggle--off]="buddyOpen" (click)="toggleBuddy()" [disabled]="savingBuddy">
+            <ion-icon aria-hidden="true" name="power-outline"></ion-icon>
+            {{ savingBuddy ? 'Saving…' : (buddyOpen ? 'Close' : 'Open to everyone') }}
+          </button>
+        </div>
+        @if (buddyError) {
+          <p class="ceremony-error" role="alert">{{ buddyError }}</p>
+        }
+        @if (buddyPool) {
+          <p class="buddy-pool" [class.buddy-pool--low]="buddyPool.total > 0 && buddiesLeft < buddyPool.total * 0.2">
+            <strong>{{ buddiesLeft }}</strong> buddies left for new members ·
+            {{ buddyPool.claimed }} given · {{ buddyPool.total }} species{{ buddyPool.inactive ? ' (' + buddyPool.inactive + ' switched off)' : '' }}
+          </p>
+        }
+        <ul class="ceremony-notes">
+          <li>While closed, admins can still reveal a buddy on the home page, to try it before launch.</li>
+          <li>Each species goes to one member only. When fewer than 20% are left, add more with <code>scripts/add-buddy-species.js</code>.</li>
+          <li>When a member's account is deleted, their buddy goes back into the pool.</li>
+        </ul>
+      </section>
+
       <section class="ceremony-card" aria-labelledby="community-title">
         <h2 class="setting-title" id="community-title">Together this month</h2>
         <form class="members-form" (ngSubmit)="saveMinMembers()">

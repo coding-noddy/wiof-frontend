@@ -13,7 +13,7 @@
 /** Bumped when the meaning of a rule type changes (passport.js). */
 const RULES_VERSION = 1;
 /** Bumped whenever this file changes. */
-const CATALOGUE_VERSION = 6; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row
+const CATALOGUE_VERSION = 10; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy; 8: Buddy Keeper; 9: Buddy's Day; 10: Buddy Story
 
 const ELEMENTS = [
   { slug: 'air', name: 'Air' },
@@ -38,6 +38,14 @@ const RULE_TYPES = new Set([
   'different_actions', 'elements_acted', 'element_action_days', 'action_weeks', 'visit_streak',
   // Consistency (catalogue 6): the longest run of weeks, or months, in a row with any action (passport.js ladderAfter).
   'weeks_in_a_row', 'months_in_a_row',
+  // WIOF Buddy (catalogue 7): the member has met their buddy (users.buddy, set only by assignBuddy).
+  'buddy_met',
+  // Catalogue 8: days with an action in the element of the member's buddy (users.buddy.element; ladder.elementDays).
+  'buddy_element_action_days',
+  // Catalogue 9: visited WIOF on the buddy's special day (users.buddyDays.count, set only by recordUserVisit).
+  'buddy_day_visit',
+  // Catalogue 10: WIOF published the member's story about their buddy (users.buddyStory.publishedAt, set only by reviewBuddyStory).
+  'buddy_story_published',
   // Admin → Passport: one particular action, done N times (user_metrics.actionCompletions).
   'specific_action'
 ]);
@@ -68,7 +76,7 @@ const FAMILY_SHAPES = {
 };
 
 /** Highest target a rule can reach (undefined: no limit). */
-const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, elements_acted: ELEMENTS.length };
+const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, buddy_met: 1, buddy_day_visit: 1, buddy_story_published: 1, elements_acted: ELEMENTS.length };
 
 const GUARDIAN = {
   air: ['Clean Air', 'Guardian'],
@@ -227,6 +235,23 @@ function buildCatalogue() {
     add({ id: mid, family: 'milestone', shape, ink: INK.earth, title: mtitle, caption: 'EVERY MONTH', meaning: mmeaning, unit: 'months',
       hint: `Take an action every month, ${n} months in a row`, rule: { type: 'months_in_a_row', target: n } });
   }
+
+  // Catalogue 7: WIOF Buddy. Added last so every earlier stamp keeps its order.
+  add({ id: 'wiof-buddy', family: 'travel', shape: 'oval', ink: INK.earth, title: ['WIOF', 'Buddy'], caption: 'ONE FAMILY',
+    meaning: 'You met your WIOF Buddy: an animal or bird in your care, and no one else on WIOF has it.', unit: 'buddy',
+    hint: 'Meet your WIOF Buddy', rule: { type: 'buddy_met', target: 1 } });
+  // Catalogue 8: Buddy Keeper. Actions in the buddy's own element (Air, Water or Earth) on three different days.
+  add({ id: 'buddy-keeper', family: 'travel', shape: 'rect', ink: INK.water, title: ['Buddy', 'Keeper'], caption: 'IN MY CARE',
+    meaning: "Actions in your WIOF Buddy's element on three different days: small things for the places its kind needs.", unit: 'days',
+    hint: "Take an action in your buddy's element on 3 different days", rule: { type: 'buddy_element_action_days', target: 3 } });
+  // Catalogue 9: Buddy's Day. A visit on the buddy's special day (its own day, or World Wildlife Day).
+  add({ id: 'buddy-day', family: 'travel', shape: 'oval', ink: INK.spirit, title: ["Buddy's", 'Day'], caption: 'SPECIAL DAY',
+    meaning: "You were on WIOF on your WIOF Buddy's special day.", unit: 'visit',
+    hint: "Visit WIOF on your buddy's special day", rule: { type: 'buddy_day_visit', target: 1 } });
+  // Catalogue 10: Buddy Story. The member researched their buddy, and WIOF published the story.
+  add({ id: 'buddy-story', family: 'travel', shape: 'rect', ink: INK.earth, title: ['Buddy', 'Story'], caption: 'IN MY WORDS',
+    meaning: 'You researched your WIOF Buddy, with a source for every answer, and WIOF published its story.', unit: 'story',
+    hint: "Write your buddy's story and have it published", rule: { type: 'buddy_story_published', target: 1 } });
 
   return stamps;
 }

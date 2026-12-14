@@ -493,6 +493,38 @@
   gap: 1.1em;
 }
 
+.photo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.photo-switch {
+  padding: 0.2em 0.3em;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wiof-teal-text);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.6; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--wiof-teal-shade-20); outline-offset: 2px; border-radius: 3px; }
+}
+
+.buddy-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--wiof-teal-tint-40);
+  text-underline-offset: 2px;
+}
+
+.photo.is-buddy img { object-position: center; }
+
 .photo {
   aspect-ratio: 3 / 4;
   border-radius: 6px;
@@ -1436,7 +1468,8 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
 
-  button {
+  button,
+  .detail-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1445,6 +1478,10 @@
     border-radius: 999px;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .detail-link {
+    text-decoration: none;
   }
 }
 

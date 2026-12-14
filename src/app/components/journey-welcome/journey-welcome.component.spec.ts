@@ -8,11 +8,13 @@ describe('JourneyWelcomeComponent', () => {
   let events$: Subject<any>;
   let profiles: any;
   let router: any;
+  let buddyState$: BehaviorSubject<any>;
+  let buddies: any;
   let component: JourneyWelcomeComponent;
 
   const create = (url = '/home') => {
     router.url = url;
-    component = new JourneyWelcomeComponent({ currentUser$: user$ } as any, profiles, router);
+    component = new JourneyWelcomeComponent({ currentUser$: user$ } as any, profiles, router, buddies);
     component.ngOnInit();
   };
 
@@ -26,6 +28,26 @@ describe('JourneyWelcomeComponent', () => {
       completeWelcome: jasmine.createSpy('completeWelcome').and.resolveTo()
     };
     router = { url: '/home', events: events$, navigateByUrl: jasmine.createSpy('navigateByUrl').and.resolveTo(true) };
+    // No WIOF Buddy waiting, unless a test says so.
+    buddyState$ = new BehaviorSubject<any>(null);
+    buddies = { state: buddyState$, revealShownThisVisit: false };
+    sessionStorage.removeItem('wiof_buddy_later');
+  });
+
+  it('waits while a WIOF Buddy reveal is due, and after one was shown this visit', () => {
+    buddyState$.next({ available: true, species: null });
+    create();
+    expect(component.visible).toBeFalse();
+    // The reveal opens (and marks itself shown), then the buddy arrives.
+    buddies.revealShownThisVisit = true;
+    buddyState$.next({ available: true, species: { slug: 'indian-pangolin' } });
+    expect(component.visible).toBeFalse();
+  });
+
+  it('shows as before when WIOF Buddy is not open to the member', () => {
+    buddyState$.next({ available: false, species: null });
+    create();
+    expect(component.visible).toBeTrue();
   });
 
   afterEach(() => component.ngOnDestroy());

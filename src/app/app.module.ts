@@ -23,6 +23,8 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { OnboardingOverlayComponent } from './components/onboarding-overlay/onboarding-overlay.component';
 import { JourneyWelcomeComponent } from './components/journey-welcome/journey-welcome.component';
+import { BuddyRevealComponent } from './components/buddy-reveal/buddy-reveal.component';
+import { BuddyCompanionComponent } from './components/buddy-companion/buddy-companion.component';
 import { LaunchCurtainComponent } from './components/launch-curtain/launch-curtain.component';
 import { ConcentPopupComponent } from './components/concent-popup/concent-popup.component';
 import { BadgeMomentComponent } from './components/badge-moment/badge-moment.component';
@@ -32,7 +34,7 @@ import { AngularFireAnalyticsModule, UserTrackingService } from '@angular/fire/c
 import { initWiofAnalytics } from './util/analytics-init';
 
 @NgModule({
-  declarations: [AppComponent, OnboardingOverlayComponent, JourneyWelcomeComponent, LaunchCurtainComponent, ConcentPopupComponent, BadgeMomentComponent],
+  declarations: [AppComponent, OnboardingOverlayComponent, JourneyWelcomeComponent, BuddyRevealComponent, BuddyCompanionComponent, LaunchCurtainComponent, ConcentPopupComponent, BadgeMomentComponent],
   imports: [
     BrowserModule,
     IonicModule.forRoot(),

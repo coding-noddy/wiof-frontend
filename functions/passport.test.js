@@ -39,6 +39,44 @@ describe('passport catalogue', () => {
     assert.equal(byId('three-seeds').name, 'Three Seeds');
     assert.equal(byId('energy-guardian').name, 'Sun Keeper');
     assert.equal(byId('water-guardian').hint, 'Take a Water action on 5 different days');
+    assert.deepEqual(byId('wiof-buddy').rule, { type: 'buddy_met', target: 1 });
+    assert.equal(byId('wiof-buddy').family, 'travel');
+  });
+
+  it('the WIOF Buddy stamp counts only a buddy the server gave', () => {
+    assert.equal(progressFor({ type: 'buddy_met', target: 1 }, { metrics: {}, profile: { hasBuddy: true } }), 1);
+    assert.equal(progressFor({ type: 'buddy_met', target: 1 }, { metrics: {}, profile: {} }), 0);
+    assert.ok(!earnedIds({ metrics: {}, profile: {} }).includes('wiof-buddy'));
+    assert.ok(earnedIds({ metrics: {}, profile: { hasBuddy: true } }).includes('wiof-buddy'));
+  });
+
+  it("Buddy Keeper counts action days in the buddy's own element only", () => {
+    assert.deepEqual(byId('buddy-keeper').rule, { type: 'buddy_element_action_days', target: 3 });
+    assert.equal(byId('buddy-keeper').family, 'travel');
+    const metrics = { ladder: { actionDays: 5, elementDays: { water: 3, air: 1 }, actionWeeks: {} } };
+    const rule = { type: 'buddy_element_action_days', target: 3 };
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: true, buddyElement: 'water' } }), 3);
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: true, buddyElement: 'air' } }), 1);
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: false, buddyElement: 'water' } }), 0);
+    assert.equal(progressFor(rule, { metrics, profile: { hasBuddy: true } }), 0);
+    assert.ok(earnedIds({ metrics, profile: { hasBuddy: true, buddyElement: 'water' } }).includes('buddy-keeper'));
+    assert.ok(!earnedIds({ metrics, profile: { hasBuddy: true, buddyElement: 'air' } }).includes('buddy-keeper'));
+  });
+
+  it("Buddy's Day needs a visit on the buddy's day that the server recorded", () => {
+    assert.deepEqual(byId('buddy-day').rule, { type: 'buddy_day_visit', target: 1 });
+    assert.equal(byId('buddy-day').family, 'travel');
+    assert.ok(earnedIds({ metrics: {}, profile: { hasBuddy: true, buddyDaysVisited: 1 } }).includes('buddy-day'));
+    assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: true, buddyDaysVisited: 0 } }).includes('buddy-day'));
+    assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: false, buddyDaysVisited: 2 } }).includes('buddy-day'));
+  });
+
+  it('Buddy Story needs a story WIOF published (users.buddyStory, server-written)', () => {
+    assert.deepEqual(byId('buddy-story').rule, { type: 'buddy_story_published', target: 1 });
+    assert.equal(byId('buddy-story').family, 'travel');
+    assert.ok(earnedIds({ metrics: {}, profile: { hasBuddy: true, hasBuddyStory: true } }).includes('buddy-story'));
+    assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: true, hasBuddyStory: false } }).includes('buddy-story'));
+    assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: false, hasBuddyStory: true } }).includes('buddy-story'));
   });
 
   it('every milestone polygon has as many corners as it counts', () => {

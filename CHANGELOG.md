@@ -7,6 +7,106 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.15.0] - 2026-12-14
+
+Hosting only.
+
+### Added
+- **Admin dashboard**: the Buddy stories card says how many stories are waiting ("2 to review"), and the sidebar shows the number.
+- **Share my buddy's story**: once WIOF publishes a member's story, its writer gets a share button on the buddy's page (the share sheet on phones, copy link elsewhere). The link opens the story.
+- **Buddy story of the week** on home, under "Speak up": one published story, the same for everyone from Monday to Sunday, taking turns. It shows the buddy, who researched it and "How people can help", with a link to the whole story. Shown while WIOF Buddy is open (or to admins), and only once a story is published.
+- **Passport**: the Buddy Story stamp's details have "Read it", which opens the member's published story.
+
+## [9.14.0] - 2026-12-14
+
+Hosting and Firestore rules (members may set `users.avatarChoice` to 'buddy' or 'own'). Needs `-Backend` for the rules.
+
+### Added
+- **My Buddy** in the avatar menu and the phone menu, beside My Journey, My Passport and My Library, while WIOF Buddy is open (or for admins). `/my-buddy` goes to the member's own buddy page, whose breadcrumb now reads "Home / My Buddy / …". A signed-in member who hasn't met theirs gets "Meet your buddy" there.
+- **Your buddy as your picture.** Settings → "Use my WIOF Buddy as my picture": the buddy shows instead of the member's photo in the site header (and later on a public profile). Their own photo is kept; untick to bring it back. The Passport identity photo follows this choice unless the member chose something else on the Passport itself.
+
+## [9.13.0] - 2026-12-14
+
+Hosting, Cloud Functions (`saveBuddyStory`, `reviewBuddyStory`; `releaseBuddyOnUserDelete` also removes the member's story) and Firestore rules (`buddy_stories`, `buddy_story_public`). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp (catalogue 10). Review: `docs/SPECIES_PROPOSAL.md` §14.
+
+### Added
+- **Buddy stories.** On their buddy's page a member can research it and tell its story: where it lives, what it eats, its biggest threat and one thing people can do, each in their own words (30 to 600 characters) with the link they found it on. Save a draft, then send it to WIOF. Every write goes through the server, which checks lengths and links.
+- **Admin → Buddy stories.** Read each answer next to its source, then publish it or send it back with a note; a published story can be taken down, with a note.
+- **Published stories** appear on the buddy's page for everyone, with each source. The byline is the member's first name only if they said they are 18 or older; otherwise "a WIOF member". The public copy holds no uid.
+- **Buddy Story stamp** (travel, catalogue 10), for a story WIOF published.
+- **The buddy asks**: "Shall we write my story together?" (from the day after the reveal), and says when it is saved, with WIOF, sent back or published.
+- **Element family strips** put buddies with a published story next after your own, marked "Story".
+
+## [9.12.0] - 2026-12-14
+
+Hosting only. After the deploy, run `scripts/set-moving-occasions.js` (dry run, then `--apply`) to give the calendar's moving days their rule. Review: `docs/SPECIES_PROPOSAL.md` §13.
+
+### Added
+- **The buddy welcomes you back.** The first time a member opens the home page each day, their buddy hops in and greets them by name and time of day, and says how long it has been ("Welcome back, Ravi! It's been 3 days. I missed you."). Counted per device; a second visit the same day gets "Hello again". No new pop-up: it is the buddy's first line.
+- **Your buddy's stories.** When a WIOF blog post, or a news story from the last month, names the buddy's species (common or scientific name, in full), the buddy points to it: "WIOF has a story about my kind: …". Once opened from the buddy it isn't offered again. Stories that only share a word (a post on honey bees for a Western Honey Bee) are left out on purpose.
+- **Your buddy's day in the Environment Calendar.** The day has a marigold ring and the buddy's face on the month, and "Your Bengal Tiger's special day" in the week ahead and on the picked day, linking to the buddy's page.
+- **Days that move each year.** An occasion can have a rule ("third Saturday of February") in Admin → Calendar; the calendar, Today on WIOF, the day's pop-up and challenge windows work out each year's date. `scripts/set-moving-occasions.js` sets the rule on World Pangolin, Manatee Appreciation, World Otter, Vulture Awareness, International Red Panda, International Lemur and World Numbat Day, using the checked rules in `scripts/data/buddy-days.json`.
+- The home page's "This Week" heading has an id (`#this-week`) so the buddy can take members to the news.
+
+## [9.11.0] - 2026-12-14
+
+Hosting and Cloud Functions (`recordUserVisit` notes a visit on the buddy's day; the award triggers read it). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp, then `scripts/set-buddy-days.js` (dry run, then `--apply`) to give species their days. Review: `docs/SPECIES_PROPOSAL.md` §12.
+
+### Added
+- **Buddy special days:** 84 species have an official day of their own, for example International Tiger Day, World Pangolin Day, International Vulture Awareness Day and World Turtle Day. That makes 25 days, each from the Environment Calendar and each started by the UN, a treaty body or a named conservation group. Species were linked by hand. Every other buddy celebrates World Wildlife Day (3 March). Days that move each year, such as the third Saturday of February, are worked out per year.
+- The buddy opens with "Today is World Turtle Day, my special day!" on the day, and mentions it in the week before. The buddy page shows its special day, who started it and a link to their page.
+- **Buddy's Day stamp (Planet Passport):** a normal travel stamp (catalogue 9, rule `buddy_day_visit`) for visiting WIOF on your buddy's special day. The server records the visit in the member's own calendar day (`users.buddyDays`), so it can't be claimed from the browser. When it is earned, the pop-up says "You were here for your buddy's day."
+
+## [9.10.0] - 2026-12-14
+
+Hosting and Cloud Functions (the reveal saves the buddy's element; the award triggers read it). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp, then `scripts/backfill-passport.js` (dry run, then `--apply`) for members who have already earned it. Review: `docs/SPECIES_PROPOSAL.md` §11 B1, B3, B5.
+
+### Added
+- **Buddy Keeper stamp (Planet Passport):** actions in your buddy's own element (Air, Water or Earth) on three different days earn the "Buddy Keeper" travel stamp (rule `buddy_element_action_days`, catalogue 8), counted from the same ladder as the element stamps. Added last, so no other stamp moves. The backfill dates it at the third day, never before the reveal. The reveal now saves the species' element on the profile (`users.buddy.element`); for older buddies the award reads it from the species.
+- **The buddy points at it:** until the stamp is earned, the buddy's action nudge says how many days are left ("Take a Water action on 1 more day, and we'll earn the Buddy Keeper stamp together.").
+- **Days together:** the buddy says how long you've been together, and marks the 7th, 30th, 50th, 100th, 200th and 300th days and each year ("Today is our 30th day together."). The buddy page shows "In your care since 14 December 2026 · 3 days together" to its member.
+- **The family on each element page:** Air, Water and Earth show "The Air family", every buddy of that element already in a member's care (species and photos only, never who holds them), yours first and marked "Yours", with photo credits. Guests are invited to sign in to meet theirs; members without one, to meet it. Hidden while WIOF Buddy is closed or the element has no buddies yet.
+
+### Not done
+- "Did you know" facts (§11 B2): Wikidata's sizes, weights and life spans for these species are too patchy and often unsourced (a jaguar listed at 800 g, likely a birth weight). Left out rather than show facts we can't stand behind.
+
+## [9.9.0] - 2026-12-14
+
+Hosting and Cloud Functions (the Passport award triggers read the buddy). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) so the new stamp shows in the booklet, then `scripts/add-buddy-species.js --facts-only` with the new catalogue so species pages get their story. Review: `docs/SPECIES_PROPOSAL.md` §11.
+
+### Added
+- **WIOF Buddy stamp (Planet Passport):** meeting your buddy earns the "WIOF Buddy" travel stamp (rule `buddy_met`, catalogue 7). It is awarded by the existing profile trigger when the server gives the member a buddy, dated from `users.buddy.assignedAt` by the backfill, and admins can use the rule in Admin → Passport. Added last in the catalogue, so no other stamp moves; the journey pages still hold at most 4 stamps each.
+- **The buddy knows what you've done:** the home-page buddy now talks about the member's real progress, most useful first: their next first step, an action in its element (or how many they've done), a stamp earned in the last two weeks, their visit streak, and something new on Voice. Lines with somewhere to go get a button ("Let's go", "Find one", "Open Passport", "Read it").
+- **Its story on WIOF:** each buddy page shows the opening of the species' Wikipedia article (CC BY-SA 4.0, credited, with "Read more on Wikipedia"), so people read about their buddy without leaving the site. Saved at import (`buddy_species.story`); the "Learn its story" card now shows only for a species without one.
+
+### Changed
+- **Calmer on phones:** the buddy's speech bubble shows one line, then tucks itself away after a few seconds so it doesn't cover the page. A soft marigold ring on the portrait says it has something new; tapping the portrait brings the next line. Lines no longer change by themselves on phones.
+- `scripts/build-buddy-catalogue.js` also saves each species' Wikipedia opening; `scripts/add-buddy-species.js --facts-only` refreshes names, status and story without touching photos.
+
+### Fixed
+- The buddy said "Tried an Water action yet?"; it now says "a Water action".
+- The buddy page's breadcrumb had no style; it now matches the Passport's (also on 9.8.0 staging).
+
+## [9.8.0] - 2026-12-13
+
+Hosting, Cloud Functions (`assignBuddy`, `releaseBuddyOnUserDelete`, `socialMetaTags`), Firestore rules and indexes, and a Storage CORS setting. Needs `-Backend`. Proposal: `docs/SPECIES_PROPOSAL.md`.
+
+### Added
+- **WIOF Buddy:** every signed-in member is given an animal or bird of their own to take care of, and no other member has it. It launches **closed**: only admins can get a buddy until Admin → Site Settings → WIOF Buddy is opened.
+  - **Reveal (home page):** a pop-up shows the member's buddy waiting behind leaves. "Reveal my buddy" asks the server for one, the leaves fly apart, and the buddy introduces WIOF in four short lines. "Later" hides it for the visit, and a "Your buddy is waiting" card stays in the corner. It shows to new and existing members alike, on their first visit while signed in. The signed-in welcome waits for the next visit, and the newsletter pop-up waits until the reveal is closed.
+  - **Companion:** the buddy then lives in the home page's bottom-left corner as a round portrait that moves the way its group moves (birds hop and flutter, mammals peek, reptiles slide, frogs hop, fish sway). A speech bubble says something new every few seconds: a greeting, its Red List status, a nudge to an action in its element. It can be tucked away, and it stays still for people who turn off motion.
+  - **Buddy page (`/buddy/:slug`):** photo with its credit and licence, names (English, scientific, Hindi where known), group, element and region, the IUCN Red List category with its source and date, and ways to take care of its kind (learn its story, an action in its element, share it). For its member: "It's in your care, and no one else on WIOF has it." and **Share my buddy**, a 1080×1350 card drawn on the device (share sheet on phones, download and caption on computers), or the link. For anyone else it never says whose buddy it is and invites them to meet their own. `/buddy` explains the idea, or takes a member to their buddy.
+  - **Planet Passport:** the identity page shows a "WIOF Buddy" line, and the member can use their buddy as the Passport photo instead of their own (`users.passportPhoto`).
+  - **Link previews:** `socialMetaTags` serves `/buddy/*` (the species name and photo, never the member).
+  - **Admin → Site Settings → WIOF Buddy:** open or close it (opening asks for confirmation), and see how many buddies are left, given and switched off.
+- **Server:** `assignBuddy` (callable) gives a member an unclaimed species at random in a transaction with a create-only claim (`buddy_claims/{slug}`), so two members can never get the same one, and asking again returns the same buddy. `releaseBuddyOnUserDelete` (Auth trigger) puts a deleted account's buddy back into the pool. Logic in `functions/buddy.js`, with unit tests.
+- **Data:** `buddy_species/{slug}` (public facts and photos; `claimed` says only whether one is taken), `buddy_claims/{slug}` (admins only; written only by the server), `users/{uid}.buddy` (server only), `site_settings/buddy.enabled`. Index: `buddy_species` (isActive, claimed, rand).
+- **Catalogue scripts:**
+  - `scripts/data/buddy-species-2027.json`: the founder's 500-species "Team Animal / Team Bird 2027" list. Three scientific names fixed (Aardwolf, Kakapo, African Fish Eagle), the Galápagos tortoise pinned to the right Wikidata item, 13 photos picked by hand, and two species on hold (Sangai, Humboldt Squid) until a properly credited, large enough photo is found. The list's "Why it matters" text is left out: it is unverified.
+  - `scripts/build-buddy-catalogue.js`: looks each species up on Wikidata (rank, newest IUCN status, photo, Wikipedia, Hindi name) and Wikimedia Commons (licence, author). Accepts only CC0, public domain, CC BY and CC BY-SA photos, read from Commons. Writes a review file; never writes to the database.
+  - `scripts/add-buddy-species.js`: downloads each photo once, makes a card, a link-preview and an avatar image, and with `--apply` uploads them and writes `buddy_species`. Re-running keeps each species' claimed flag and pick order. `--sheets` writes contact sheets to check the photos by eye.
+  - `scripts/set-storage-cors.js`: a read-only CORS rule for the site's own addresses, so the share card can use the photo. Applied on staging.
+
 ## [9.7.0] - 2026-12-12
 
 Hosting and Cloud Functions (`onBlogWritten`, `rebuildRelatedContent`, `socialMetaTags`).

@@ -69,7 +69,12 @@
                     }
                   </div>
                 </td>
-                <td><span class="cell-date">{{ months[occasion.month] }} {{ occasion.day }}</span></td>
+                <td>
+                  <span class="cell-date">{{ months[occasion.month] }} {{ dayIn(occasion, thisYear) }}</span>
+                  @if (movesLabel(occasion); as rule) {
+                    <span class="fact-chip" [title]="'Moves each year: ' + rule">{{ rule }}</span>
+                  }
+                </td>
                 <td>
                   <div class="action-buttons">
                     <button class="action-btn view" title="Edit occasion" (click)="viewOccasionDetails(occasion)">

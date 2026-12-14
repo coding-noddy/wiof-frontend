@@ -4,6 +4,7 @@ import { Platform } from '@ionic/angular';
 import { Observable, Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { SiteSettingsService } from '../../services/site-settings.service';
+import { BuddyService } from '../../services/buddy.service';
 import firebase from 'firebase/compat/app';
 
 @Component({
@@ -19,6 +20,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   /** Observable of the current authenticated user (null when guest) */
   currentUser$: Observable<firebase.User | null>;
+  /** The member's buddy, when they chose it as their picture (Settings). */
+  buddyAvatar$: Observable<string | null>;
+  /** "My Buddy" in the menus. */
+  buddyMenu$: Observable<boolean>;
 
   /** Observable boolean for template *ngIf binding */
   isAuthenticated$: Observable<boolean>;
@@ -36,8 +41,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     public platform: Platform,
     private route: ActivatedRoute,
     private authService: AuthService,
-    siteSettings: SiteSettingsService
+    siteSettings: SiteSettingsService,
+    buddies: BuddyService
   ) {
+    this.buddyAvatar$ = buddies.avatar$;
+    this.buddyMenu$ = buddies.menu$;
     this.voiceMenu$ = siteSettings.voiceMenuEnabled$;
     this.getColor();
     this.currentUser$ = this.authService.currentUser$;

@@ -159,6 +159,13 @@ const routes: Routes = [
       import('./pages/voice/voice.module').then((m) => m.VoicePageModule)
   },
   {
+    // WIOF Buddy: /buddy and /buddy/:slug. socialMetaTags (functions) serves
+    // /buddy/* to crawlers for link previews.
+    path: 'buddy',
+    loadChildren: () =>
+      import('./pages/buddy/buddy.module').then((m) => m.BuddyPageModule)
+  },
+  {
     path: 'privacy-policy',
     loadChildren: () =>
       import('./pages/privacy-policy/privacy-policy.module').then(
@@ -211,6 +218,12 @@ const routes: Routes = [
         (m) => m.PassportPageModule
       ),
     canActivate: [PublicUserGuard]
+  },
+  {
+    // "My Buddy" (menus): /buddy takes a member to their own buddy's page.
+    path: 'my-buddy',
+    redirectTo: 'buddy',
+    pathMatch: 'full'
   },
   {
     path: 'my-library',

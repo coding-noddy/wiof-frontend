@@ -37,6 +37,12 @@
       <ion-icon name="book-outline" aria-hidden="true"></ion-icon>
       <span>My Passport</span>
     </button>
+    @if (showBuddy) {
+      <button class="dropdown-item" role="menuitem" (click)="navigateTo('/my-buddy')">
+        <ion-icon name="paw-outline" aria-hidden="true"></ion-icon>
+        <span>My Buddy</span>
+      </button>
+    }
     <button class="dropdown-item" role="menuitem" (click)="navigateTo('/my-library')">
       <ion-icon name="bookmark-outline" aria-hidden="true"></ion-icon>
       <span>My Library</span>

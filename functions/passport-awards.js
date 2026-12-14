@@ -39,9 +39,16 @@ async function loadState(db, uid) {
     db.collection('users').doc(uid).get()
   ]);
   const profile = profileSnap.exists ? profileSnap.data() : {};
+  const buddy = profile.buddy && profile.buddy.slug ? profile.buddy : null;
+  // The buddy's element is saved on the profile at the reveal; buddies given before 9.10.0 read it from the species.
+  let buddyElement = buddy ? buddy.element || null : null;
+  if (buddy && !buddyElement) {
+    const species = await db.collection('buddy_species').doc(buddy.slug).get();
+    buddyElement = species.exists ? species.data().element || null : null;
+  }
   return {
     metrics: metricsSnap.exists ? metricsSnap.data() : {},
-    profile: { longestStreak: profile.longestStreak || 0, preferredElements: profile.preferredElements || [] }
+    profile: { longestStreak: profile.longestStreak || 0, preferredElements: profile.preferredElements || [], hasBuddy: !!buddy, buddyElement, buddyDaysVisited: (profile.buddyDays && profile.buddyDays.count) || 0, hasBuddyStory: !!(profile.buddyStory && profile.buddyStory.publishedAt) }
   };
 }
 
@@ -87,7 +94,7 @@ function shouldEvaluateMetricsWrite(before, after) {
 /** Whether a users/{uid} write changed anything the rules read (most profile writes are lastLogin). */
 function shouldEvaluateProfileWrite(before, after) {
   if (!after) return false;
-  const pick = (p) => JSON.stringify([p ? p.longestStreak || 0 : 0, p ? p.preferredElements || [] : []]);
+  const pick = (p) => JSON.stringify([p ? p.longestStreak || 0 : 0, p ? p.preferredElements || [] : [], !!(p && p.buddy && p.buddy.slug), (p && p.buddyDays && p.buddyDays.count) || 0, !!(p && p.buddyStory && p.buddyStory.publishedAt)]);
   return pick(before) !== pick(after);
 }
 

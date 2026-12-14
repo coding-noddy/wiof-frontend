@@ -19,6 +19,10 @@ export class EnvDay {
   fact?: string | null;
   factSource?: string | null;
   factStatus?: 'draft' | 'reviewed' | null;
+  // A day that moves each year (9.12.0), e.g. World Pangolin Day, the third
+  // Saturday of February: weekday 0 (Sunday) to 6, nth 1-4 or -1 for the last.
+  // `day` then holds one year's date, kept as a fallback.
+  moves?: { weekday: number; nth: number } | null;
 
   constructor(id, day, month, occasion, imageName, description, showMoreLink) {
     this.id = id;

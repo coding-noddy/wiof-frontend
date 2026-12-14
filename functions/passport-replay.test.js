@@ -52,6 +52,32 @@ describe('replayEarnedDates', () => {
     assert.deepEqual(result.get('good-watch').dateKnown, false);
   });
 
+  it('dates the WIOF Buddy stamp when the buddy was given', async () => {
+    const profile = { buddy: { slug: 'kea', assignedAt: at('2027-01-01T05:00:00Z') } };
+    const result = await replayEarnedDates([], profile, {}, getBlog);
+    assert.deepEqual(result.get('wiof-buddy'), {
+      earnedAtMs: ms('2027-01-01T05:00:00Z'), dateKnown: true, evidence: { rule: 'buddy_met', target: 1, value: 1 }
+    });
+    assert.equal((await replayEarnedDates([], {}, {}, getBlog)).has('wiof-buddy'), false);
+  });
+
+  it("dates Buddy's Day at the first visit on the buddy's day", async () => {
+    const profile = { buddy: { slug: 'kea', assignedAt: at('2027-01-01T05:00:00Z') }, buddyDays: { count: 1, firstAt: at('2027-03-03T09:00:00Z') } };
+    assert.equal((await replayEarnedDates([], profile, {}, getBlog)).get('buddy-day').earnedAtMs, ms('2027-03-03T09:00:00Z'));
+  });
+
+  it('dates Buddy Keeper at the third day in its element, never before the reveal', async () => {
+    const done = (id, iso) => ev('action_completed', iso, { contentId: id, elementIds: ['water'] });
+    const events = [done('a', '2026-10-01T06:00:00Z'), done('b', '2026-10-02T06:00:00Z'), done('c', '2026-10-03T06:00:00Z')];
+    const current = { totalActionsCompleted: 3, uniqueActionsCompleted: 3, actionsByElement: { water: 3 },
+      ladder: { actionDays: 3, elementDays: { water: 3 }, actionWeeks: { a: 1 } } };
+    const early = { buddy: { slug: 'gharial', element: 'water', assignedAt: at('2026-09-01T00:00:00Z') } };
+    assert.equal((await replayEarnedDates(events, early, current, getBlog)).get('buddy-keeper').earnedAtMs, ms('2026-10-03T06:00:00Z'));
+    const late = { buddy: { slug: 'gharial', element: 'water', assignedAt: at('2026-12-01T00:00:00Z') } };
+    assert.equal((await replayEarnedDates(events, late, current, getBlog)).get('buddy-keeper').earnedAtMs, ms('2026-12-01T00:00:00Z'));
+    assert.equal((await replayEarnedDates(events, {}, current, getBlog)).has('buddy-keeper'), false);
+  });
+
   it('dates element stamps from per-element reads and visits', async () => {
     const reads = ['w1', 'w2', 'w3', 'w4', 'w5'].map((id, i) => ev('blog_read_complete', `2026-09-0${i + 1}T10:00:00Z`, { contentId: id }));
     const visit = ev('element_visit', '2026-08-30T10:00:00Z', { element: 'water' });

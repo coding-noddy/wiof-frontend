@@ -1,0 +1,49 @@
+@if (mode === 'buddy' && species) {
+  <aside class="companion" [class.is-welcome]="welcomeBounce" [class.is-min]="minimised" [class.is-tucked]="phone && tucked" aria-label="Your WIOF Buddy">
+    @if (!minimised && !(phone && tucked) && line; as current) {
+      @for (k of [lineKey]; track k) {
+        <div class="bubble" aria-live="polite">
+          <button class="bubble-close" type="button" (click)="toggleMinimised()" aria-label="Tuck your buddy away">
+            <ion-icon aria-hidden="true" name="remove-outline"></ion-icon>
+          </button>
+          <p class="who">{{ species.commonName }}</p>
+          <p class="line">{{ current.text }}</p>
+          <div class="bubble-actions">
+            @if (current.link) {
+              <button class="go" type="button" (click)="follow(current)">
+                {{ current.linkLabel || 'Go' }} <ion-icon aria-hidden="true" name="arrow-forward-outline"></ion-icon>
+              </button>
+            }
+            @if (lines.length > 1) {
+              <button class="more" type="button" (click)="nextLine(phone)">More <ion-icon aria-hidden="true" name="chatbubble-ellipses-outline"></ion-icon></button>
+            }
+          </div>
+        </div>
+      }
+    }
+    <button
+      class="portrait"
+      type="button"
+      [ngClass]="'motion-' + motion(species.group)"
+      [class.has-news]="phone && tucked && !minimised && hasNews"
+      (click)="portraitTap()"
+      [attr.aria-label]="minimised || (phone && tucked) ? 'Hear from your buddy, the ' + species.commonName : 'Visit your buddy, the ' + species.commonName"
+      >
+      <img [src]="species.photo.avatar" alt="" width="256" height="256" />
+    </button>
+  </aside>
+}
+
+@if (mode === 'waiting') {
+  <aside class="companion waiting" aria-label="Your WIOF Buddy is waiting">
+    <button class="waiting-card" type="button" (click)="openReveal()">
+      <span class="egg" aria-hidden="true">
+        <span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span>
+      </span>
+      <span class="waiting-text">
+        <strong>Your buddy is waiting</strong>
+        <small>Tap to meet the animal or bird that's yours on WIOF</small>
+      </span>
+    </button>
+  </aside>
+}

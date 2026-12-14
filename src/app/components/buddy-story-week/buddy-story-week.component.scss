@@ -1,0 +1,91 @@
+// Same card as Voice highlights (Warm White, 1.5px border, 18px radius, no shadow).
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+.bsw {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  background: var(--wiof-warm-white);
+}
+
+.bsw-head {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1.5px solid var(--wiof-border);
+}
+
+.bsw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wiof-teal-text);
+}
+
+.bsw-body {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem 1.25rem 1.1rem;
+}
+
+.bsw-avatar {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bsw-text {
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--wiof-ink);
+  }
+}
+
+.bsw-by {
+  margin: 0.15rem 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--wiof-ink-muted);
+}
+
+.bsw-q {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--wiof-brown-text);
+}
+
+.bsw-a {
+  margin: 0.2rem 0 0.6rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bsw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--wiof-teal-text);
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .bsw-avatar {
+    width: 56px;
+    height: 56px;
+  }
+}

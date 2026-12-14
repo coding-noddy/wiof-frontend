@@ -2,11 +2,12 @@ import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { Subscriber } from '../../models/Subscriber';
-import { takeUntil } from 'rxjs/operators';
 import { SubscriptionService } from '../../services/subscription.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 import { UI_MESSAGES } from 'src/app/app.constants';
 import { SubscribePanelService } from 'src/app/services/subscribe-panel.service';
+import { BuddyService } from 'src/app/services/buddy.service';
+import { filter, take, takeUntil } from 'rxjs/operators';
 
 @Component({
     selector: 'app-subscribe',
@@ -25,7 +26,8 @@ export class SubscribeComponent implements OnInit, OnDestroy {
   constructor(
     private subscribeService: SubscriptionService,
     private uiUtil: UiUtilService,
-    private subscribePanel: SubscribePanelService
+    private subscribePanel: SubscribePanelService,
+    private buddies: BuddyService
   ) {}
 
   ngOnInit() {
@@ -112,6 +114,12 @@ export class SubscribeComponent implements OnInit, OnDestroy {
   }
 
   triggerOpen() {
+    // Never on top of the WIOF Buddy reveal: wait until it closes, then a breath more.
+    if (this.buddies.revealOpen$.value) {
+      this.buddies.revealOpen$.pipe(filter((open) => !open), take(1), takeUntil(this.destroy$))
+        .subscribe(() => setTimeout(() => this.triggerOpen(), 4000));
+      return;
+    }
     if (!this.getSubscriptionOpenedFlag()) {
       this.subscribeButton = false;
       this.setSubscriptionOpenedFlag();

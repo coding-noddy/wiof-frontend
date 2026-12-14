@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AlertController } from '@ionic/angular';
 import { SiteSettingsService } from '../../../services/site-settings.service';
+import { BuddyService } from 'src/app/services/buddy.service';
 import { LaunchCeremonyService, LaunchCeremonySetting } from '../../../services/launch-ceremony.service';
 import { firstValueFrom } from 'rxjs';
 
@@ -30,6 +31,11 @@ export class SiteSettingsPage implements OnInit {
   savingVoice = false;
   voiceError = '';
 
+  buddyOpen = false;
+  savingBuddy = false;
+  buddyError = '';
+  buddyPool: { total: number; claimed: number; inactive: number } | null = null;
+
   minMembers: number | null = null;
   savingMembers = false;
   membersMessage = '';
@@ -37,7 +43,8 @@ export class SiteSettingsPage implements OnInit {
   constructor(
     private launchCeremony: LaunchCeremonyService,
     private settings: SiteSettingsService,
-    private alerts: AlertController
+    private alerts: AlertController,
+    private buddies: BuddyService
   ) {}
 
   ngOnInit(): void {
@@ -55,6 +62,8 @@ export class SiteSettingsPage implements OnInit {
         this.settings.communityMinMembers(),
         this.settings.voiceMenuEnabled()
       ]);
+      this.buddyOpen = await this.buddies.isOpenNow();
+      this.buddyPool = await this.buddies.poolCounts().catch(() => null);
     } catch {
       this.loadError = true;
     } finally {
@@ -106,6 +115,36 @@ export class SiteSettingsPage implements OnInit {
       this.voiceError = SAVE_ERROR;
     } finally {
       this.savingVoice = false;
+    }
+  }
+
+  /** Buddies left for new members: active and not yet taken. */
+  get buddiesLeft(): number {
+    const p = this.buddyPool;
+    return p ? Math.max(0, p.total - p.inactive - p.claimed) : 0;
+  }
+
+  async toggleBuddy(): Promise<void> {
+    if (this.savingBuddy) return;
+    const next = !this.buddyOpen;
+    if (next) {
+      const alert = await this.alerts.create({
+        header: 'Open WIOF Buddy to every member?',
+        message: 'Every signed-in member will see the reveal pop-up on the home page and can get a buddy. Buddies already given stay with their members if you close it again.',
+        buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Open it', role: 'confirm' }]
+      });
+      await alert.present();
+      if ((await alert.onDidDismiss()).role !== 'confirm') return;
+    }
+    this.savingBuddy = true;
+    this.buddyError = '';
+    try {
+      await this.buddies.setOpen(next);
+      this.buddyOpen = next;
+    } catch {
+      this.buddyError = SAVE_ERROR;
+    } finally {
+      this.savingBuddy = false;
     }
   }
 

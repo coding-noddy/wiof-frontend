@@ -10,6 +10,7 @@
  * credited with words it didn't write.
  */
 import type { EnvDay } from './env-cal-data';
+import { occasionDayIn } from './EnvCalendar';
 
 /** localStorage key: the calendar day the card was hidden on ("Hide for today"). */
 export const TODAY_HIDDEN_KEY = 'wiof_today_hidden';
@@ -66,9 +67,10 @@ export function hiddenToday(storedDay: string | null, today: string): boolean {
  * related_auto/occasion_{id}). Used by Today on WIOF, the calendar grid and
  * the agenda, so the modal is the same wherever it opens (8.11.0).
  */
-export function dialogOccasion(day: EnvDay) {
+export function dialogOccasion(day: EnvDay, year: number = new Date().getFullYear()) {
   return {
-    day: day.day,
+    // A day that moves each year shows that year's date.
+    day: String(occasionDayIn(day, year) ?? day.day),
     month: day.month,
     name: day.occasion,
     image: day.image,

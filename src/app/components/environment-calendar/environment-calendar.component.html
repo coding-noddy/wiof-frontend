@@ -30,9 +30,10 @@
         @for (cell of cells; track $index) {
           @if (!cell.day) {
             <span class="cell blank" aria-hidden="true"></span>
-          } @else if (cell.occasions.length || cell.isToday) {
+          } @else if (cell.occasions.length || cell.isToday || buddyDayOn(cell.date)) {
             <button type="button" class="cell"
               [class.has-events]="cell.occasions.length"
+              [class.is-buddy-day]="buddyDayOn(cell.date)"
               [class.is-today]="cell.isToday"
               [class.is-picked]="isPicked(cell)"
               [attr.aria-pressed]="isPicked(cell)"
@@ -47,6 +48,9 @@
               <span class="num">{{ cell.day }}</span>
               @if (cell.occasions.length > 1) {
                 <span class="more" aria-hidden="true">+{{ cell.occasions.length - 1 }}</span>
+              }
+              @if (buddy && buddyDayOn(cell.date)) {
+                <img class="buddy-dot" [src]="buddy.photo.avatar" alt="" aria-hidden="true" width="40" height="40" />
               }
             </button>
           } @else {
@@ -68,11 +72,14 @@
               <ion-icon aria-hidden="true" name="arrow-back"></ion-icon> This week
             </button>
           </div>
+          @if (buddy && buddyDayOn(picked.date); as bday) {
+            <ng-container *ngTemplateOutlet="buddyRow; context: { $implicit: bday }"></ng-container>
+          }
           @if (picked.occasions.length) {
             <ul class="events">
               @for (o of picked.occasions; track o.id; let i = $index) {
                 <li>
-                  <button type="button" class="event" (click)="open(picked.occasions, i, $event)">
+                  <button type="button" class="event" (click)="open(picked.occasions, i, $event, picked.date)">
                     @let img = o.image | async;
                     <span class="thumb" [style.backgroundImage]="img ? 'url(' + img + ')' : null" aria-hidden="true"></span>
                     <span class="event-text">
@@ -84,7 +91,7 @@
                 </li>
               }
             </ul>
-          } @else {
+          } @else if (!buddyDayOn(picked.date)) {
             <p class="empty">Nothing marked on this day.</p>
           }
         </div>
@@ -101,11 +108,14 @@
               }
             </div>
             @for (entry of section.entries; track entry.date.getTime()) {
+              @if (buddy && buddyDayOn(entry.date); as bday) {
+                <ng-container *ngTemplateOutlet="buddyRow; context: { $implicit: bday, date: section.kind === 'later' ? entry.date : null }"></ng-container>
+              }
               @if (entry.occasions.length) {
                 <ul class="events">
                   @for (o of entry.occasions; track o.id; let i = $index) {
                     <li>
-                      <button type="button" class="event" (click)="open(entry.occasions, i, $event)">
+                      <button type="button" class="event" (click)="open(entry.occasions, i, $event, entry.date)">
                         @let img = o.image | async;
                         <span class="thumb" [style.backgroundImage]="img ? 'url(' + img + ')' : null" aria-hidden="true"></span>
                         <span class="event-text">
@@ -117,7 +127,7 @@
                     </li>
                   }
                 </ul>
-              } @else {
+              } @else if (!buddyDayOn(entry.date)) {
                 <p class="empty">Nothing marked today.</p>
               }
             }
@@ -135,3 +145,17 @@
     </div>
   </div>
 </section>
+
+<!-- The member's buddy's special day: to its page, where the day and who started it are told. -->
+<ng-template #buddyRow let-bday let-date="date">
+  @if (buddy) {
+    <a class="event buddy-event" [routerLink]="['/buddy', buddy.slug]">
+      <img class="thumb buddy-thumb" [src]="buddy.photo.avatar" alt="" width="64" height="64" />
+      <span class="event-text">
+        <strong>{{ buddyTitle }}</strong>
+        <small>{{ bday.name }}{{ date ? ' · ' + short(date) : '' }}</small>
+      </span>
+      <ion-icon aria-hidden="true" name="paw-outline" class="go"></ion-icon>
+    </a>
+  }
+</ng-template>
