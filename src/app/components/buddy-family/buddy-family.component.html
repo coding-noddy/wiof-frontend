@@ -4,8 +4,11 @@
       <p class="eyebrow">WIOF Buddy</p>
       <h2 [id]="'buddy-family-' + view.element">The {{ view.name }} family</h2>
       <p class="sub">
-        {{ view.members.length + view.more === 1 ? 'This animal is' : 'These animals and birds are' }} in the care of WIOF members.
-        No two members share one.
+        @if (view.members.length + view.more === 1) {
+          This one is in the care of a WIOF member, and no one else on WIOF has it.
+        } @else {
+          These are in the care of WIOF members. No two members share one.
+        }
       </p>
     </header>
 
