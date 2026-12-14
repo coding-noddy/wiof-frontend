@@ -373,7 +373,10 @@ export class PassportPage implements OnInit, OnDestroy {
     if (!this.uid || !this.buddy || this.savingPhoto) return;
     this.savingPhoto = true;
     try {
-      await this.userProfileService.setPassportPhoto(this.uid, this.showBuddyPhoto ? 'own' : 'buddy');
+      const choice = this.showBuddyPhoto ? 'own' : 'buddy';
+      await this.userProfileService.setPassportPhoto(this.uid, choice);
+      // The profile is read once when the page opens, so show the choice straight away.
+      if (this.profile) this.profile = { ...this.profile, passportPhoto: choice };
     } catch (err) {
       console.warn('Saving the Passport photo choice failed:', err);
     } finally {
