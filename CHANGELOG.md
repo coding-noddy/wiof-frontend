@@ -7,6 +7,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.14.0] - 2026-12-14
+
+Hosting and Firestore rules (members may set `users.avatarChoice` to 'buddy' or 'own'). Needs `-Backend` for the rules.
+
+### Added
+- **My Buddy** in the avatar menu and the phone menu, beside My Journey, My Passport and My Library, while WIOF Buddy is open (or for admins). `/my-buddy` goes to the member's own buddy page, whose breadcrumb now reads "Home / My Buddy / …". A signed-in member who hasn't met theirs gets "Meet your buddy" there.
+- **Your buddy as your picture.** Settings → "Use my WIOF Buddy as my picture": the buddy shows instead of the member's photo in the site header (and later on a public profile). Their own photo is kept; untick to bring it back. The Passport identity photo follows this choice unless the member chose something else on the Passport itself.
+
 ## [9.13.0] - 2026-12-14
 
 Hosting, Cloud Functions (`saveBuddyStory`, `reviewBuddyStory`; `releaseBuddyOnUserDelete` also removes the member's story) and Firestore rules (`buddy_stories`, `buddy_story_public`). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp (catalogue 10). Review: `docs/SPECIES_PROPOSAL.md` §14.

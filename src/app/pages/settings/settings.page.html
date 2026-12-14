@@ -40,14 +40,16 @@
         <section class="avatar-section glassmorphism-card" aria-labelledby="avatar-section-heading">
           <h2 id="avatar-section-heading" class="sr-only">Profile Photo</h2>
           <div class="avatar-preview-wrap">
-            @if (avatarPreviewUrl || photoURL) {
+            @if (usesBuddyPicture && !avatarPreviewUrl) {
+              <img class="avatar-preview" [src]="buddy!.photo.avatar" [alt]="'Your picture: your WIOF Buddy, the ' + buddy!.commonName" />
+            } @else if (avatarPreviewUrl || photoURL) {
               <img
                 class="avatar-preview"
                 [src]="avatarPreviewUrl || photoURL"
                 alt="Your profile photo"
                 />
             }
-            @if (!avatarPreviewUrl && !photoURL) {
+            @if (!avatarPreviewUrl && !photoURL && !usesBuddyPicture) {
               <div class="avatar-preview avatar-preview--fallback" aria-hidden="true">
                 {{ avatarInitial }}
               </div>
@@ -125,6 +127,17 @@
               </div>
             }
             <p class="avatar-hint">JPG or PNG, up to 1 MB.</p>
+            @if (buddy) {
+              <label class="buddy-picture">
+                <input type="checkbox" [checked]="usesBuddyPicture" [disabled]="savingAvatarChoice"
+                  (change)="setBuddyPicture($any($event.target).checked)" />
+                <img [src]="buddy.photo.avatar" alt="" width="40" height="40" />
+                <span>
+                  <strong>Use my WIOF Buddy as my picture</strong>
+                  <small>Your {{ buddy.commonName }} shows instead of your photo. Your own photo is kept; untick to bring it back.</small>
+                </span>
+              </label>
+            }
           </section>
           <ion-card class="glassmorphism-card">
             <ion-card-content>

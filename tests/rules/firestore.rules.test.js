@@ -1125,6 +1125,15 @@ describe('WIOF Buddy', () => {
     await assertFails(alice.collection('users').doc('alice').update({ passportPhoto: 'https://evil.example/x.png' }));
   });
 
+  it('lets a member use their buddy as their picture across the site, and nothing else', async () => {
+    await seed((db) => db.collection('users').doc('alice').set(validProfile('alice')));
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertSucceeds(alice.collection('users').doc('alice').update({ avatarChoice: 'buddy' }));
+    await assertSucceeds(alice.collection('users').doc('alice').update({ avatarChoice: 'own' }));
+    await assertFails(alice.collection('users').doc('alice').update({ avatarChoice: 'https://evil.example/x.png' }));
+    await assertFails(testEnv.authenticatedContext('bob').firestore().collection('users').doc('alice').update({ avatarChoice: 'buddy' }));
+  });
+
   it('lets an admin open or close WIOF Buddy, with nothing else in the setting', async () => {
     const db = await asAdmin();
     await assertSucceeds(db.collection('site_settings').doc('buddy').set({ enabled: true }));

@@ -220,6 +220,12 @@ const routes: Routes = [
     canActivate: [PublicUserGuard]
   },
   {
+    // "My Buddy" (menus): /buddy takes a member to their own buddy's page.
+    path: 'my-buddy',
+    redirectTo: 'buddy',
+    pathMatch: 'full'
+  },
+  {
     path: 'my-library',
     loadChildren: () =>
       import('./pages/my-library/my-library.module').then(

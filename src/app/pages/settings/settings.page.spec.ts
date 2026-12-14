@@ -1,3 +1,4 @@
+import { BehaviorSubject } from 'rxjs';
 import { of, throwError } from 'rxjs';
 import { SettingsPage } from './settings.page';
 
@@ -6,6 +7,7 @@ describe('SettingsPage - Avatar', () => {
   let authServiceMock: any;
   let userProfileServiceMock: any;
   let uiUtilMock: any;
+  let buddyState$: BehaviorSubject<any>;
   let routerMock: any;
 
   function makeFile(type: string, name = 'avatar'): File {
@@ -41,15 +43,39 @@ describe('SettingsPage - Avatar', () => {
 
     routerMock = { navigate: jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true)) };
 
+    buddyState$ = new BehaviorSubject<any>(null);
+    userProfileServiceMock.setAvatarChoice = jasmine.createSpy('setAvatarChoice').and.returnValue(Promise.resolve());
+
     page = new SettingsPage(
       authServiceMock,
       userProfileServiceMock,
       uiUtilMock,
-      routerMock
+      routerMock,
+      { state: buddyState$ } as any
     );
 
     (page as any).lastUid = 'user1';
     page.photoURL = 'https://example.com/old.jpg';
+  });
+
+  describe('WIOF Buddy as the picture', () => {
+    it('is offered only to a member with a buddy, and saves the choice', async () => {
+      expect(page.buddy).toBeNull();
+      await page.setBuddyPicture(true);
+      expect(userProfileServiceMock.setAvatarChoice).not.toHaveBeenCalled();
+      buddyState$.next({ species: { commonName: 'Kea', photo: { avatar: 'a.webp' } }, profile: {} });
+      expect(page.usesBuddyPicture).toBeFalse();
+      await page.setBuddyPicture(true);
+      expect(userProfileServiceMock.setAvatarChoice).toHaveBeenCalledWith('user1', 'buddy');
+      expect(page.usesBuddyPicture).toBeTrue();
+    });
+
+    it('goes back to the earlier choice if saving fails', async () => {
+      buddyState$.next({ species: { commonName: 'Kea', photo: { avatar: 'a.webp' } }, profile: { avatarChoice: 'own' } });
+      userProfileServiceMock.setAvatarChoice.and.returnValue(Promise.reject(new Error('offline')));
+      await page.setBuddyPicture(true);
+      expect(page.usesBuddyPicture).toBeFalse();
+    });
   });
 
   describe('avatarInitial', () => {

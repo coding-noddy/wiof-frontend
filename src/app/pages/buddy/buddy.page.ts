@@ -67,6 +67,11 @@ export class BuddyPage implements OnInit {
     return this.auth.isAuthenticated$;
   }
 
+  /** A signed-in member can get their buddy now (open, or an admin trying it). */
+  get buddyAvailable$(): Observable<boolean> {
+    return this.buddies.menu$;
+  }
+
   ngOnInit(): void {
     const slug$ = this.route.paramMap.pipe(map((p) => p.get('slug') || ''));
     this.view$ = combineLatest([slug$, this.buddies.state]).pipe(

@@ -92,6 +92,8 @@ export interface UserProfile {
   buddyStory?: { publishedAt?: firebase.firestore.Timestamp };
   /** Planet Passport identity page: show the member's buddy instead of their own photo. */
   passportPhoto?: 'buddy' | 'own';
+  /** The member's picture across the site (header, and a public profile later): their own photo or their WIOF Buddy. */
+  avatarChoice?: 'buddy' | 'own';
 }
 
 /** Result of the resetEngagementData Cloud Function — see UserProfileService.resetEngagementData(). */
@@ -166,6 +168,11 @@ export class UserProfileService {
    * matching security-rule authority.
    */
   /** Planet Passport identity page: show the member's own photo or their WIOF Buddy. */
+  /** Settings: use the member's WIOF Buddy as their picture across the site, or their own photo. */
+  async setAvatarChoice(uid: string, avatarChoice: 'buddy' | 'own'): Promise<void> {
+    await this.firestore.collection(FIREBASE_COLLECTION.USERS).doc(uid).update({ avatarChoice });
+  }
+
   async setPassportPhoto(uid: string, passportPhoto: 'buddy' | 'own'): Promise<void> {
     await this.firestore.collection(FIREBASE_COLLECTION.USERS).doc(uid).update({ passportPhoto });
   }

@@ -20,7 +20,8 @@
       @if (isAuthenticated$ | async) {
         @if (currentUser$ | async; as user) {
           <app-avatar-dropdown
-            [photoURL]="user.photoURL"
+            [photoURL]="(buddyAvatar$ | async) || user.photoURL"
+            [showBuddy]="!!(buddyMenu$ | async)"
             [displayName]="user.displayName || ''">
           </app-avatar-dropdown>
         }
@@ -62,6 +63,9 @@
     @if (isAuthenticated$ | async) {
       <a routerLink="/my-journey" class="mobile-link" (click)="closeMobileMenu()">My Journey</a>
       <a routerLink="/passport" class="mobile-link" (click)="closeMobileMenu()">My Passport</a>
+      @if (buddyMenu$ | async) {
+        <a routerLink="/my-buddy" class="mobile-link" (click)="closeMobileMenu()">My Buddy</a>
+      }
       <a routerLink="/my-library" class="mobile-link" (click)="closeMobileMenu()">My Library</a>
       <a routerLink="/my-feedback" class="mobile-link" (click)="closeMobileMenu()">My Feedback</a>
       <a routerLink="/settings" class="mobile-link" (click)="closeMobileMenu()">Settings</a>

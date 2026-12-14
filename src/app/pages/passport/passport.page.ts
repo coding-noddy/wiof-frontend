@@ -366,7 +366,9 @@ export class PassportPage implements OnInit, OnDestroy {
 
   /** The identity photo shows the buddy when the member chose it. */
   get showBuddyPhoto(): boolean {
-    return !!this.buddy && this.profile?.passportPhoto === 'buddy';
+    // The Passport's own choice wins; without one it follows the site-wide picture (Settings).
+    const choice = this.profile?.passportPhoto || this.profile?.avatarChoice;
+    return !!this.buddy && choice === 'buddy';
   }
 
   async togglePassportPhoto(): Promise<void> {

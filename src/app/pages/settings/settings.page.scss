@@ -591,3 +591,23 @@ ion-content {
   font-weight: 600;
   color: #b42318;
 }
+
+// WIOF Buddy as the member's picture.
+.buddy-picture {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--wiof-marigold);
+  background: color-mix(in srgb, var(--wiof-marigold) 12%, var(--wiof-warm-white));
+  cursor: pointer;
+  text-align: left;
+
+  input { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+  img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  span { display: grid; gap: 0.1rem; }
+  strong { font-size: 0.92rem; color: var(--wiof-ink); }
+  small { font-size: 0.8rem; color: var(--wiof-ink-muted); }
+}

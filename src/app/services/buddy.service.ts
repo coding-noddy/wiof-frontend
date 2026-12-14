@@ -78,6 +78,19 @@ export class BuddyService {
     ));
   }
 
+  /** The member's picture when they chose their buddy (Settings), else null: show their own photo. */
+  get avatar$(): Observable<string | null> {
+    return this.state.pipe(
+      map((s) => (s?.profile?.avatarChoice === 'buddy' && s.species?.photo?.avatar ? s.species.photo.avatar : null)),
+      distinctUntilChanged()
+    );
+  }
+
+  /** "My Buddy" in the menus: while WIOF Buddy is open (or for admins trying it). */
+  get menu$(): Observable<boolean> {
+    return this.state.pipe(map((s) => !!s?.available), distinctUntilChanged());
+  }
+
   /** One species, live (null if missing or switched off). */
   species(slug: string): Observable<BuddySpecies | null> {
     let s = this.speciesCache.get(slug);

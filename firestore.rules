@@ -36,7 +36,7 @@ service cloud.firestore {
     // profile documents may not have every field (e.g. 'role'), and reading a
     // missing map key directly throws and denies the whole request.
     function isValidOwnProfileUpdate() {
-      let allowedKeys = ['displayName', 'firstName', 'lastName', 'photoURL', 'preferredElements', 'onboarding', 'passportSeenAt', 'passportPhoto'];
+      let allowedKeys = ['displayName', 'firstName', 'lastName', 'photoURL', 'preferredElements', 'onboarding', 'passportSeenAt', 'passportPhoto', 'avatarChoice'];
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return changed.hasOnly(allowedKeys)
         && (!changed.hasAny(['preferredElements']) || isValidPreferredElements(request.resource.data.preferredElements))
@@ -45,6 +45,8 @@ service cloud.firestore {
         && (!changed.hasAny(['passportSeenAt']) || request.resource.data.passportSeenAt == request.time)
         // WIOF Buddy: the Passport identity photo is the member's own, or their buddy.
         && (!changed.hasAny(['passportPhoto']) || request.resource.data.passportPhoto in ['buddy', 'own'])
+        // WIOF Buddy: the member's picture across the site is their own photo, or their buddy.
+        && (!changed.hasAny(['avatarChoice']) || request.resource.data.avatarChoice in ['buddy', 'own'])
         && request.resource.data.get('role', null) == resource.data.get('role', null)
         && request.resource.data.get('uid', null) == resource.data.get('uid', null)
         && request.resource.data.get('email', null) == resource.data.get('email', null)

@@ -11,6 +11,8 @@ import { AuthService } from '../../services/auth.service';
 export class AvatarDropdownComponent implements OnInit {
   @Input() photoURL: string | null = null;
   @Input() displayName: string = '';
+  /** "My Buddy", while WIOF Buddy is open. */
+  @Input() showBuddy = false;
 
   isOpen = false;
   showFallback = false;
