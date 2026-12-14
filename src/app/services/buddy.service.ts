@@ -4,7 +4,7 @@ import { httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom, from, of } from 'rxjs';
 import { catchError, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs/operators';
 import { FIREBASE_COLLECTION } from '../app.constants';
-import { BuddyAssignment, BuddySpecies } from '../models/Buddy';
+import { BuddyAssignment, BuddySpecies, BuddyStoryDraft, BuddyStoryPublic, StoryAnswers } from '../models/Buddy';
 import { getWiofFunctions } from '../util/cloud-functions.util';
 import { AdminWriteGuardService } from './admin-write-guard.service';
 import { AuthService } from './auth.service';
@@ -90,6 +90,51 @@ export class BuddyService {
       this.speciesCache.set(slug, s);
     }
     return s;
+  }
+
+  /** The member's own story, live (null before they start one). */
+  myStory(uid: string): Observable<BuddyStoryDraft | null> {
+    return this.firestore.collection(FIREBASE_COLLECTION.BUDDY_STORIES).doc<BuddyStoryDraft>(uid).valueChanges().pipe(
+      map((d) => d || null),
+      catchError(() => of(null))
+    );
+  }
+
+  /** A species' published story, if any. */
+  publicStory(slug: string): Observable<BuddyStoryPublic | null> {
+    return this.firestore.collection(FIREBASE_COLLECTION.BUDDY_STORY_PUBLIC).doc<BuddyStoryPublic>(slug).valueChanges().pipe(
+      map((d) => d || null),
+      catchError(() => of(null))
+    );
+  }
+
+  /** Slugs with a published story in one element (the family strip's "Story" mark). */
+  storySlugsIn(element: string): Observable<Set<string>> {
+    return this.firestore.collection<BuddyStoryPublic>(FIREBASE_COLLECTION.BUDDY_STORY_PUBLIC, (ref) => ref.where('element', '==', element)).get().pipe(
+      map((snap) => new Set(snap.docs.map((d) => d.id))),
+      catchError(() => of(new Set<string>()))
+    );
+  }
+
+  /** Saves the member's story as a draft, or sends it to WIOF. */
+  async saveStory(answers: StoryAnswers, adult: boolean, submit: boolean): Promise<{ status: string }> {
+    const call = httpsCallable<{ answers: StoryAnswers; adult: boolean; submit: boolean }, { status: string }>(getWiofFunctions(), 'saveBuddyStory');
+    return (await call({ answers, adult, submit })).data;
+  }
+
+  /** Admin → Buddy stories: every story that isn't a draft, newest first. */
+  async storiesForReview(): Promise<(BuddyStoryDraft & { id: string })[]> {
+    await this.adminWriteGuard.assertAdmin();
+    const snap = await firstValueFrom(this.firestore.collection<BuddyStoryDraft>(FIREBASE_COLLECTION.BUDDY_STORIES, (ref) => ref.where('status', 'in', ['submitted', 'published', 'returned'])).get());
+    const when = (s: BuddyStoryDraft) => (s.submittedAt?.toDate?.() || s.updatedAt?.toDate?.() || new Date(0)).getTime();
+    return snap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => when(b) - when(a));
+  }
+
+  /** Admin: publish a story, send it back with a note, or unpublish it. */
+  async reviewStory(uid: string, action: 'publish' | 'return' | 'unpublish', note = ''): Promise<{ status: string }> {
+    await this.adminWriteGuard.assertAdmin();
+    const call = httpsCallable<{ uid: string; action: string; note: string }, { status: string }>(getWiofFunctions(), 'reviewBuddyStory');
+    return (await call({ uid, action, note })).data;
   }
 
   /** Asks the server for the member's buddy (or the one they already have). */

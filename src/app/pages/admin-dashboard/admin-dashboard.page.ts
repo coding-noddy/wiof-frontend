@@ -144,6 +144,13 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
       description: 'View and export subscriber list'
     },
     {
+      name: 'Buddy stories',
+      route: 'buddy-stories',
+      icon: 'paw-outline',
+      color: AdminDashboardPage.GRADIENT_TEAL,
+      description: "Review members' stories about their buddies"
+    },
+    {
       name: 'Feedback',
       route: 'feedback',
       icon: 'chatbubbles-outline',

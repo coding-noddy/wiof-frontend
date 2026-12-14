@@ -13,7 +13,7 @@
 /** Bumped when the meaning of a rule type changes (passport.js). */
 const RULES_VERSION = 1;
 /** Bumped whenever this file changes. */
-const CATALOGUE_VERSION = 9; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy; 8: Buddy Keeper; 9: Buddy's Day
+const CATALOGUE_VERSION = 10; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy; 8: Buddy Keeper; 9: Buddy's Day; 10: Buddy Story
 
 const ELEMENTS = [
   { slug: 'air', name: 'Air' },
@@ -44,6 +44,8 @@ const RULE_TYPES = new Set([
   'buddy_element_action_days',
   // Catalogue 9: visited WIOF on the buddy's special day (users.buddyDays.count, set only by recordUserVisit).
   'buddy_day_visit',
+  // Catalogue 10: WIOF published the member's story about their buddy (users.buddyStory.publishedAt, set only by reviewBuddyStory).
+  'buddy_story_published',
   // Admin → Passport: one particular action, done N times (user_metrics.actionCompletions).
   'specific_action'
 ]);
@@ -74,7 +76,7 @@ const FAMILY_SHAPES = {
 };
 
 /** Highest target a rule can reach (undefined: no limit). */
-const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, buddy_met: 1, buddy_day_visit: 1, elements_acted: ELEMENTS.length };
+const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, buddy_met: 1, buddy_day_visit: 1, buddy_story_published: 1, elements_acted: ELEMENTS.length };
 
 const GUARDIAN = {
   air: ['Clean Air', 'Guardian'],
@@ -246,6 +248,10 @@ function buildCatalogue() {
   add({ id: 'buddy-day', family: 'travel', shape: 'oval', ink: INK.spirit, title: ["Buddy's", 'Day'], caption: 'SPECIAL DAY',
     meaning: "You were on WIOF on your WIOF Buddy's special day.", unit: 'visit',
     hint: "Visit WIOF on your buddy's special day", rule: { type: 'buddy_day_visit', target: 1 } });
+  // Catalogue 10: Buddy Story. The member researched their buddy, and WIOF published the story.
+  add({ id: 'buddy-story', family: 'travel', shape: 'rect', ink: INK.earth, title: ['Buddy', 'Story'], caption: 'IN MY WORDS',
+    meaning: 'You researched your WIOF Buddy, with a source for every answer, and WIOF published its story.', unit: 'story',
+    hint: "Write your buddy's story and have it published", rule: { type: 'buddy_story_published', target: 1 } });
 
   return stamps;
 }

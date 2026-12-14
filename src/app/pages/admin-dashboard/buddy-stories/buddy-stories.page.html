@@ -1,0 +1,77 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Buddy stories</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="admin-page">
+    <nav class="breadcrumb">
+      <a routerLink="/admin-dashboard">Dashboard</a>
+      <span class="separator">/</span>
+      <span class="current">Buddy stories</span>
+    </nav>
+
+    <div class="admin-page-header">
+      <div>
+        <h1>Buddy stories</h1>
+        <p class="header-meta">Members' research about their WIOF Buddy. Open each source and check the answer matches it, is in the member's own words, and has nothing personal in it.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" (click)="load()">
+          <ion-icon aria-hidden="true" name="refresh-outline"></ion-icon> Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <select class="filter-select" [(ngModel)]="filter" aria-label="Show stories">
+        <option value="submitted">To review ({{ count('submitted') }})</option>
+        <option value="published">Published ({{ count('published') }})</option>
+        <option value="returned">Sent back ({{ count('returned') }})</option>
+      </select>
+    </div>
+
+    @if (loading) {
+      <p class="empty">Loading…</p>
+    } @else if (!shown.length) {
+      <p class="empty">Nothing here.</p>
+    } @else {
+      @for (r of shown; track r.id) {
+        <article class="story-card">
+          <header>
+            <h2><a [routerLink]="['/buddy', r.slug]" target="_blank">{{ r.slug }}</a></h2>
+            <span class="meta">{{ when(r) }} · {{ r.adult ? 'Says 18+: first name shown' : 'Shown as "a WIOF member"' }}</span>
+          </header>
+          @for (q of questions; track q.key) {
+            <section class="qa">
+              <h3>{{ q.ask }}</h3>
+              <p>{{ r.answers[q.key].text }}</p>
+              <a [href]="r.answers[q.key].source" target="_blank" rel="noopener nofollow">{{ sourceLabel(r.answers[q.key].source) }}</a>
+              <span class="url">{{ r.answers[q.key].source }}</span>
+            </section>
+          }
+          @if (r.status === 'returned' && r.note) {
+            <p class="last-note"><strong>Your last note:</strong> {{ r.note }}</p>
+          }
+          <label class="note">
+            Note for the member {{ r.status === 'submitted' ? '(needed to send it back)' : '(needed to take it down)' }}
+            <textarea rows="2" maxlength="500" [(ngModel)]="notes[r.id]" [name]="'note-' + r.id"></textarea>
+          </label>
+          <div class="actions">
+            @if (r.status === 'submitted') {
+              <button class="btn-primary" (click)="review(r, 'publish')" [disabled]="busy === r.id">Publish</button>
+              <button class="btn-secondary" (click)="review(r, 'return')" [disabled]="busy === r.id">Send back</button>
+            }
+            @if (r.status === 'published') {
+              <button class="btn-secondary" (click)="review(r, 'unpublish')" [disabled]="busy === r.id">Take down</button>
+            }
+          </div>
+        </article>
+      }
+    }
+  </div>
+</ion-content>

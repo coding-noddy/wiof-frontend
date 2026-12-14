@@ -1086,11 +1086,35 @@ describe('WIOF Buddy', () => {
     await assertFails(db.collection('buddy_claims').doc('indian-pangolin').delete());
   });
 
+  it("keeps a member's buddy story to them and admins, written only by the server", async () => {
+    await seed((db) => db.collection('buddy_stories').doc('alice').set({ uid: 'alice', slug: 'kea', status: 'draft', answers: {} }));
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    const bob = testEnv.authenticatedContext('bob').firestore();
+    await assertSucceeds(alice.collection('buddy_stories').doc('alice').get());
+    await assertFails(bob.collection('buddy_stories').doc('alice').get());
+    await assertFails(testEnv.unauthenticatedContext().firestore().collection('buddy_stories').doc('alice').get());
+    await assertFails(alice.collection('buddy_stories').doc('alice').update({ status: 'published' }));
+    await assertFails(bob.collection('buddy_stories').doc('bob').set({ uid: 'bob', slug: 'kea', status: 'draft' }));
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('buddy_stories').doc('alice').get());
+    await assertFails(db.collection('buddy_stories').doc('alice').update({ status: 'published' }));
+  });
+
+  it('lets anyone read a published buddy story, and no client write one', async () => {
+    await seed((db) => db.collection('buddy_story_public').doc('kea').set({ slug: 'kea', byline: null, answers: {} }));
+    await assertSucceeds(testEnv.unauthenticatedContext().firestore().collection('buddy_story_public').doc('kea').get());
+    const alice = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(alice.collection('buddy_story_public').doc('kea').set({ slug: 'kea', byline: 'Alice' }));
+    const db = await asAdmin();
+    await assertFails(db.collection('buddy_story_public').doc('kea').delete());
+  });
+
   it("doesn't let a member set or change their own buddy", async () => {
     await seed((db) => db.collection('users').doc('alice').set(validProfile('alice', { buddy: { slug: 'indian-pangolin' } })));
     const alice = testEnv.authenticatedContext('alice').firestore();
     await assertFails(alice.collection('users').doc('alice').update({ buddy: { slug: 'bengal-tiger' } }));
     await assertFails(alice.collection('users').doc('alice').update({ buddy: null }));
+    await assertFails(alice.collection('users').doc('alice').update({ buddyStory: { publishedAt: new Date() } }));
   });
 
   it('lets a member choose their own photo or their buddy for the Passport, and nothing else', async () => {

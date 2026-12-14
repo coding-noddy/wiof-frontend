@@ -16,6 +16,7 @@ describe('BuddyFamilyComponent', () => {
   let state$: BehaviorSubject<any>;
   let list: BuddySpecies[];
   let queried: string[];
+  let stories: Set<string>;
 
   function make(element: string): BuddyFamilyComponent {
     const firestore = {
@@ -29,7 +30,7 @@ describe('BuddyFamilyComponent', () => {
       declarations: [BuddyFamilyComponent],
       providers: [
         { provide: AngularFirestore, useValue: firestore },
-        { provide: BuddyService, useValue: { open$, state: state$, openReveal$: { next: () => {} } } },
+        { provide: BuddyService, useValue: { open$, state: state$, openReveal$: { next: () => {} }, storySlugsIn: () => of(stories) } },
         { provide: Router, useValue: { navigate: () => Promise.resolve(true) } }
       ]
     });
@@ -44,6 +45,14 @@ describe('BuddyFamilyComponent', () => {
     state$ = new BehaviorSubject<any>(null);
     list = [sp('kea', 'Kea'), sp('barn-owl', 'Barn Owl'), sp('white-tailed-eagle', 'White-tailed Eagle')];
     queried = [];
+    stories = new Set<string>();
+  });
+
+  it('puts buddies with a published story next, after your own', async () => {
+    stories = new Set(['white-tailed-eagle']);
+    const view = await firstValueFrom(make('air').view$);
+    expect(view!.members.map((s) => s.slug)).toEqual(['white-tailed-eagle', 'barn-owl', 'kea']);
+    expect(view!.stories.has('white-tailed-eagle')).toBeTrue();
   });
 
   it("asks only for claimed species of the page's element, and invites guests to sign in", async () => {

@@ -24,6 +24,7 @@ const { visitTimezones } = require('./visit-timezone');
 const { auditSnapshot, cleanInput, loadDefinitions, planChange, resetDefinitionsCache } = require('./passport-definitions');
 const { recordChallengeEvent } = require('./passport-challenges');
 const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
+const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
 const { buddyDayVisitUpdate } = require('./buddy-days');
 
 admin.initializeApp();
@@ -965,7 +966,7 @@ exports.passportStampStats = functions
       const profiles = new Map(usersSnap.docs.map((u) => [u.id, u.data()]));
       wouldEarn = metricsSnap.docs.filter((m) => {
         const p = profiles.get(m.id) || {};
-        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [], hasBuddy: !!(p.buddy && p.buddy.slug), buddyElement: (p.buddy && p.buddy.element) || null, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0 } }) >= clean.rule.target;
+        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [], hasBuddy: !!(p.buddy && p.buddy.slug), buddyElement: (p.buddy && p.buddy.element) || null, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0, hasBuddyStory: !!(p.buddyStory && p.buddyStory.publishedAt) } }) >= clean.rule.target;
       }).length;
     }
     return { earned, wouldEarn };
@@ -1040,12 +1041,43 @@ exports.releaseBuddyOnUserDelete = functions
   .onDelete(async (user) => {
     try {
       const freed = await releaseBuddy(db, user.uid);
-      if (freed) console.log(JSON.stringify({ fn: 'releaseBuddyOnUserDelete', uid: user.uid, freed }));
+      const storyDeleted = await deleteStoriesOf(db, user.uid);
+      if (freed || storyDeleted) console.log(JSON.stringify({ fn: 'releaseBuddyOnUserDelete', uid: user.uid, freed, storyDeleted }));
     } catch (error) {
       logFunctionError('releaseBuddyOnUserDelete', user.uid, error);
       throw error;
     }
   });
+
+/** Buddy stories (functions/buddy-stories.js): a member saves or sends theirs. */
+exports.saveBuddyStory = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('saveBuddyStory', async (data, context) => {
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in to write your buddy's story.');
+    try {
+      return await saveStory(db, context.auth.uid, data, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error instanceof StoryError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/** Buddy stories: an admin publishes one, sends it back with a note, or unpublishes it. */
+exports.reviewBuddyStory = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('reviewBuddyStory', async (data, context) => {
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in first.');
+    const adminDoc = await db.collection('admins').doc(context.auth.uid).get();
+    if (!adminDoc.exists) throw new functions.https.HttpsError('permission-denied', 'Only WIOF admins review stories.');
+    try {
+      return await reviewStory(db, context.auth.uid, data, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error instanceof StoryError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
 
 exports.onBlogWritten = functions
   .region(REGION)

@@ -51,6 +51,7 @@ import { CookieSettingsLinkComponent } from './components/cookie-settings-link/c
 import { RelatedContentEditorComponent } from './components/related-content-editor/related-content-editor.component';
 import { ContinueJourneyBannerComponent } from './components/continue-journey-banner/continue-journey-banner.component';
 import { BuddyFamilyComponent } from './components/buddy-family/buddy-family.component';
+import { BuddyStoryComponent } from './components/buddy-story/buddy-story.component';
 import { BlogReadTrackerDirective } from './directives/blog-read-tracker.directive';
 import { YoutubeWatchTrackerDirective } from './directives/youtube-watch-tracker.directive';
 import { YoutubeLiteDirective } from './directives/youtube-lite.directive';
@@ -106,6 +107,7 @@ const COMPONENTS = [
   RelatedContentEditorComponent,
   ContinueJourneyBannerComponent,
   BuddyFamilyComponent,
+  BuddyStoryComponent,
   SearchBoxComponent,
   BlogReadTrackerDirective,
   YoutubeWatchTrackerDirective,

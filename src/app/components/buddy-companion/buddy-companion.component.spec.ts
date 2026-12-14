@@ -22,6 +22,8 @@ describe('BuddyCompanionComponent', () => {
   let router: { url: string; events: Subject<unknown>; navigate: jasmine.Spy };
   let state$: BehaviorSubject<any>;
 
+  let myStory: any = null;
+
   function setUp(phone: boolean, greetedDaysAgo: number | null = null) {
     spyOn(window, 'matchMedia').and.returnValue({ matches: phone } as MediaQueryList);
     localStorage.removeItem('wiof_buddy_minimised');
@@ -45,7 +47,7 @@ describe('BuddyCompanionComponent', () => {
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         { provide: Router, useValue: router },
-        { provide: BuddyService, useValue: { state: state$, revealOpen$: new BehaviorSubject(false), openReveal$: new Subject() } },
+        { provide: BuddyService, useValue: { state: state$, revealOpen$: new BehaviorSubject(false), openReveal$: new Subject(), myStory: () => of(myStory) } },
         { provide: UserProfileService, useValue: { resolveFirstName: () => 'Ravi' } },
         { provide: ActivityService, useValue: { getActivityCounts: () => of({ qualityReads: 1, videosCompleted: 0, totalActionsCompleted: 0, actionsByElement: {} }) } },
         { provide: PassportService, useValue: { stampDefs: () => of([]), stamps: () => of([]) } },
@@ -78,6 +80,28 @@ describe('BuddyCompanionComponent', () => {
     expect(component.welcomeBounce).toBeFalse();
     component.ngOnDestroy();
     discardPeriodicTasks();
+  }));
+
+  it('asks the member to write its story', fakeAsync(() => {
+    myStory = null;
+    setUp(false);
+    state$.next({ ...state$.value, profile: { ...state$.value.profile, buddy: { slug: 'kea', assignedAt: { toDate: () => new Date(Date.now() - 3 * 86400000) } } } });
+    tick();
+    const ask = component.lines.find((l) => /write my story/.test(l.text))!;
+    expect(ask.link).toBe('/buddy/kea');
+    expect(ask.fragment).toBe('my-story');
+    component.ngOnDestroy();
+    discardPeriodicTasks();
+  }));
+
+  it('says when WIOF sent its story back', fakeAsync(() => {
+    myStory = { slug: 'kea', status: 'returned', note: 'More sources please' };
+    setUp(false);
+    tick();
+    expect(component.lines.some((l) => l.text === 'WIOF sent my story back with a note. Shall we look at it together?')).toBeTrue();
+    component.ngOnDestroy();
+    discardPeriodicTasks();
+    myStory = null;
   }));
 
   it('points to a WIOF story about its kind, once', fakeAsync(() => {

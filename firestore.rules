@@ -529,6 +529,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Buddy stories (functions/buddy-stories.js): the member's own draft, read
+    // by them and admins; written only by saveBuddyStory and reviewBuddyStory.
+    match /buddy_stories/{uid} {
+      allow read: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // A published story: public, with a first name at most and no uid.
+    match /buddy_story_public/{slug} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // ─── Take Action ────────────────────────────────────────────────────────
 
     match /actions/{actionId} {

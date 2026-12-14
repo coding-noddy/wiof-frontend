@@ -21,6 +21,8 @@ export interface BuddyFamilyView {
   mineSlug: string | null;
   /** What to invite the visitor to do: sign in, meet theirs, or nothing (they have one). */
   invite: 'sign-in' | 'meet' | null;
+  /** Slugs with a published buddy story. */
+  stories: Set<string>;
 }
 
 /**
@@ -63,16 +65,27 @@ export class BuddyFamilyComponent implements OnChanges {
           );
       })
     );
-    this.view$ = combineLatest([this.element$, this.buddies.open$, this.buddies.state, members$]).pipe(
-      map(([el, open, state, list]) => {
+    // Buddies with a published story (docs/SPECIES_PROPOSAL.md §14) come first after yours, marked "Story".
+    const stories$ = this.element$.pipe(
+      distinctUntilChanged(),
+      switchMap((el) => (el ? this.buddies.storySlugsIn(el) : of(new Set<string>())))
+    );
+    this.view$ = combineLatest([this.element$, this.buddies.open$, this.buddies.state, members$, stories$]).pipe(
+      map(([el, open, state, list, stories]) => {
         if (!el || !(open || state?.available) || !list.length) return null;
         const mineSlug = state?.species?.element === el ? state.species.slug : null;
-        const sorted = list.slice().sort((a, b) => (a.slug === mineSlug ? -1 : b.slug === mineSlug ? 1 : a.commonName.localeCompare(b.commonName)));
+        const rank = (s: BuddySpecies) => (s.slug === mineSlug ? 0 : stories.has(s.slug) ? 1 : 2);
+        const sorted = list.slice().sort((a, b) => rank(a) - rank(b) || a.commonName.localeCompare(b.commonName));
         const invite: BuddyFamilyView['invite'] = !state ? 'sign-in' : state.species ? null : state.available ? 'meet' : null;
-        return { element: el, name: ELEMENT_NAME[el], members: sorted.slice(0, SHOWN), more: Math.max(0, sorted.length - SHOWN), mineSlug, invite };
+        return { element: el, name: ELEMENT_NAME[el], members: sorted.slice(0, SHOWN), more: Math.max(0, sorted.length - SHOWN), mineSlug, invite, stories };
       }),
       shareReplay({ bufferSize: 1, refCount: true })
     );
+  }
+
+  /** "Kea, your buddy" / "Kea, with a member's story". */
+  label(s: BuddySpecies, view: BuddyFamilyView): string {
+    return (s.slug === view.mineSlug ? `${s.commonName}, your buddy` : s.commonName) + (view.stories.has(s.slug) ? ", with a member's story" : '');
   }
 
   ngOnChanges(): void {

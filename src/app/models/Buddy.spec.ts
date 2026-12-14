@@ -1,4 +1,4 @@
-import { buddyDayOfMonth, buddyDayOnDate, isAboutKind, storyAboutKind, welcomeLine, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
+import { emptyStoryAnswers, storyByline, storyProblems, sourceLabel, buddyDayOfMonth, buddyDayOnDate, isAboutKind, storyAboutKind, welcomeLine, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
 
 describe('WIOF Buddy wording', () => {
   it('uses the agreed share line', () => {
@@ -189,5 +189,31 @@ describe('WIOF Buddy wording', () => {
     expect(buddyDayOnDate(pangolin, new Date(2027, 1, 20))!.id).toBe('p');
     expect(buddyDayOnDate(pangolin, new Date(2027, 1, 19))).toBeNull();
     expect(buddyDayOnDate({ days: null }, new Date(2027, 2, 3))!.id).toBe('world-wildlife-day');
+  });
+
+  it('checks a buddy story the way the server does', () => {
+    const a = emptyStoryAnswers();
+    expect(Object.keys(storyProblems(a, false))).toEqual([]);
+    expect(Object.keys(storyProblems(a, true))).toEqual(['home', 'food', 'threat', 'help']);
+    a.home = { text: 'It lives in the high mountains of New Zealand.', source: 'en.wikipedia.org/wiki/Kea' };
+    expect(storyProblems(a, false).home).toContain('full web link');
+    a.home.source = 'https://en.wikipedia.org/wiki/Kea';
+    expect(storyProblems(a, true).home).toBeUndefined();
+    a.food = { text: 'Roots', source: 'https://a.org' };
+    expect(storyProblems(a, true).food).toContain('at least 30');
+    expect(sourceLabel('https://www.iucnredlist.org/species/1')).toBe('iucnredlist.org');
+    expect(storyByline('Asha')).toBe('Researched by Asha, a WIOF member');
+    expect(storyByline(null)).toBe('Researched by a WIOF member');
+  });
+
+  it('nudges about its story only when there is something to do', () => {
+    const s = { commonName: 'Kea', group: 'Bird', element: 'air', slug: 'kea' } as any;
+    const texts = (ctx: any) => companionLines(s, { firstName: '', ...ctx }).map((l) => l.text);
+    expect(texts({ story: { status: 'none' }, daysTogether: 0 }).some((t) => /write my story/.test(t))).toBeFalse();
+    expect(texts({ story: { status: 'none' }, daysTogether: 2 })).toContain('Shall we write my story together? Four short questions, with a link for each answer.');
+    expect(texts({ story: { status: 'draft' } })).toContain('Your story about me is saved. Shall we finish it?');
+    expect(texts({ story: { status: 'submitted' } })).toContain("My story is with WIOF for checking. I can't wait to see it!");
+    expect(texts({ story: { status: 'published', fresh: true } })).toContain('Our story is published on WIOF! Thank you for telling it.');
+    expect(texts({ story: { status: 'published', fresh: false } }).some((t) => /published/.test(t))).toBeFalse();
   });
 });

@@ -99,6 +99,13 @@ describe('Planet Passport stamps (v1)', () => {
     expect(earnedWhen({ rule })).toBe("Visit WIOF on your buddy's special day");
   });
 
+  it('shows Buddy Story once WIOF published the story', () => {
+    const rule = { type: 'buddy_story_published', target: 1 } as StampDef['rule'];
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' }, buddyStory: { publishedAt: {} as any } } })).toBe(1);
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' } } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe("Write your buddy's story and have it published");
+  });
+
   it('counts the five first steps, with chosen elements cleaned up', () => {
     const m = metrics({ qualityReads: 1, videosCompleted: 1, lastEqScore: 0, totalActionsCompleted: 1 });
     expect(firstStepsDone({ metrics: m, profile: { preferredElements: ['Water'], longestStreak: 0 } as any })).toBe(5);

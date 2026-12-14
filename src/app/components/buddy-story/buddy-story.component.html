@@ -1,0 +1,117 @@
+@if (loaded && (published || mine)) {
+  <section class="buddy-story" id="my-story" tabindex="-1" aria-labelledby="buddy-story-title">
+    <h2 id="buddy-story-title">
+      @if (published) { {{ mine && status === 'published' ? 'Your story about it' : 'Its story, by a WIOF member' }} }
+      @else { Write its story }
+    </h2>
+
+    @if (published) {
+      <p class="byline">
+        <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
+        {{ byline(published.byline) }}, checked by WIOF.
+      </p>
+      <dl class="answers">
+        @for (q of questions; track q.key) {
+          @if (published.answers[q.key]; as a) {
+            <div class="answer">
+              <dt>{{ q.title }}</dt>
+              <dd>
+                <p>{{ a.text }}</p>
+                <a class="source" [href]="a.source" target="_blank" rel="noopener nofollow ugc">
+                  Source: {{ sourceLabel(a.source) }} <ion-icon aria-hidden="true" name="open-outline"></ion-icon>
+                </a>
+              </dd>
+            </div>
+          }
+        }
+      </dl>
+    }
+
+    @if (mine) {
+      @switch (status) {
+        @case ('none') {
+          @if (!editing) {
+            <div class="invite">
+              <p>
+                Find out about your {{ species.commonName }} and tell its story in your own words: where it lives, what it eats,
+                what threatens it, and one thing people can do to help. Add the link you found each answer on.
+              </p>
+              <p class="small">WIOF checks every story before it's published on this page. A published story earns the Buddy Story stamp in your Planet Passport.</p>
+              <button class="btn-main" type="button" (click)="start()">
+                <ion-icon aria-hidden="true" name="create-outline"></ion-icon> Start its story
+              </button>
+            </div>
+          }
+        }
+        @case ('submitted') {
+          <p class="state state-wait">
+            <ion-icon aria-hidden="true" name="hourglass-outline"></ion-icon>
+            Your story is with WIOF. We'll check it and publish it here, or send it back with a note.
+          </p>
+        }
+        @case ('returned') {
+          <div class="state state-note" role="status">
+            <ion-icon aria-hidden="true" name="chatbox-ellipses-outline"></ion-icon>
+            <div>
+              <strong>WIOF sent your story back with a note:</strong>
+              <p>{{ draft?.note }}</p>
+            </div>
+          </div>
+        }
+        @case ('published') {
+          @if (!editing) {
+            <p class="state">
+              Want to change it? Send WIOF a new version; the one above stays until we've checked it.
+              <button class="text-btn" type="button" (click)="start()">Change it</button>
+            </p>
+          }
+        }
+        @case ('draft') {
+          @if (published) {
+            <p class="state">You're working on a new version. The one above stays until WIOF checks it.</p>
+          }
+        }
+      }
+
+      @if (showForm) {
+        <form class="story-form" (submit)="$event.preventDefault()">
+          <p class="small">
+            Use your own words, not copied text, and leave out anything personal (your full name, school, address or phone).
+            A source can be a conservation group, a museum, an encyclopedia or a news story you trust.
+          </p>
+          @for (q of questions; track q.key; let i = $index) {
+            <fieldset class="q" [class.has-problem]="problems[q.key]">
+              <legend><span class="num">{{ i + 1 }}</span> {{ q.ask }}</legend>
+              <p class="hint">{{ q.hint }}</p>
+              <textarea [id]="'story-' + q.key" [name]="'text-' + q.key" rows="4" [attr.maxlength]="max"
+                [(ngModel)]="answers[q.key].text" [attr.aria-label]="q.ask" [attr.aria-describedby]="'story-count-' + q.key"></textarea>
+              <span class="count" [id]="'story-count-' + q.key" [class.low]="length(q.key) < min">{{ length(q.key) }} / {{ max }}</span>
+              <label class="source-label" [for]="'story-src-' + q.key">Where did you find this? (link)</label>
+              <input [id]="'story-src-' + q.key" [name]="'src-' + q.key" type="url" inputmode="url" placeholder="https://"
+                [(ngModel)]="answers[q.key].source" />
+              @if (problems[q.key]) {
+                <p class="problem" role="alert">{{ problems[q.key] }}</p>
+              }
+            </fieldset>
+          }
+          <label class="adult">
+            <input type="checkbox" name="adult" [(ngModel)]="adult" />
+            I'm 18 or older: show my first name with the story.
+            <small>Otherwise it says "a WIOF member".</small>
+          </label>
+          <div class="actions">
+            <button class="btn-main" type="button" (click)="save(true)" [disabled]="!!saving">
+              <ion-icon aria-hidden="true" name="paper-plane-outline"></ion-icon> {{ saving === 'send' ? 'Sending…' : 'Send to WIOF' }}
+            </button>
+            <button class="btn-quiet" type="button" (click)="save(false)" [disabled]="!!saving">
+              {{ saving === 'draft' ? 'Saving…' : 'Save draft' }}
+            </button>
+            @if (editing && status !== 'draft' && status !== 'returned') {
+              <button class="text-btn" type="button" (click)="cancel()">Cancel</button>
+            }
+          </div>
+        </form>
+      }
+    }
+  </section>
+}

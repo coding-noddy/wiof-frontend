@@ -320,8 +320,17 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
       startWith(null)
     );
     const welcome = this.welcomeFor(state.uid);
-    return combineLatest([metrics$, stamp$, voice$, story$]).pipe(
-      map(([metrics, { newStamp, keeper }, newVoice, kindStory]) => {
+    const mine$ = this.buddies.myStory(state.uid).pipe(
+      map((d) => {
+        if (!d || d.slug !== species.slug) return { status: 'none' as const };
+        const at = d.publishedAt?.toDate?.();
+        return { status: d.status, fresh: !!at && at.getTime() >= Date.now() - NEW_FOR_MS };
+      }),
+      catchError(() => of(null)),
+      startWith(null)
+    );
+    return combineLatest([metrics$, stamp$, voice$, story$, mine$]).pipe(
+      map(([metrics, { newStamp, keeper }, newVoice, kindStory, story]) => {
         const steps = firstSteps(state.profile, metrics);
         const next = metrics && showFirstSteps(state.profile, steps) ? steps.find((s) => !s.done) : null;
         const assignedAt = state.profile?.buddy?.assignedAt;
@@ -335,6 +344,7 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
           newVoice,
           welcome,
           kindStory,
+          story,
           daysTogether: daysTogether(assignedAt?.toDate ? assignedAt.toDate() : null),
           // Days with an action in its element, as the stamp counts them (user_metrics.ladder.elementDays).
           keeper: keeper && metrics ? { ...keeper, done: (metrics.ladder?.elementDays || {})[species.element] || 0 } : null,

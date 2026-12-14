@@ -118,7 +118,7 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
   }
 
   // Only what the member's trusted state earns now; streaks without a known date.
-  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0, hasBuddy, buddyElement, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0 } }, catalogue);
+  const now = evaluate({ metrics: currentMetrics || {}, profile: { preferredElements: p.preferredElements || [], longestStreak: p.longestStreak || 0, hasBuddy, buddyElement, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0, hasBuddyStory: !!(p.buddyStory && p.buddyStory.publishedAt) } }, catalogue);
   // The buddy stamp's date is when the buddy was given (users.buddy.assignedAt).
   const buddyAt = hasBuddy ? toMillis(p.buddy.assignedAt) : NaN;
   const result = new Map();
@@ -128,6 +128,9 @@ async function replayEarnedDates(events, profile, currentMetrics, getBlog, catal
     // Buddy's Day: the first visit on the buddy's day (users.buddyDays.firstAt).
     const dayAt = p.buddyDays ? toMillis(p.buddyDays.firstAt) : NaN;
     if (evidence.rule === 'buddy_day_visit' && Number.isFinite(dayAt)) earned.set(r.id, { earnedAtMs: dayAt, dateKnown: true });
+    // Buddy Story: when WIOF first published the member's story (users.buddyStory.publishedAt).
+    const storyAt = p.buddyStory ? toMillis(p.buddyStory.publishedAt) : NaN;
+    if (evidence.rule === 'buddy_story_published' && Number.isFinite(storyAt)) earned.set(r.id, { earnedAtMs: storyAt, dateKnown: true });
     // Buddy Keeper can't be earned before there was a buddy: the later of the third day and the reveal.
     if (evidence.rule === 'buddy_element_action_days' && earned.has(r.id)) {
       const e = earned.get(r.id);

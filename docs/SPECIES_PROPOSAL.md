@@ -278,3 +278,13 @@ The user asked for three quick items before launch (2, 3 and 6 of the improvemen
 - **Calendar.** The buddy's day is marked on the member's calendar. Envcal occasions can carry `moves: { weekday, nth }`; seven animal days get it from the checked rules in `scripts/data/buddy-days.json`.
 - **Passport.** The identity page's "WIOF Buddy" line and "Use my buddy" photo were checked on staging.
 
+## 14. Buddy stories (9.13.0, 2026-12-14)
+
+The user asked to build the V2 research task now (§4 step 7, decision 4). Design:
+
+- **Four questions**, each answered in the member's own words (30–600 characters) with a source link: where it lives, what it eats, its biggest threat, one thing people can do.
+- **Private draft → WIOF review → public copy.** `buddy_stories/{uid}` is the member's own (read by them and admins). Publishing writes `buddy_story_public/{slug}` (no uid; a hash links it to its writer so deleting an account removes only their copy). Both are written only by Cloud Functions (`saveBuddyStory`, `reviewBuddyStory`), which check every field.
+- **Under-18 members (decision 5).** The DPDP check: under India's DPDP Rules, 2025, a child is anyone under 18, and verifiable parental consent (Rule 10) is due to come into force around 13 May 2027. Until the site has a consent flow, a story is published as "a WIOF member" unless the member says they are 18 or older; then only their first name is shown. The form also asks them to leave out anything personal, and WIOF checks every story before publishing. Site-wide parental consent before May 2027 is a separate TODO item.
+- **Stamp:** Buddy Story (catalogue 10), from `users.buddyStory.publishedAt`, written only by the server.
+- **Where it shows:** the buddy's page; a "Story" mark and earlier place in the element family strip; companion nudges. A "Buddy of the week" on home or in the email is left for later.
+

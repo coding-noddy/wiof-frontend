@@ -277,6 +277,8 @@ export interface CompanionContext {
   buddyDay?: { name: string; inDays: number; date: string; isDefault: boolean } | null;
   /** Days since the buddy last greeted the member on this device (null: never), and the local hour. */
   welcome?: { gapDays: number | null; hour: number } | null;
+  /** The member's story about the buddy: where it stands; `fresh` = published in the last two weeks. */
+  story?: { status: 'none' | 'draft' | 'submitted' | 'returned' | 'published'; fresh?: boolean } | null;
   /** A WIOF blog or news story about the buddy's kind, not yet opened from the buddy. */
   kindStory?: { id: string; kind: 'blog' | 'news'; title: string; link: string; fragment?: string } | null;
 }
@@ -369,6 +371,19 @@ export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'e
   if ((ctx.streak || 0) >= 2) {
     lines.push({ text: `${ctx.streak} days in a row on WIOF. I love seeing you here.`, nudge: true });
   }
+  const story = ctx.story;
+  const storyLink = { link: `/buddy/${s.slug}`, fragment: 'my-story' };
+  if (story?.status === 'returned') {
+    lines.push({ text: 'WIOF sent my story back with a note. Shall we look at it together?', ...storyLink, linkLabel: 'See the note', nudge: true });
+  } else if (story?.status === 'published' && story.fresh) {
+    lines.push({ text: 'Our story is published on WIOF! Thank you for telling it.', ...storyLink, linkLabel: 'Read it', nudge: true });
+  } else if (story?.status === 'draft') {
+    lines.push({ text: 'Your story about me is saved. Shall we finish it?', ...storyLink, linkLabel: 'Finish it', nudge: true });
+  } else if (story?.status === 'none' && typeof days === 'number' && days >= 1) {
+    lines.push({ text: 'Shall we write my story together? Four short questions, with a link for each answer.', ...storyLink, linkLabel: "Let's start", nudge: true });
+  } else if (story?.status === 'submitted') {
+    lines.push({ text: "My story is with WIOF for checking. I can't wait to see it!" });
+  }
   if (ctx.kindStory) {
     const st = ctx.kindStory;
     lines.push(st.kind === 'news'
@@ -388,3 +403,86 @@ export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'e
   lines.push({ text: 'Share me with a friend, and they can meet a buddy of their own.', link: `/buddy/${s.slug}`, linkLabel: 'Share me' });
   return lines;
 }
+
+// ─── Buddy stories (docs/SPECIES_PROPOSAL.md §14; functions/buddy-stories.js) ───
+
+export type StoryQuestion = 'home' | 'food' | 'threat' | 'help';
+
+/** The four questions a member answers about their buddy, in order. */
+export const STORY_QUESTIONS: { key: StoryQuestion; title: string; ask: string; hint: string }[] = [
+  { key: 'home', title: 'Where it lives', ask: 'Where does it live?', hint: 'Its habitat, and the parts of the world where it is found.' },
+  { key: 'food', title: 'What it eats', ask: 'What does it eat?', hint: 'Its food, and how it finds it.' },
+  { key: 'threat', title: 'Its biggest threat', ask: 'What is the biggest threat to it?', hint: 'What puts its kind at risk, from a source you trust.' },
+  { key: 'help', title: 'How people can help', ask: 'What is one thing people can do to help it?', hint: 'Something real that a person can do, at home or by supporting others.' }
+];
+
+/** Same limits as functions/buddy-stories.js. */
+export const STORY_MIN = 30;
+export const STORY_MAX = 600;
+const STORY_URL = /^https?:\/\/[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+)?([/?#][^\s]*)?$/;
+
+export interface StoryAnswer {
+  text: string;
+  source: string;
+}
+
+export type StoryAnswers = Record<StoryQuestion, StoryAnswer>;
+
+/** The member's own story (buddy_stories/{uid}), read only by them and admins. */
+export interface BuddyStoryDraft {
+  uid: string;
+  slug: string;
+  answers: StoryAnswers;
+  /** They said they are 18 or older: the published story shows their first name. */
+  adult: boolean;
+  status: 'draft' | 'submitted' | 'published' | 'returned';
+  /** WIOF's note when it was sent back. */
+  note?: string;
+  submittedAt?: { toDate(): Date } | null;
+  publishedAt?: { toDate(): Date } | null;
+  updatedAt?: { toDate(): Date } | null;
+}
+
+/** A published story (buddy_story_public/{slug}): no uid, a first name at most. */
+export interface BuddyStoryPublic {
+  slug: string;
+  commonName: string;
+  element: BuddyElement | null;
+  answers: StoryAnswers;
+  byline: string | null;
+  publishedAt?: { toDate(): Date } | null;
+}
+
+export function emptyStoryAnswers(): StoryAnswers {
+  return { home: { text: '', source: '' }, food: { text: '', source: '' }, threat: { text: '', source: '' }, help: { text: '', source: '' } };
+}
+
+/** What is still missing or wrong, per question (complete: the story is being sent to WIOF). */
+export function storyProblems(answers: StoryAnswers, complete: boolean): Partial<Record<StoryQuestion, string>> {
+  const problems: Partial<Record<StoryQuestion, string>> = {};
+  for (const q of STORY_QUESTIONS) {
+    const a = answers[q.key] || { text: '', source: '' };
+    const text = (a.text || '').trim();
+    const source = (a.source || '').trim();
+    if (text.length > STORY_MAX) problems[q.key] = `Please keep it under ${STORY_MAX} characters.`;
+    else if (source && !STORY_URL.test(source)) problems[q.key] = 'The source needs to be a full web link, starting with https://';
+    else if (complete && text.length < STORY_MIN) problems[q.key] = `Please write at least ${STORY_MIN} characters.`;
+    else if (complete && !source) problems[q.key] = 'Please add the link you found this on.';
+  }
+  return problems;
+}
+
+/** "iucnredlist.org" for a source link. */
+export function sourceLabel(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
+/** "Researched by Asha, a WIOF member" or "Researched by a WIOF member". */
+export function storyByline(byline: string | null | undefined): string {
+  return byline ? `Researched by ${byline}, a WIOF member` : 'Researched by a WIOF member';
+}
+

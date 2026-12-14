@@ -72,6 +72,11 @@
 
 ## 🔒 Security (Deferred)
 
+- **[HIGH]** DPDP: verifiable parental consent for under-18 members before ~13 May 2027 *(found 2026-12-14 while building buddy stories)*
+  - India's DPDP Rules, 2025: a child is anyone under 18; Rule 10 (verifiable parental consent before processing a child's personal data) is due in force about 18 months after notification (13 Nov 2025), so around 13 May 2027. Check the Gazette for the exact date.
+  - Applies site-wide (accounts, activity, Passport, buddy), not only to published stories. Needs an age question at sign-up and a parent-consent flow (e.g. DigiLocker-based, as the Rules describe), plus a privacy-policy update. Get legal advice before building.
+  - Until then, buddy stories publish no name for anyone who hasn't said they are 18 or older (docs/SPECIES_PROPOSAL.md §14).
+
 - **[MED]** Turn on Firebase App Check (reCAPTCHA) — *deferred 2026-10-24; enable when there's spam/abuse, unusual Firestore usage spikes, or traffic big enough to attract bots*
   - Already wired in the code (v6.2.0) and switched off: needs a reCAPTCHA site key in `appCheckSiteKey` (environment files) and `ENFORCE_APP_CHECK=true` in `functions/.env.<project>`, plus Firestore/Storage enforcement in the App Check console.
   - Protects against scripts using the public Firebase config directly: spam feedback, poll-vote stuffing, flooding `subscribe`/callables, and bulk reads that run up the bill. Firestore rules stay the real data protection.

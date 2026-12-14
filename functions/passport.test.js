@@ -71,6 +71,14 @@ describe('passport catalogue', () => {
     assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: false, buddyDaysVisited: 2 } }).includes('buddy-day'));
   });
 
+  it('Buddy Story needs a story WIOF published (users.buddyStory, server-written)', () => {
+    assert.deepEqual(byId('buddy-story').rule, { type: 'buddy_story_published', target: 1 });
+    assert.equal(byId('buddy-story').family, 'travel');
+    assert.ok(earnedIds({ metrics: {}, profile: { hasBuddy: true, hasBuddyStory: true } }).includes('buddy-story'));
+    assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: true, hasBuddyStory: false } }).includes('buddy-story'));
+    assert.ok(!earnedIds({ metrics: {}, profile: { hasBuddy: false, hasBuddyStory: true } }).includes('buddy-story'));
+  });
+
   it('every milestone polygon has as many corners as it counts', () => {
     for (const s of CATALOGUE.filter((x) => x.family === 'milestone' && x.rule.type !== 'first_steps')) {
       assert.equal(s.shape, MILESTONE_SHAPE[s.rule.target], s.id);

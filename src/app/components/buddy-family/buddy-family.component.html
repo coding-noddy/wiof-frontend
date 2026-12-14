@@ -15,12 +15,13 @@
     <ul class="strip">
       @for (s of view.members; track s.slug) {
         <li [class.is-mine]="s.slug === view.mineSlug">
-          <a [routerLink]="['/buddy', s.slug]" [attr.aria-label]="s.slug === view.mineSlug ? s.commonName + ', your buddy' : s.commonName">
+          <a [routerLink]="['/buddy', s.slug]" [attr.aria-label]="label(s, view)">
             <span class="face" [ngClass]="'motion-' + motion(s.group)">
               <img [src]="s.photo.avatar" [alt]="''" loading="lazy" width="88" height="88" />
             </span>
             <span class="name">{{ s.commonName }}</span>
             @if (s.slug === view.mineSlug) { <span class="yours">Yours</span> }
+            @else if (view.stories.has(s.slug)) { <span class="yours has-story">Story</span> }
           </a>
         </li>
       }

@@ -7,6 +7,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.13.0] - 2026-12-14
+
+Hosting, Cloud Functions (`saveBuddyStory`, `reviewBuddyStory`; `releaseBuddyOnUserDelete` also removes the member's story) and Firestore rules (`buddy_stories`, `buddy_story_public`). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp (catalogue 10). Review: `docs/SPECIES_PROPOSAL.md` §14.
+
+### Added
+- **Buddy stories.** On their buddy's page a member can research it and tell its story: where it lives, what it eats, its biggest threat and one thing people can do, each in their own words (30 to 600 characters) with the link they found it on. Save a draft, then send it to WIOF. Every write goes through the server, which checks lengths and links.
+- **Admin → Buddy stories.** Read each answer next to its source, then publish it or send it back with a note; a published story can be taken down, with a note.
+- **Published stories** appear on the buddy's page for everyone, with each source. The byline is the member's first name only if they said they are 18 or older; otherwise "a WIOF member". The public copy holds no uid.
+- **Buddy Story stamp** (travel, catalogue 10), for a story WIOF published.
+- **The buddy asks**: "Shall we write my story together?" (from the day after the reveal), and says when it is saved, with WIOF, sent back or published.
+- **Element family strips** put buddies with a published story next after your own, marked "Story".
+
 ## [9.12.0] - 2026-12-14
 
 Hosting only. After the deploy, run `scripts/set-moving-occasions.js` (dry run, then `--apply`) to give the calendar's moving days their rule. Review: `docs/SPECIES_PROPOSAL.md` §13.

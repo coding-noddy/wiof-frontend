@@ -88,6 +88,8 @@ export interface UserProfile {
   buddy?: { slug: string; element?: 'air' | 'water' | 'earth'; assignedAt?: firebase.firestore.Timestamp };
   /** Visits on the buddy's special day, counted only by recordUserVisit (functions/buddy-days.js). */
   buddyDays?: { count?: number; last?: string; dayId?: string; firstAt?: firebase.firestore.Timestamp };
+  /** Set only by reviewBuddyStory: when WIOF first published the member's buddy story (the Buddy Story stamp). */
+  buddyStory?: { publishedAt?: firebase.firestore.Timestamp };
   /** Planet Passport identity page: show the member's buddy instead of their own photo. */
   passportPhoto?: 'buddy' | 'own';
 }

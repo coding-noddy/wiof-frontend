@@ -151,6 +151,7 @@ function progressFor(rule, state) {
     case 'visit_streak': return num(profile.longestStreak);
     case 'buddy_met': return profile.hasBuddy ? 1 : 0;
     case 'buddy_day_visit': return profile.hasBuddy && num(profile.buddyDaysVisited) > 0 ? 1 : 0;
+    case 'buddy_story_published': return profile.hasBuddy && profile.hasBuddyStory ? 1 : 0;
     case 'buddy_element_action_days': return profile.hasBuddy && profile.buddyElement ? num((ladder.elementDays || {})[profile.buddyElement]) : 0;
     case 'specific_action': return num((m.actionCompletions || {})[rule.actionId]);
     default: return 0;
