@@ -567,3 +567,28 @@ $transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     .admin-card:hover & { color: var(--wiof-teal-tint-40); }
   }
 }
+
+// Work waiting on a card (Buddy stories: "3 to review").
+.card-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--wiof-marigold);
+  color: var(--wiof-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.nav-badge {
+  margin-left: auto;
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--wiof-marigold);
+  color: var(--wiof-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+}

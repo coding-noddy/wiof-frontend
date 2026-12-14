@@ -26,6 +26,9 @@
           @if (!sidebarCollapsed) {
             <span>{{ item.name }}</span>
           }
+          @if (badges[item.route]) {
+            <span class="nav-badge" [attr.aria-label]="badges[item.route]">{{ sidebarCollapsed ? '•' : badges[item.route].split(' ')[0] }}</span>
+          }
         </a>
       }
     </nav>
@@ -87,7 +90,9 @@
               <ion-icon aria-hidden="true" [name]="item.icon"></ion-icon>
             </div>
             <div class="card-body">
-              <h3>{{ item.name }}</h3>
+              <h3>{{ item.name }}
+                @if (badges[item.route]) { <span class="card-badge">{{ badges[item.route] }}</span> }
+              </h3>
               <p>{{ item.description }}</p>
             </div>
             <ion-icon aria-hidden="true" name="chevron-forward-outline" class="card-arrow"></ion-icon>

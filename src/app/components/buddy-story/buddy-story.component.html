@@ -60,6 +60,11 @@
         }
         @case ('published') {
           @if (!editing) {
+            <div class="share-row">
+              <button class="btn-main" type="button" (click)="share()">
+                <ion-icon aria-hidden="true" name="share-social-outline"></ion-icon> Share my buddy's story
+              </button>
+            </div>
             <p class="state">
               Want to change it? Send WIOF a new version; the one above stays until we've checked it.
               <button class="text-btn" type="button" (click)="start()">Change it</button>

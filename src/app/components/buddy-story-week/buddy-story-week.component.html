@@ -1,0 +1,23 @@
+@if (week$ | async; as w) {
+  <article class="bsw" aria-labelledby="bsw-title">
+    <div class="bsw-head">
+      <p class="bsw-badge"><ion-icon aria-hidden="true" name="paw-outline"></ion-icon> Buddy story of the week</p>
+    </div>
+    <div class="bsw-body">
+      @if (w.species?.photo?.avatar) {
+        <img class="bsw-avatar" [src]="w.species!.photo.avatar" alt="" width="72" height="72" loading="lazy" />
+      }
+      <div class="bsw-text">
+        <h3 id="bsw-title">The {{ w.story.commonName }}</h3>
+        <p class="bsw-by">Researched by {{ byline(w.story.byline) }}, checked by WIOF.</p>
+        @if (w.story.answers.help?.text; as help) {
+          <p class="bsw-q">{{ helpTitle }}</p>
+          <p class="bsw-a">{{ help }}</p>
+        }
+        <a class="bsw-link" [routerLink]="['/buddy', w.story.slug]" fragment="my-story">
+          Read its story <ion-icon aria-hidden="true" name="arrow-forward-outline"></ion-icon>
+        </a>
+      </div>
+    </div>
+  </article>
+}

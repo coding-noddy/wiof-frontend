@@ -7,6 +7,7 @@ import {
 } from 'src/app/models/Buddy';
 import { BuddyService } from 'src/app/services/buddy.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
+import { shareLink } from 'src/app/util/share-link';
 
 /**
  * Buddy stories on a buddy's page (docs/SPECIES_PROPOSAL.md §14).
@@ -51,6 +52,19 @@ export class BuddyStoryComponent implements OnChanges, OnDestroy {
   private sub?: Subscription;
 
   constructor(private buddies: BuddyService, private uiUtil: UiUtilService) {}
+
+  /** The writer shares the published story (a link to it on the buddy's page). */
+  async share(): Promise<void> {
+    const name = this.species.commonName;
+    await shareLink(
+      {
+        title: `The story of my WIOF Buddy, the ${name}`,
+        text: `I researched my WIOF Buddy, the ${name}, and World is One Family published its story. Have a read:`,
+        url: `${window.location.origin}/buddy/${this.species.slug}#my-story`
+      },
+      this.uiUtil
+    );
+  }
 
   ngOnChanges(): void {
     this.sub?.unsubscribe();

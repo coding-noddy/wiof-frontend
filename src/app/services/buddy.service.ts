@@ -135,6 +135,20 @@ export class BuddyService {
     return (await call({ answers, adult, submit })).data;
   }
 
+  /** Admin dashboard: how many stories are waiting for review. */
+  async storiesWaiting(): Promise<number> {
+    const snap = await firstValueFrom(this.firestore.collection(FIREBASE_COLLECTION.BUDDY_STORIES, (ref) => ref.where('status', '==', 'submitted')).get());
+    return snap.size;
+  }
+
+  /** Home: published stories, newest first (for the story of the week). */
+  publishedStories(max = 30): Observable<BuddyStoryPublic[]> {
+    return this.firestore.collection<BuddyStoryPublic>(FIREBASE_COLLECTION.BUDDY_STORY_PUBLIC, (ref) => ref.orderBy('publishedAt', 'desc').limit(max)).get().pipe(
+      map((snap) => snap.docs.map((d) => ({ ...d.data(), slug: d.id }))),
+      catchError(() => of([] as BuddyStoryPublic[]))
+    );
+  }
+
   /** Admin → Buddy stories: every story that isn't a draft, newest first. */
   async storiesForReview(): Promise<(BuddyStoryDraft & { id: string })[]> {
     await this.adminWriteGuard.assertAdmin();

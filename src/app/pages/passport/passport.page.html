@@ -161,6 +161,11 @@
               <ion-icon name="share-social-outline" aria-hidden="true"></ion-icon> {{ badgeShare.busy ? 'Making the image…' : 'Share this badge' }}
             </button>
           }
+          @if (s.id === 'buddy-story' && buddy) {
+            <a class="detail-secondary detail-link" [routerLink]="['/buddy', buddy.slug]" fragment="my-story" (click)="closeDetail()">
+              <ion-icon name="book-outline" aria-hidden="true"></ion-icon> Read it
+            </a>
+          }
           <button type="button" class="detail-secondary" (click)="closeDetail()">Close</button>
         </div>
       } @else {

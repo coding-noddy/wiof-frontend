@@ -1,4 +1,4 @@
-import { emptyStoryAnswers, storyByline, storyProblems, sourceLabel, buddyDayOfMonth, buddyDayOnDate, isAboutKind, storyAboutKind, welcomeLine, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
+import { storyOfTheWeek, emptyStoryAnswers, storyByline, storyProblems, sourceLabel, buddyDayOfMonth, buddyDayOnDate, isAboutKind, storyAboutKind, welcomeLine, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
 
 describe('WIOF Buddy wording', () => {
   it('uses the agreed share line', () => {
@@ -215,5 +215,30 @@ describe('WIOF Buddy wording', () => {
     expect(texts({ story: { status: 'submitted' } })).toContain("My story is with WIOF for checking. I can't wait to see it!");
     expect(texts({ story: { status: 'published', fresh: true } })).toContain('Our story is published on WIOF! Thank you for telling it.');
     expect(texts({ story: { status: 'published', fresh: false } }).some((t) => /published/.test(t))).toBeFalse();
+  });
+
+  describe('storyOfTheWeek', () => {
+    const stories = [{ slug: 'snow-leopard' }, { slug: 'golden-jackal' }, { slug: 'white-tailed-eagle' }];
+
+    it('is empty without stories', () => {
+      expect(storyOfTheWeek([], new Date(2027, 0, 4))).toBeNull();
+    });
+
+    it('stays the same from Monday to Sunday and changes the next Monday', () => {
+      const mon = storyOfTheWeek(stories, new Date(2027, 0, 4)); // a Monday
+      expect(storyOfTheWeek(stories, new Date(2027, 0, 10))).toBe(mon); // Sunday
+      expect(storyOfTheWeek(stories, new Date(2027, 0, 11))).not.toBe(mon); // next Monday
+    });
+
+    it('does not depend on the order the stories arrive in', () => {
+      const d = new Date(2027, 1, 17);
+      expect(storyOfTheWeek([...stories].reverse(), d)!.slug).toBe(storyOfTheWeek(stories, d)!.slug);
+    });
+
+    it('takes every story in turn', () => {
+      const seen = new Set<string>();
+      for (let w = 0; w < 3; w++) seen.add(storyOfTheWeek(stories, new Date(2027, 0, 4 + 7 * w))!.slug);
+      expect(seen.size).toBe(3);
+    });
   });
 });

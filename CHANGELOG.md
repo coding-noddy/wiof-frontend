@@ -7,6 +7,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.15.0] - 2026-12-14
+
+Hosting only.
+
+### Added
+- **Admin dashboard**: the Buddy stories card says how many stories are waiting ("2 to review"), and the sidebar shows the number.
+- **Share my buddy's story**: once WIOF publishes a member's story, its writer gets a share button on the buddy's page (the share sheet on phones, copy link elsewhere). The link opens the story.
+- **Buddy story of the week** on home, under "Speak up": one published story, the same for everyone from Monday to Sunday, taking turns. It shows the buddy, who researched it and "How people can help", with a link to the whole story. Shown while WIOF Buddy is open (or to admins), and only once a story is published.
+- **Passport**: the Buddy Story stamp's details have "Read it", which opens the member's published story.
+
 ## [9.14.0] - 2026-12-14
 
 Hosting and Firestore rules (members may set `users.avatarChoice` to 'buddy' or 'own'). Needs `-Backend` for the rules.

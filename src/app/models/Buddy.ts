@@ -453,6 +453,19 @@ export interface BuddyStoryPublic {
   publishedAt?: { toDate(): Date } | null;
 }
 
+/**
+ * Home's "Buddy story of the week": one published story, the same for
+ * everyone all week (weeks start on Monday), taking turns in a fixed order.
+ */
+export function storyOfTheWeek<T extends { slug: string }>(stories: T[], today: Date): T | null {
+  if (!stories.length) return null;
+  const order = [...stories].sort((a, b) => a.slug.localeCompare(b.slug));
+  const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  // 1 January 1970 was a Thursday: shift so each week runs Monday to Sunday.
+  const week = Math.floor((day + 3) / 7);
+  return order[week % order.length];
+}
+
 export function emptyStoryAnswers(): StoryAnswers {
   return { home: { text: '', source: '' }, food: { text: '', source: '' }, threat: { text: '', source: '' }, help: { text: '', source: '' } };
 }

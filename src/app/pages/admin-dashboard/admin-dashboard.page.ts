@@ -5,6 +5,7 @@ import { BlogService } from '../../services/blog.service';
 import { NewsService } from '../../services/news.service';
 import { PollQuestionService } from '../../services/poll-question.service';
 import { SubscriptionService } from '../../services/subscription.service';
+import { BuddyService } from '../../services/buddy.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -186,13 +187,28 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
     private blogService: BlogService,
     private newsService: NewsService,
     private pollService: PollQuestionService,
-    private subscriptionService: SubscriptionService
+    private subscriptionService: SubscriptionService,
+    private buddies: BuddyService
   ) {}
+
+  /** Work waiting on a card ("3 to review"), by route. */
+  badges: Record<string, string> = {};
+
+  /** Buddy stories sent to WIOF and not yet reviewed. */
+  private async loadWaiting(): Promise<void> {
+    try {
+      const n = await this.buddies.storiesWaiting();
+      this.badges = { ...this.badges, 'buddy-stories': n ? `${n} to review` : '' };
+    } catch {
+      // The count is a convenience; the page itself still lists them.
+    }
+  }
 
   ngOnInit() {
     this.checkScreenSize();
     this.loadTheme();
     this.loadStats();
+    void this.loadWaiting();
   }
 
   ngOnDestroy() {
