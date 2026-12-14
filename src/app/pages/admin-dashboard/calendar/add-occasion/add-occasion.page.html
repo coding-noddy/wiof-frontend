@@ -48,6 +48,25 @@
             </ion-select>
           </ion-item>
         </div>
+        <p class="form-hint">Some days move each year, e.g. World Pangolin Day is the third Saturday of February. For those, choose the rule below; the calendar then works out each year's date, and Day above is only a fallback.</p>
+        <div class="form-row">
+          <ion-item>
+            <ion-select label="Moves each year: which" labelPlacement="floating" formControlName="movesNth">
+              <ion-select-option value="">No, a fixed date</ion-select-option>
+              @for (o of nthOptions; track o.value) {
+                <ion-select-option [value]="o.value">{{ o.label }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Weekday" labelPlacement="floating" formControlName="movesWeekday">
+              <ion-select-option value="">-</ion-select-option>
+              @for (w of weekdayNames; track w; let i = $index) {
+                <ion-select-option [value]="i">{{ w }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        </div>
         <div class="form-row full-width">
           <ion-item>
             <ion-textarea label="Short Description" labelPlacement="floating" formControlName="description" rows="2" auto-grow="true"></ion-textarea>

@@ -8,6 +8,8 @@ import { UserProfileService } from 'src/app/services/user-profile.service';
 import { ActivityService } from 'src/app/services/activity.service';
 import { PassportService } from 'src/app/services/passport.service';
 import { VoiceService } from 'src/app/services/voice.service';
+import { BlogService } from 'src/app/services/blog.service';
+import { NewsService } from 'src/app/services/news.service';
 
 const kea = {
   slug: 'kea', no: 239, commonName: 'Kea', scientificName: 'Nestor notabilis', group: 'Bird', element: 'air', wikidataId: 'Q1',
@@ -20,9 +22,19 @@ describe('BuddyCompanionComponent', () => {
   let router: { url: string; events: Subject<unknown>; navigate: jasmine.Spy };
   let state$: BehaviorSubject<any>;
 
-  function setUp(phone: boolean) {
+  function setUp(phone: boolean, greetedDaysAgo: number | null = null) {
     spyOn(window, 'matchMedia').and.returnValue({ matches: phone } as MediaQueryList);
     localStorage.removeItem('wiof_buddy_minimised');
+    localStorage.removeItem('wiof_buddy_stories_opened');
+    sessionStorage.removeItem('wiof_buddy_welcome');
+    if (greetedDaysAgo === null) {
+      localStorage.removeItem('wiof_buddy_greeted');
+    } else {
+      const d = new Date();
+      d.setDate(d.getDate() - greetedDaysAgo);
+      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('wiof_buddy_greeted', JSON.stringify({ u1: day }));
+    }
     router = { url: '/home', events: new Subject(), navigate: jasmine.createSpy('navigate').and.returnValue(Promise.resolve(true)) };
     state$ = new BehaviorSubject<any>({
       uid: 'u1', available: true, species: kea,
@@ -37,7 +49,12 @@ describe('BuddyCompanionComponent', () => {
         { provide: UserProfileService, useValue: { resolveFirstName: () => 'Ravi' } },
         { provide: ActivityService, useValue: { getActivityCounts: () => of({ qualityReads: 1, videosCompleted: 0, totalActionsCompleted: 0, actionsByElement: {} }) } },
         { provide: PassportService, useValue: { stampDefs: () => of([]), stamps: () => of([]) } },
-        { provide: VoiceService, useValue: { getPublishedItems: () => of([]) } }
+        { provide: VoiceService, useValue: { getPublishedItems: () => of([]) } },
+        { provide: BlogService, useValue: { getBlogSummaries: () => of([
+          { id: 'b1', slug: 'kea-in-the-alps', title: 'The Kea, the cleverest parrot', shortDescription: '', category: 'Air', publishDate: 1 },
+          { id: 'b2', slug: 'solar', title: 'Rooftop solar', shortDescription: '', category: 'Energy', publishDate: 2 }
+        ]) } },
+        { provide: NewsService, useValue: { getLatestNews: () => of([]) } }
       ]
     });
     fixture = TestBed.createComponent(BuddyCompanionComponent);
@@ -45,7 +62,35 @@ describe('BuddyCompanionComponent', () => {
     fixture.detectChanges();
   }
 
-  afterEach(() => localStorage.removeItem('wiof_buddy_minimised'));
+  afterEach(() => {
+    localStorage.removeItem('wiof_buddy_minimised');
+    localStorage.removeItem('wiof_buddy_greeted');
+    localStorage.removeItem('wiof_buddy_stories_opened');
+    sessionStorage.removeItem('wiof_buddy_welcome');
+  });
+
+  it('welcomes the member back by name, with a hop, once a day', fakeAsync(() => {
+    setUp(false, 3);
+    tick();
+    expect(component.lines[0].text).toBe("Welcome back, Ravi! It's been 3 days. I missed you.");
+    expect(component.welcomeBounce).toBeTrue();
+    tick(4000);
+    expect(component.welcomeBounce).toBeFalse();
+    component.ngOnDestroy();
+    discardPeriodicTasks();
+  }));
+
+  it('points to a WIOF story about its kind, once', fakeAsync(() => {
+    setUp(false);
+    tick();
+    const story = component.lines.find((l) => l.storyId === 'blog:b1')!;
+    expect(story.text).toBe('WIOF has a story about my kind: "The Kea, the cleverest parrot". Shall we read it?');
+    component.follow(story);
+    expect(router.navigate).toHaveBeenCalledWith(['/element/air/blog/kea-in-the-alps'], {});
+    expect(JSON.parse(localStorage.getItem('wiof_buddy_stories_opened')!)).toEqual(['blog:b1']);
+    component.ngOnDestroy();
+    discardPeriodicTasks();
+  }));
 
   it('talks about what the member has really done, with somewhere to go', fakeAsync(() => {
     setUp(false);

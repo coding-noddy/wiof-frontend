@@ -121,6 +121,62 @@ export function nextBuddyDay(s: Pick<BuddySpecies, 'days'> | null | undefined, n
   return best;
 }
 
+/** The buddy's special day that falls on this date (the member's local calendar day), if any. */
+export function buddyDayOnDate(s: Pick<BuddySpecies, 'days'> | null | undefined, date: Date): BuddyDay | null {
+  return buddyDaysOf(s).find((d) => d.when.month === date.getMonth() + 1 && buddyDayOfMonth(d.when, date.getFullYear()) === date.getDate()) || null;
+}
+
+/** A WIOF blog post or news story, as the buddy looks for one about its kind. */
+export interface KindStoryCandidate {
+  id: string;
+  kind: 'blog' | 'news';
+  title: string;
+  /** The words searched as well as the title (a blog's short description, a story's text). */
+  text?: string | null;
+  link: string;
+  fragment?: string;
+  /** Milliseconds; the newest match wins. */
+  date: number;
+}
+
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Whether a story is about this species: it names the species in full (or by
+ * its scientific name), as a whole word, plural allowed. "Cheetah" matches
+ * "Project Cheetah"; "Western Honey Bee" does not match a post on "honey
+ * bees" in general, and "Honey Badger" does not match "honey". Better to miss a story
+ * than to send the member to one that isn't about their buddy.
+ */
+export function isAboutKind(s: Pick<BuddySpecies, 'commonName' | 'scientificName'>, story: Pick<KindStoryCandidate, 'title' | 'text'>): boolean {
+  const hay = `${story.title || ''} ${story.text || ''}`;
+  const names = [s.commonName, s.scientificName].filter((n) => n && n.trim().length >= 3);
+  return names.some((n) => new RegExp(`(^|[^\\p{L}])${escapeRe(n.trim()).replace(/\s+/g, '[\\s-]+')}(e?s)?(?!\\p{L})`, 'iu').test(hay));
+}
+
+/** The newest story about the buddy's kind that the member hasn't opened from the buddy yet. */
+export function storyAboutKind(s: Pick<BuddySpecies, 'commonName' | 'scientificName'>, stories: KindStoryCandidate[], opened: ReadonlySet<string> = new Set()): KindStoryCandidate | null {
+  return stories
+    .filter((st) => !opened.has(st.id) && isAboutKind(s, st))
+    .sort((a, b) => b.date - a.date)[0] || null;
+}
+
+/**
+ * The buddy's hello (the first line of the day), like a language-app
+ * mascot: by name, by the time of day, and by how long since it last saw
+ * the member on this device. `gapDays` null: the first time here.
+ */
+export function welcomeLine(firstName: string, commonName: string, gapDays: number | null, hour: number): string {
+  const name = firstName ? `, ${firstName}` : '';
+  const part = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : hour >= 17 && hour < 22 ? 'Good evening' : 'Hello';
+  if (gapDays === null) return `Hi${firstName ? ` ${firstName}` : ''}! I'm your ${commonName}. No one else on WIOF has me.`;
+  if (gapDays <= 0) return `Hello again${name}! Back for more? I like that.`;
+  if (gapDays === 1) return `${part}${name}! Welcome back. I'm so happy to see you.`;
+  if (gapDays < 7) return `Welcome back${name}! It's been ${gapDays} days. I missed you.`;
+  if (gapDays < 30) return `${firstName ? `${firstName}, you're` : "You're"} back! It's been ${gapDays} days, and I missed you a lot.`;
+  return `${firstName ? `${firstName}, you came` : 'You came'} back! It's been ${gapDays} days. I'm still here, and so glad you are too.`;
+}
+
 /** "29 July". */
 export function buddyDayLabel(date: Date): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
@@ -196,6 +252,8 @@ export interface CompanionLine {
   linkLabel?: string;
   /** A nudge about the member's own progress (shown first; on phones it earns the "something new" dot). */
   nudge?: boolean;
+  /** A story about its kind: once followed, the buddy doesn't bring it up again. */
+  storyId?: string;
 }
 
 /** What the member has been doing, as far as the home page already knows. Anything unknown is left out. */
@@ -217,6 +275,10 @@ export interface CompanionContext {
   keeper?: { name: string; target: number; done: number } | null;
   /** The buddy's next special day, when it is today or within a week. */
   buddyDay?: { name: string; inDays: number; date: string; isDefault: boolean } | null;
+  /** Days since the buddy last greeted the member on this device (null: never), and the local hour. */
+  welcome?: { gapDays: number | null; hour: number } | null;
+  /** A WIOF blog or news story about the buddy's kind, not yet opened from the buddy. */
+  kindStory?: { id: string; kind: 'blog' | 'news'; title: string; link: string; fragment?: string } | null;
 }
 
 /** The Passport stamp for actions in the buddy's element (functions/passport-catalogue.js). */
@@ -266,7 +328,9 @@ const anElement = (name: string) => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${nam
 export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'element' | 'iucn' | 'slug'>, ctx: CompanionContext): CompanionLine[] {
   const element = ELEMENT_NAME[s.element];
   const hi = ctx.firstName ? `Hi ${ctx.firstName}!` : 'Hi!';
-  const lines: CompanionLine[] = [{ text: `${hi} I'm your ${s.commonName}. No one else on WIOF has me.` }];
+  const lines: CompanionLine[] = [{
+    text: ctx.welcome ? welcomeLine(ctx.firstName, s.commonName, ctx.welcome.gapDays, ctx.welcome.hour) : `${hi} I'm your ${s.commonName}. No one else on WIOF has me.`
+  }];
   const special = ctx.buddyDay;
   if (special && special.inDays === 0) {
     lines.push({
@@ -304,6 +368,12 @@ export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'e
   }
   if ((ctx.streak || 0) >= 2) {
     lines.push({ text: `${ctx.streak} days in a row on WIOF. I love seeing you here.`, nudge: true });
+  }
+  if (ctx.kindStory) {
+    const st = ctx.kindStory;
+    lines.push(st.kind === 'news'
+      ? { text: `In the news this week, about my kind: "${st.title}"`, link: st.link, fragment: st.fragment, linkLabel: 'See it', nudge: true, storyId: st.id }
+      : { text: `WIOF has a story about my kind: "${st.title}". Shall we read it?`, link: st.link, linkLabel: 'Read it', nudge: true, storyId: st.id });
   }
   if (ctx.newVoice) {
     lines.push({ text: `New on Voice: "${ctx.newVoice.title}"`, link: `/voice/${ctx.newVoice.id}`, linkLabel: ctx.newVoice.type === 'petition' ? 'See the petition' : 'Read it', nudge: true });

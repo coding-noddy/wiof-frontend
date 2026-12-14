@@ -7,6 +7,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.12.0] - 2026-12-14
+
+Hosting only. After the deploy, run `scripts/set-moving-occasions.js` (dry run, then `--apply`) to give the calendar's moving days their rule. Review: `docs/SPECIES_PROPOSAL.md` §13.
+
+### Added
+- **The buddy welcomes you back.** The first time a member opens the home page each day, their buddy hops in and greets them by name and time of day, and says how long it has been ("Welcome back, Ravi! It's been 3 days. I missed you."). Counted per device; a second visit the same day gets "Hello again". No new pop-up: it is the buddy's first line.
+- **Your buddy's stories.** When a WIOF blog post, or a news story from the last month, names the buddy's species (common or scientific name, in full), the buddy points to it: "WIOF has a story about my kind: …". Once opened from the buddy it isn't offered again. Stories that only share a word (a post on honey bees for a Western Honey Bee) are left out on purpose.
+- **Your buddy's day in the Environment Calendar.** The day has a marigold ring and the buddy's face on the month, and "Your Bengal Tiger's special day" in the week ahead and on the picked day, linking to the buddy's page.
+- **Days that move each year.** An occasion can have a rule ("third Saturday of February") in Admin → Calendar; the calendar, Today on WIOF, the day's pop-up and challenge windows work out each year's date. `scripts/set-moving-occasions.js` sets the rule on World Pangolin, Manatee Appreciation, World Otter, Vulture Awareness, International Red Panda, International Lemur and World Numbat Day, using the checked rules in `scripts/data/buddy-days.json`.
+- The home page's "This Week" heading has an id (`#this-week`) so the buddy can take members to the news.
+
 ## [9.11.0] - 2026-12-14
 
 Hosting and Cloud Functions (`recordUserVisit` notes a visit on the buddy's day; the award triggers read it). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp, then `scripts/set-buddy-days.js` (dry run, then `--apply`) to give species their days. Review: `docs/SPECIES_PROPOSAL.md` §12.

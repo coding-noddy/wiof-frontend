@@ -12,6 +12,7 @@
 import type { EngagementMetrics, PassportLadder } from '../services/activity.service';
 import type { UserProfile } from '../services/user-profile.service';
 import { ElementSlug, JOURNEY_ELEMENTS, preferredElements } from './Journey';
+import { occasionDayIn } from './EnvCalendar';
 
 export type StampFamily = 'milestone' | 'travel' | 'streak' | 'challenge';
 export type StampShape = 'circle' | 'triangle' | 'square' | 'pentagon' | 'hexagon' | 'heptagon' | 'octagon' | 'oval' | 'rect' | 'rosette';
@@ -281,9 +282,12 @@ export interface OccasionRef {
   month: number;
   day: string | number;
   occasion: string;
+  moves?: { weekday: number; nth: number } | null;
 }
 
-const occasionDay = (o: Pick<OccasionRef, 'month' | 'day'>) => `${String(o.month + 1).padStart(2, '0')}-${String(o.day).padStart(2, '0')}`;
+/** 'MM-DD' of an occasion in a year (a day that moves each year is worked out for it). */
+const occasionDay = (o: Pick<OccasionRef, 'month' | 'day' | 'moves'>, year: number) =>
+  `${String(o.month + 1).padStart(2, '0')}-${String(occasionDayIn({ ...o, day: String(o.day) }, year) ?? o.day).padStart(2, '0')}`;
 
 /**
  * The calendar occasions a challenge can link to: those falling inside its
@@ -295,12 +299,10 @@ export function occasionsInWindow<T extends OccasionRef>(occasions: T[], start: 
   const from = start.slice(5);
   const to = end.slice(5);
   const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  const y1 = Number(start.slice(0, 4)), y2 = Number(end.slice(0, 4));
   return occasions
-    .filter((o) => {
-      const d = occasionDay(o);
-      return sameYear ? d >= from && d <= to : d >= from || d <= to;
-    })
-    .sort((a, b) => occasionDay(a).localeCompare(occasionDay(b)) || a.occasion.localeCompare(b.occasion));
+    .filter((o) => (sameYear ? occasionDay(o, y1) >= from && occasionDay(o, y1) <= to : occasionDay(o, y1) >= from || occasionDay(o, y2) <= to))
+    .sort((a, b) => occasionDay(a, y1).localeCompare(occasionDay(b, y1)) || a.occasion.localeCompare(b.occasion));
 }
 
 /** The published challenge open today and linked to this calendar occasion, if any (Today on WIOF). */

@@ -14,6 +14,7 @@ import { Months, UI_MESSAGES, ITEMS } from 'src/app/app.constants';
 /** A "Today on WIOF" fact is one or two short sentences. */
 const FACT_MAX = 280;
 
+import { NTH_OPTIONS, WEEKDAYS_LONG, movesRule } from 'src/app/models/EnvCalendar';
 @Component({
     selector: 'app-add-occasion',
     templateUrl: './add-occasion.page.html',
@@ -69,10 +70,15 @@ export class AddOccasionPage implements OnInit {
     });
   }
 
+  readonly nthOptions = NTH_OPTIONS;
+  readonly weekdayNames = WEEKDAYS_LONG;
+
   private initForm() {
     return new FormGroup({
       day: new FormControl('', [Validators.required]),
       month: new FormControl('', [Validators.required]),
+      movesNth: new FormControl(''),
+      movesWeekday: new FormControl(''),
       occasion: new FormControl('', [Validators.required]),
       imageName: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.required]),
@@ -88,6 +94,8 @@ export class AddOccasionPage implements OnInit {
     return new FormGroup({
       day: new FormControl(occasion.day, [Validators.required]),
       month: new FormControl(occasion.month, [Validators.required]),
+      movesNth: new FormControl(movesRule(occasion)?.nth ?? ''),
+      movesWeekday: new FormControl(movesRule(occasion)?.weekday ?? ''),
       occasion: new FormControl(occasion.occasion, [Validators.required]),
       imageName: new FormControl(occasion.imageName, [Validators.required]),
       description: new FormControl(occasion.description, [Validators.required]),
@@ -185,7 +193,9 @@ export class AddOccasionPage implements OnInit {
       addOccasionForm.value.description,
       addOccasionForm.value.showMoreLink
     );
-    const { fact, factSource, factReviewed } = addOccasionForm.value;
+    const { fact, factSource, factReviewed, movesNth, movesWeekday } = addOccasionForm.value;
+    // A day that moves each year (the third Saturday of February), or null for a fixed date.
+    result.moves = movesRule({ moves: { nth: movesNth === '' ? NaN : Number(movesNth), weekday: movesWeekday === '' ? NaN : Number(movesWeekday) } });
     return Object.assign(result, relatedFields(addOccasionForm.value.relatedContent), factFields(fact, factSource, !!factReviewed));
   }
 

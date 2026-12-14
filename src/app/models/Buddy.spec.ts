@@ -1,4 +1,4 @@
-import { buddyDayOfMonth, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
+import { buddyDayOfMonth, buddyDayOnDate, isAboutKind, storyAboutKind, welcomeLine, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
 
 describe('WIOF Buddy wording', () => {
   it('uses the agreed share line', () => {
@@ -122,5 +122,72 @@ describe('WIOF Buddy wording', () => {
     expect(week[1].text).toBe('My special day is in 5 days: International Tiger Day, 29 July. Come and see me then!');
     const wild = companionLines(s, { firstName: '', buddyDay: { name: 'World Wildlife Day', inDays: 0, date: '3 March', isDefault: true } });
     expect(wild[1].text).toContain('a day for every wild animal, me included');
+  });
+
+  it('welcomes the member back by how long it has been', () => {
+    expect(welcomeLine('Asha', 'Cheetah', null, 9)).toBe("Hi Asha! I'm your Cheetah. No one else on WIOF has me.");
+    expect(welcomeLine('Asha', 'Cheetah', 0, 9)).toBe('Hello again, Asha! Back for more? I like that.');
+    expect(welcomeLine('Asha', 'Cheetah', 1, 9)).toBe("Good morning, Asha! Welcome back. I'm so happy to see you.");
+    expect(welcomeLine('Asha', 'Cheetah', 1, 14)).toContain('Good afternoon, Asha!');
+    expect(welcomeLine('Asha', 'Cheetah', 1, 19)).toContain('Good evening, Asha!');
+    expect(welcomeLine('', 'Cheetah', 1, 2)).toBe("Hello! Welcome back. I'm so happy to see you.");
+    expect(welcomeLine('Asha', 'Cheetah', 3, 9)).toBe("Welcome back, Asha! It's been 3 days. I missed you.");
+    expect(welcomeLine('Asha', 'Cheetah', 12, 9)).toBe("Asha, you're back! It's been 12 days, and I missed you a lot.");
+    expect(welcomeLine('', 'Cheetah', 45, 9)).toBe("You came back! It's been 45 days. I'm still here, and so glad you are too.");
+  });
+
+  it('puts the hello first in the companion', () => {
+    const s = { commonName: 'Cheetah', group: 'Mammal', element: 'earth', slug: 'cheetah' } as any;
+    expect(companionLines(s, { firstName: 'Asha', welcome: { gapDays: 3, hour: 9 } })[0].text).toBe("Welcome back, Asha! It's been 3 days. I missed you.");
+    expect(companionLines(s, { firstName: 'Asha' })[0].text).toBe("Hi Asha! I'm your Cheetah. No one else on WIOF has me.");
+  });
+
+  it('finds stories about its own species only', () => {
+    const cheetah = { commonName: 'Cheetah', scientificName: 'Acinonyx jubatus' };
+    expect(isAboutKind(cheetah, { title: 'Project Cheetah at four years: what the evidence shows' })).toBe(true);
+    expect(isAboutKind(cheetah, { title: 'Four cubs born at Kuno', text: 'Four cheetah cubs were born...' })).toBe(true);
+    expect(isAboutKind(cheetah, { title: 'Cheetahs return' })).toBe(true);
+    expect(isAboutKind(cheetah, { title: 'Acinonyx jubatus in Kuno' })).toBe(true);
+    expect(isAboutKind(cheetah, { title: 'Cheetahland tourism' })).toBe(false);
+    const bee = { commonName: 'Western Honey Bee', scientificName: 'Apis mellifera' };
+    expect(isAboutKind(bee, { title: 'Are honey bees actually that significant?' })).toBe(false);
+    expect(isAboutKind(bee, { title: 'The western honey-bee in winter' })).toBe(true);
+    const badger = { commonName: 'Honey Badger', scientificName: 'Mellivora capensis' };
+    expect(isAboutKind(badger, { title: 'Are honey bees actually that significant?' })).toBe(false);
+    const amur = { commonName: 'Siberian (Amur) Tiger', scientificName: 'Panthera tigris altaica' };
+    expect(isAboutKind(amur, { title: 'A Siberian (Amur) Tiger is seen' })).toBe(true);
+    expect(isAboutKind(amur, { title: 'World Tiger Day' })).toBe(false);
+  });
+
+  it('picks the newest story about its kind not yet opened', () => {
+    const cheetah = { commonName: 'Cheetah', scientificName: 'Acinonyx jubatus' };
+    const stories = [
+      { id: 'blog:1', kind: 'blog' as const, title: 'Project Cheetah at four years', link: '/element/earth/blog/x', date: 100 },
+      { id: 'news:2', kind: 'news' as const, title: 'Four cheetah cubs born at Kuno', link: '/home', fragment: 'this-week', date: 200 },
+      { id: 'blog:3', kind: 'blog' as const, title: 'Rooftop solar', link: '/element/energy/blog/y', date: 300 }
+    ];
+    expect(storyAboutKind(cheetah, stories)!.id).toBe('news:2');
+    expect(storyAboutKind(cheetah, stories, new Set(['news:2']))!.id).toBe('blog:1');
+    expect(storyAboutKind(cheetah, stories, new Set(['news:2', 'blog:1']))).toBeNull();
+  });
+
+  it('tells a story line with somewhere to go', () => {
+    const s = { commonName: 'Cheetah', group: 'Mammal', element: 'earth', slug: 'cheetah' } as any;
+    const blog = companionLines(s, { firstName: '', kindStory: { id: 'blog:1', kind: 'blog', title: 'Project Cheetah at four years', link: '/element/earth/blog/x' } });
+    const line = blog.find((l) => l.storyId === 'blog:1')!;
+    expect(line.text).toBe('WIOF has a story about my kind: "Project Cheetah at four years". Shall we read it?');
+    expect(line.link).toBe('/element/earth/blog/x');
+    const news = companionLines(s, { firstName: '', kindStory: { id: 'news:2', kind: 'news', title: 'Four cheetah cubs born at Kuno', link: '/home', fragment: 'this-week' } });
+    expect(news.find((l) => l.storyId === 'news:2')!.fragment).toBe('this-week');
+  });
+
+  it('knows which date is its special day', () => {
+    const tiger = { days: [{ id: 't', name: 'International Tiger Day', when: { month: 7, day: 29 }, founder: '', url: '' }] };
+    expect(buddyDayOnDate(tiger, new Date(2027, 6, 29))!.id).toBe('t');
+    expect(buddyDayOnDate(tiger, new Date(2027, 6, 28))).toBeNull();
+    const pangolin = { days: [{ id: 'p', name: 'World Pangolin Day', when: { month: 2, weekday: 6, nth: 3 }, founder: '', url: '' }] };
+    expect(buddyDayOnDate(pangolin, new Date(2027, 1, 20))!.id).toBe('p');
+    expect(buddyDayOnDate(pangolin, new Date(2027, 1, 19))).toBeNull();
+    expect(buddyDayOnDate({ days: null }, new Date(2027, 2, 3))!.id).toBe('world-wildlife-day');
   });
 });

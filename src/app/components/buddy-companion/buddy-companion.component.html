@@ -1,5 +1,5 @@
 @if (mode === 'buddy' && species) {
-  <aside class="companion" [class.is-min]="minimised" [class.is-tucked]="phone && tucked" aria-label="Your WIOF Buddy">
+  <aside class="companion" [class.is-welcome]="welcomeBounce" [class.is-min]="minimised" [class.is-tucked]="phone && tucked" aria-label="Your WIOF Buddy">
     @if (!minimised && !(phone && tucked) && line; as current) {
       @for (k of [lineKey]; track k) {
         <div class="bubble" aria-live="polite">

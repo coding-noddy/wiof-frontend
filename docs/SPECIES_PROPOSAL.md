@@ -269,3 +269,12 @@ The user's idea: a buddy whose kind has an official day of its own celebrates it
 - The buddy page shows its special day and who started it.
 - **Buddy's Day stamp:** a normal travel stamp, as agreed with the user. Earned by visiting WIOF on the day. The server's `recordUserVisit` records the visit, using the member's own calendar day (`users.buddyDays`), so a visit can't be claimed from the browser. When it is earned, the pop-up says "You were here for your buddy's day."
 
+## 13. Welcome back, stories and the calendar (9.12.0, 2026-12-14)
+
+The user asked for three quick items before launch (2, 3 and 6 of the improvement list), and for the buddy to welcome members back each visit, like a language-app mascot.
+
+- **Welcome back.** The buddy's first line on the first home visit of the day greets by name and time of day and says how long since it last saw the member (kept in localStorage per device, per member). It hops once (none with reduced motion). No extra pop-up: the site already has the subscribe panel, the reveal and the sign-in welcome.
+- **Stories about its kind.** Matching is on the species' full common or scientific name as a whole word, plural allowed; a broader match ("tiger" for a Bengal Tiger) is left out so the buddy never claims a story is about its kind when it isn't. Blogs any age; news from the last 30 days. Opened stories are remembered per device.
+- **Calendar.** The buddy's day is marked on the member's calendar. Envcal occasions can carry `moves: { weekday, nth }`; seven animal days get it from the checked rules in `scripts/data/buddy-days.json`.
+- **Passport.** The identity page's "WIOF Buddy" line and "Use my buddy" photo were checked on staging.
+

@@ -2,10 +2,13 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap, takeUntil } from 'rxjs/operators';
-import { BUDDY_KEEPER_STAMP, BuddySpecies, CompanionContext, CompanionLine, DEFAULT_BUDDY_DAY, buddyDayLabel, buddyMotion, companionLines, daysTogether, nextBuddyDay } from 'src/app/models/Buddy';
+import { BUDDY_KEEPER_STAMP, BuddySpecies, CompanionContext, CompanionLine, DEFAULT_BUDDY_DAY, KindStoryCandidate, buddyDayLabel, buddyMotion, companionLines, daysTogether, nextBuddyDay, storyAboutKind } from 'src/app/models/Buddy';
+import { Blog } from 'src/app/models/Blog';
 import { firstSteps, showFirstSteps } from 'src/app/models/Journey';
 import { voicePublishedDate } from 'src/app/models/VoiceItem';
-import { ActivityService } from 'src/app/services/activity.service';
+import { ActivityService, toCalendarDay } from 'src/app/services/activity.service';
+import { BlogService } from 'src/app/services/blog.service';
+import { NewsService } from 'src/app/services/news.service';
 import { BuddyService, BuddyState } from 'src/app/services/buddy.service';
 import { PassportService } from 'src/app/services/passport.service';
 import { UserProfileService } from 'src/app/services/user-profile.service';
@@ -19,6 +22,30 @@ const TUCK_AFTER_MS = 8000;
 /** A stamp or a Voice item counts as new for two weeks. */
 const NEW_FOR_MS = 14 * 24 * 60 * 60 * 1000;
 const PHONE = '(max-width: 600px)';
+/** localStorage: the day ('YYYY-MM-DD') the buddy last greeted each member on this device. */
+const GREETED_KEY = 'wiof_buddy_greeted';
+/** sessionStorage: this visit's hello, so it stays the same when the member comes back to home. */
+const WELCOME_KEY = 'wiof_buddy_welcome';
+/** localStorage: stories about its kind the member has already opened from the buddy. */
+const STORIES_KEY = 'wiof_buddy_stories_opened';
+/** A news story counts for the buddy for a month; blog posts don't age. */
+const NEWS_FOR_MS = 30 * 24 * 60 * 60 * 1000;
+/** The id of the home page's "This Week" heading, where the news is. */
+export const THIS_WEEK_ID = 'this-week';
+
+const readJson = <T>(store: Storage, key: string, fallback: T): T => {
+  try {
+    return JSON.parse(store.getItem(key) || '') ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+/** Whole days between two 'YYYY-MM-DD' days. */
+const dayGap = (from: string, to: string): number => {
+  const d = (s: string) => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd).getTime(); };
+  return Math.round((d(to) - d(from)) / 86400000);
+};
 
 /**
  * The member's buddy on the home page (docs/SPECIES_PROPOSAL.md §4a, §11): a
@@ -53,6 +80,9 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
 
   readonly motion = buddyMotion;
 
+  /** The first hello of the day: the buddy bounces in. */
+  welcomeBounce = false;
+
   /** Lines already shown this visit (by text), for the phone's "something new" dot. */
   private seen = new Set<string>();
   private destroy$ = new Subject<void>();
@@ -65,8 +95,14 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
     private activity: ActivityService,
     private passport: PassportService,
     private voice: VoiceService,
+    private blogs: BlogService,
+    private news: NewsService,
     private router: Router
   ) {}
+
+  /** WIOF's blog posts and recent news, read once a visit and only for a member with a buddy. */
+  private stories$?: Observable<KindStoryCandidate[]>;
+  private welcomes = new Map<string, { gapDays: number | null; hour: number }>();
 
   ngOnInit(): void {
     const onHome$ = this.router.events.pipe(
@@ -146,7 +182,81 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
   /** The bubble's button. */
   follow(line: CompanionLine): void {
     if (!line.link) return;
+    if (line.storyId) {
+      const opened = readJson<string[]>(localStorage, STORIES_KEY, []);
+      if (!opened.includes(line.storyId)) localStorage.setItem(STORIES_KEY, JSON.stringify([...opened, line.storyId].slice(-200)));
+    }
+    // A section of the home page the buddy is already on: scroll to it.
+    const target = line.link === '/home' && line.fragment ? document.getElementById(line.fragment) : null;
+    if (target) {
+      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      target.focus({ preventScroll: true });
+      return;
+    }
     void this.router.navigate([line.link], line.fragment ? { fragment: line.fragment } : {});
+  }
+
+  /**
+   * The hello for this visit: how many days since the buddy last greeted the
+   * member on this device. Worked out once a visit (sessionStorage), so going
+   * to another page and back keeps the same hello; the bounce plays only the
+   * first time, and not for a second visit the same day.
+   */
+  private welcomeFor(uid: string): { gapDays: number | null; hour: number } {
+    const known = this.welcomes.get(uid);
+    if (known) return known;
+    const today = toCalendarDay(new Date());
+    const hour = new Date().getHours();
+    const visit = readJson<{ uid?: string; day?: string; gapDays?: number | null } | null>(sessionStorage, WELCOME_KEY, null);
+    let gapDays: number | null;
+    if (visit && visit.uid === uid && visit.day === today) {
+      gapDays = visit.gapDays ?? null;
+    } else {
+      const greeted = readJson<Record<string, string>>(localStorage, GREETED_KEY, {});
+      const last = greeted[uid];
+      gapDays = last ? Math.max(0, dayGap(last, today)) : null;
+      localStorage.setItem(GREETED_KEY, JSON.stringify({ ...greeted, [uid]: today }));
+      sessionStorage.setItem(WELCOME_KEY, JSON.stringify({ uid, day: today, gapDays }));
+      this.welcomeBounce = gapDays !== 0;
+      if (this.welcomeBounce) setTimeout(() => (this.welcomeBounce = false), 4000);
+    }
+    const welcome = { gapDays, hour };
+    this.welcomes.set(uid, welcome);
+    return welcome;
+  }
+
+  private stories(): Observable<KindStoryCandidate[]> {
+    if (this.stories$) return this.stories$;
+    const blog$ = this.blogs.getBlogSummaries().pipe(
+      map((list: Blog[]) => list.filter((b) => !b.unpublished && b.slug).map((b): KindStoryCandidate => ({
+        id: `blog:${b.id}`,
+        kind: 'blog',
+        title: b.title,
+        text: b.shortDescription,
+        link: `/element/${String(b.category || 'earth').toLowerCase()}/blog/${b.slug}`,
+        date: Blog.sortDate(b)
+      }))),
+      catchError(() => of([] as KindStoryCandidate[]))
+    );
+    const news$ = this.news.getLatestNews(30).pipe(
+      map((list) => list
+        .map((n): KindStoryCandidate => ({
+          id: `news:${n.newsId}`,
+          kind: 'news',
+          title: n.headline,
+          text: n.content,
+          link: '/home',
+          fragment: THIS_WEEK_ID,
+          date: Number(n.date) < 1e12 ? Number(n.date) * 1000 : Number(n.date)
+        }))
+        .filter((n) => n.date >= Date.now() - NEWS_FOR_MS)),
+      catchError(() => of([] as KindStoryCandidate[]))
+    );
+    return (this.stories$ = combineLatest([news$, blog$]).pipe(
+      map(([n, b]) => [...n, ...b]),
+      shareReplay({ bufferSize: 1, refCount: false })
+    ));
   }
 
   openReveal(): void {
@@ -201,11 +311,19 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
       catchError(() => of(null)),
       startWith(null)
     );
-    return combineLatest([metrics$, stamp$, voice$]).pipe(
-      map(([metrics, { newStamp, keeper }, newVoice]) => {
+    const species = state.species!;
+    const story$ = this.stories().pipe(
+      map((list) => {
+        const st = storyAboutKind(species, list, new Set(readJson<string[]>(localStorage, STORIES_KEY, [])));
+        return st ? { id: st.id, kind: st.kind, title: st.title, link: st.link, fragment: st.fragment } : null;
+      }),
+      startWith(null)
+    );
+    const welcome = this.welcomeFor(state.uid);
+    return combineLatest([metrics$, stamp$, voice$, story$]).pipe(
+      map(([metrics, { newStamp, keeper }, newVoice, kindStory]) => {
         const steps = firstSteps(state.profile, metrics);
         const next = metrics && showFirstSteps(state.profile, steps) ? steps.find((s) => !s.done) : null;
-        const species = state.species!;
         const assignedAt = state.profile?.buddy?.assignedAt;
         const special = nextBuddyDay(species);
         return {
@@ -215,6 +333,8 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
           streak: state.profile?.currentStreak || 0,
           newStamp,
           newVoice,
+          welcome,
+          kindStory,
           daysTogether: daysTogether(assignedAt?.toDate ? assignedAt.toDate() : null),
           // Days with an action in its element, as the stamp counts them (user_metrics.ladder.elementDays).
           keeper: keeper && metrics ? { ...keeper, done: (metrics.ladder?.elementDays || {})[species.element] || 0 } : null,

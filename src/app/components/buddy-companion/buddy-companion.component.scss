@@ -52,6 +52,25 @@
   .portrait.has-news { animation: none; }
 }
 
+// The first hello of the day: the buddy hops in, happy to see the member, with a marigold glow.
+.companion.is-welcome {
+  animation: welcome-hop 1.3s ease-out 700ms 1 both;
+
+  .portrait { box-shadow: 0 0 0 4px var(--wiof-marigold), 0 8px 24px rgba(43, 36, 32, 0.3); }
+}
+
+@keyframes welcome-hop {
+  0%, 100% { transform: translateY(0); }
+  18% { transform: translateY(-16px); }
+  34% { transform: translateY(0); }
+  48% { transform: translateY(-8px); }
+  62% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion.is-welcome { animation: none; }
+}
+
 .bubble-actions {
   display: flex;
   align-items: center;

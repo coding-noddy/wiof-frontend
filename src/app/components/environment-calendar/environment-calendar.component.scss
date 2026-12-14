@@ -213,6 +213,30 @@
   }
 }
 
+// The member's buddy's special day: a marigold ring and the buddy's face in the corner.
+.cell.is-buddy-day {
+  border-color: var(--wiof-marigold);
+  cursor: pointer;
+
+  &:not(.has-events) {
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--wiof-marigold) 18%, var(--wiof-warm-white));
+  }
+
+  .buddy-dot {
+    position: absolute;
+    left: 0.25rem;
+    bottom: 0.25rem;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--wiof-warm-white);
+    object-fit: cover;
+    box-shadow: 0 1px 4px rgba(43, 36, 32, 0.25);
+  }
+}
+
 // Phones: small tiles, so a smaller chip that leaves the picture visible.
 @media (max-width: 599px) {
   .cell {
@@ -226,6 +250,13 @@
 
     .more {
       display: none;
+    }
+
+    .buddy-dot {
+      width: 16px;
+      height: 16px;
+      left: 0.12rem;
+      bottom: 0.12rem;
     }
   }
 }
@@ -364,6 +395,31 @@ button.cell:focus-visible,
   .go {
     flex-shrink: 0;
     color: var(--wiof-ink-muted);
+  }
+}
+
+// "Your Bengal Tiger's special day": a link to the buddy's page, in marigold.
+a.event.buddy-event {
+  margin-bottom: 0.5rem;
+  border-color: var(--wiof-marigold);
+  background: color-mix(in srgb, var(--wiof-marigold) 14%, var(--wiof-warm-white));
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--wiof-marigold-shade-20);
+  }
+
+  .buddy-thumb {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .event-text small {
+    color: var(--wiof-ink);
+  }
+
+  .go {
+    color: var(--wiof-marigold-shade-20);
   }
 }
 
