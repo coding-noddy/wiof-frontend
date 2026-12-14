@@ -149,6 +149,7 @@ export class BadgeMomentComponent implements OnInit, OnDestroy {
     const s = this.current;
     if (!s) return '';
     if (s.id === 'one-family') return 'All five elements. One family.';
+    if (s.id === 'buddy-day') return "You were here for your buddy's day.";
     if (s.family === 'milestone' && ['pentagon', 'hexagon', 'heptagon', 'octagon'].includes(s.shape)) return 'A milestone with many corners: thank you for keeping going.';
     return '';
   }

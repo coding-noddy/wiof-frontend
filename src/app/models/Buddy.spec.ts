@@ -1,4 +1,4 @@
-import { buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine } from './Buddy';
+import { buddyDayOfMonth, buddyMotion, buddyShareText, careIdeas, companionLines, daysTogether, groupNoun, isTogetherMilestone, milestoneLine, nextBuddyDay } from './Buddy';
 
 describe('WIOF Buddy wording', () => {
   it('uses the agreed share line', () => {
@@ -95,5 +95,32 @@ describe('WIOF Buddy wording', () => {
     expect(keeper(2).map((l) => l.text)).toContain("Take a Water action on 1 more day, and we'll earn the Buddy Keeper stamp together.");
     const earned = companionLines(s, { firstName: '', elementActions: 4, keeper: null }).map((l) => l.text);
     expect(earned).toContain("You've done 4 Water actions. Shall we find another?");
+  });
+
+  it('works out special days like the server (fixed dates and weekday rules)', () => {
+    expect(buddyDayOfMonth({ month: 2, weekday: 6, nth: 3 }, 2027)).toBe(20);
+    expect(buddyDayOfMonth({ month: 5, weekday: 3, nth: -1 }, 2026)).toBe(27);
+    expect(buddyDayOfMonth({ month: 9, weekday: 6, nth: 1 }, 2027)).toBe(4);
+    expect(buddyDayOfMonth({ month: 2, day: 30 }, 2027)).toBeNull();
+  });
+
+  it('finds the next special day, its own or World Wildlife Day', () => {
+    const tiger = { days: [{ id: 'international-tiger-day', name: 'International Tiger Day', when: { month: 7, day: 29 }, founder: 'x', url: 'https://x' }] };
+    const soon = nextBuddyDay(tiger, new Date(2027, 6, 24, 15, 0))!;
+    expect(soon.day.id).toBe('international-tiger-day');
+    expect(soon.inDays).toBe(5);
+    expect(nextBuddyDay(tiger, new Date(2027, 6, 29, 23, 0))!.inDays).toBe(0);
+    expect(nextBuddyDay(tiger, new Date(2027, 6, 30))!.date.getFullYear()).toBe(2028);
+    expect(nextBuddyDay({}, new Date(2027, 2, 1))!.day.id).toBe('world-wildlife-day');
+  });
+
+  it('celebrates its special day first, and mentions it in the week before', () => {
+    const s = { commonName: 'Bengal Tiger', group: 'Mammal', element: 'earth', iucn: null, slug: 'bengal-tiger' } as any;
+    const today = companionLines(s, { firstName: 'Asha', buddyDay: { name: 'International Tiger Day', inDays: 0, date: '29 July', isDefault: false } });
+    expect(today[1].text).toBe('Today is International Tiger Day, my special day! Thank you for being here.');
+    const week = companionLines(s, { firstName: 'Asha', buddyDay: { name: 'International Tiger Day', inDays: 5, date: '29 July', isDefault: false } });
+    expect(week[1].text).toBe('My special day is in 5 days: International Tiger Day, 29 July. Come and see me then!');
+    const wild = companionLines(s, { firstName: '', buddyDay: { name: 'World Wildlife Day', inDays: 0, date: '3 March', isDefault: true } });
+    expect(wild[1].text).toContain('a day for every wild animal, me included');
   });
 });

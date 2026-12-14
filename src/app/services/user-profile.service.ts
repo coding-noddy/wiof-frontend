@@ -86,6 +86,8 @@ export interface UserProfile {
   /** WIOF Buddy: set only by the assignBuddy function (firestore.rules keeps members from writing it). */
   /** Set only by the assignBuddy function; element is its species' element (for the Buddy Keeper stamp). */
   buddy?: { slug: string; element?: 'air' | 'water' | 'earth'; assignedAt?: firebase.firestore.Timestamp };
+  /** Visits on the buddy's special day, counted only by recordUserVisit (functions/buddy-days.js). */
+  buddyDays?: { count?: number; last?: string; dayId?: string; firstAt?: firebase.firestore.Timestamp };
   /** Planet Passport identity page: show the member's buddy instead of their own photo. */
   passportPhoto?: 'buddy' | 'own';
 }

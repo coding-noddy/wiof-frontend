@@ -311,6 +311,35 @@ h2 {
   }
 }
 
+// Its special day (proposal §12).
+.special-day {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin: 2.5rem 0 0;
+  padding: 1.2rem 1.4rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--wiof-border);
+  background: var(--wiof-warm-white);
+
+  .special-icon { flex-shrink: 0; font-size: 1.9rem; color: var(--wiof-teal-text); margin-top: 0.15rem; }
+  h2 { margin: 0 0 0.35rem; font-size: 1.25rem; color: var(--wiof-ink); }
+  p { margin: 0 0 0.35rem; line-height: 1.55; color: var(--wiof-ink); }
+  .special-when { font-size: 1.05rem; }
+  .special-soon {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.6rem;
+    border-radius: 999px;
+    background: var(--wiof-marigold);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .special-about { font-size: 0.92rem; }
+  .special-about a { color: var(--wiof-teal-text); font-weight: 600; margin-left: 0.25rem; }
+  .special-stamp { font-size: 0.88rem; color: var(--wiof-teal-text); font-weight: 600; margin-top: 0.5rem; }
+}
+
 .status {
   margin: 2.5rem 0 0;
   padding: 1.3rem 1.4rem;

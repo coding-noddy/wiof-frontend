@@ -24,6 +24,7 @@ const { visitTimezones } = require('./visit-timezone');
 const { auditSnapshot, cleanInput, loadDefinitions, planChange, resetDefinitionsCache } = require('./passport-definitions');
 const { recordChallengeEvent } = require('./passport-challenges');
 const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
+const { buddyDayVisitUpdate } = require('./buddy-days');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -344,6 +345,13 @@ exports.recordUserVisit = functions
         update.daysVisited = admin.firestore.FieldValue.increment(1);
         update.currentStreak = newStreak;
         update.longestStreak = Math.max(profile.longestStreak || 0, newStreak);
+      }
+
+      // WIOF Buddy special day (buddy-days.js): a visit on the buddy's day, once a day, in the member's own day.
+      const buddySlug = profile.buddy && profile.buddy.slug;
+      if (buddySlug && (!profile.buddyDays || profile.buddyDays.last !== today)) {
+        const species = await tx.get(db.collection('buddy_species').doc(String(buddySlug)));
+        Object.assign(update, buddyDayVisitUpdate(profile, species.exists ? species.data() : null, today, admin.firestore.FieldValue) || {});
       }
 
       tx.update(userRef, update);
@@ -957,7 +965,7 @@ exports.passportStampStats = functions
       const profiles = new Map(usersSnap.docs.map((u) => [u.id, u.data()]));
       wouldEarn = metricsSnap.docs.filter((m) => {
         const p = profiles.get(m.id) || {};
-        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [], hasBuddy: !!(p.buddy && p.buddy.slug), buddyElement: (p.buddy && p.buddy.element) || null } }) >= clean.rule.target;
+        return progressFor(clean.rule, { metrics: m.data(), profile: { longestStreak: p.longestStreak || 0, preferredElements: p.preferredElements || [], hasBuddy: !!(p.buddy && p.buddy.slug), buddyElement: (p.buddy && p.buddy.element) || null, buddyDaysVisited: (p.buddyDays && p.buddyDays.count) || 0 } }) >= clean.rule.target;
       }).length;
     }
     return { earned, wouldEarn };

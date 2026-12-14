@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap, takeUntil } from 'rxjs/operators';
-import { BUDDY_KEEPER_STAMP, BuddySpecies, CompanionContext, CompanionLine, buddyMotion, companionLines, daysTogether } from 'src/app/models/Buddy';
+import { BUDDY_KEEPER_STAMP, BuddySpecies, CompanionContext, CompanionLine, DEFAULT_BUDDY_DAY, buddyDayLabel, buddyMotion, companionLines, daysTogether, nextBuddyDay } from 'src/app/models/Buddy';
 import { firstSteps, showFirstSteps } from 'src/app/models/Journey';
 import { voicePublishedDate } from 'src/app/models/VoiceItem';
 import { ActivityService } from 'src/app/services/activity.service';
@@ -207,6 +207,7 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
         const next = metrics && showFirstSteps(state.profile, steps) ? steps.find((s) => !s.done) : null;
         const species = state.species!;
         const assignedAt = state.profile?.buddy?.assignedAt;
+        const special = nextBuddyDay(species);
         return {
           firstName,
           nextStep: next ? { title: next.title, link: next.link, fragment: next.fragment } : null,
@@ -216,7 +217,11 @@ export class BuddyCompanionComponent implements OnInit, OnDestroy {
           newVoice,
           daysTogether: daysTogether(assignedAt?.toDate ? assignedAt.toDate() : null),
           // Days with an action in its element, as the stamp counts them (user_metrics.ladder.elementDays).
-          keeper: keeper && metrics ? { ...keeper, done: (metrics.ladder?.elementDays || {})[species.element] || 0 } : null
+          keeper: keeper && metrics ? { ...keeper, done: (metrics.ladder?.elementDays || {})[species.element] || 0 } : null,
+          // Its special day, today or within a week (docs/SPECIES_PROPOSAL.md §12).
+          buddyDay: special && special.inDays <= 7
+            ? { name: special.day.name, inDays: special.inDays, date: buddyDayLabel(special.date), isDefault: special.day.id === DEFAULT_BUDDY_DAY.id }
+            : null
         };
       }),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),

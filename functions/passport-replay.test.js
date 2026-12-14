@@ -61,6 +61,11 @@ describe('replayEarnedDates', () => {
     assert.equal((await replayEarnedDates([], {}, {}, getBlog)).has('wiof-buddy'), false);
   });
 
+  it("dates Buddy's Day at the first visit on the buddy's day", async () => {
+    const profile = { buddy: { slug: 'kea', assignedAt: at('2027-01-01T05:00:00Z') }, buddyDays: { count: 1, firstAt: at('2027-03-03T09:00:00Z') } };
+    assert.equal((await replayEarnedDates([], profile, {}, getBlog)).get('buddy-day').earnedAtMs, ms('2027-03-03T09:00:00Z'));
+  });
+
   it('dates Buddy Keeper at the third day in its element, never before the reveal', async () => {
     const done = (id, iso) => ev('action_completed', iso, { contentId: id, elementIds: ['water'] });
     const events = [done('a', '2026-10-01T06:00:00Z'), done('b', '2026-10-02T06:00:00Z'), done('c', '2026-10-03T06:00:00Z')];

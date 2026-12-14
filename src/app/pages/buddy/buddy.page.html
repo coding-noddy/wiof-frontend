@@ -136,6 +136,32 @@
           </section>
         }
 
+        @if (view.special; as special) {
+          <section class="special-day" aria-labelledby="special-title">
+            <ion-icon class="special-icon" aria-hidden="true" name="calendar-outline"></ion-icon>
+            <div>
+              <h2 id="special-title">{{ view.mine ? "Your buddy's special day" : 'Its special day' }}</h2>
+              <p class="special-when">
+                <strong>{{ special.day.name }}</strong> · {{ special.date }}
+                @if (special.inDays === 0) { <span class="special-soon">Today!</span> }
+                @else if (special.inDays === 1) { <span class="special-soon">Tomorrow</span> }
+                @else if (special.inDays <= 7) { <span class="special-soon">In {{ special.inDays }} days</span> }
+              </p>
+              <p class="special-about">
+                @if (special.isDefault) {
+                  {{ special.day.name }} is {{ special.day.note }}. Its kind has no day of its own yet, so it celebrates this one.
+                } @else {
+                  A day for its kind, started by {{ special.day.founder }}.
+                }
+                <a [href]="special.day.url" target="_blank" rel="noopener">About the day</a>
+              </p>
+              @if (view.mine) {
+                <p class="special-stamp">Visit WIOF that day to earn the Buddy's Day stamp in your Planet Passport.</p>
+              }
+            </div>
+          </section>
+        }
+
         @if (view.species.iucn && iucnInfo[view.species.iucn.code]) {
           <section class="status tone-{{ iucnInfo[view.species.iucn.code].tone }}" aria-labelledby="status-title">
             <h2 id="status-title">How its kind is doing</h2>

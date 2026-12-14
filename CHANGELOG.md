@@ -7,6 +7,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.11.0] - 2026-12-14
+
+Hosting and Cloud Functions (`recordUserVisit` notes a visit on the buddy's day; the award triggers read it). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp, then `scripts/set-buddy-days.js` (dry run, then `--apply`) to give species their days. Review: `docs/SPECIES_PROPOSAL.md` §12.
+
+### Added
+- **Buddy special days:** 84 species have an official day of their own, for example International Tiger Day, World Pangolin Day, International Vulture Awareness Day and World Turtle Day. That makes 25 days, each from the Environment Calendar and each started by the UN, a treaty body or a named conservation group. Species were linked by hand. Every other buddy celebrates World Wildlife Day (3 March). Days that move each year, such as the third Saturday of February, are worked out per year.
+- The buddy opens with "Today is World Turtle Day, my special day!" on the day, and mentions it in the week before. The buddy page shows its special day, who started it and a link to their page.
+- **Buddy's Day stamp (Planet Passport):** a normal travel stamp (catalogue 9, rule `buddy_day_visit`) for visiting WIOF on your buddy's special day. The server records the visit in the member's own calendar day (`users.buddyDays`), so it can't be claimed from the browser. When it is earned, the pop-up says "You were here for your buddy's day."
+
 ## [9.10.0] - 2026-12-14
 
 Hosting and Cloud Functions (the reveal saves the buddy's element; the award triggers read it). Needs `-Backend`, then `scripts/sync-passport-catalogue.js` (dry run, then `--apply`) for the new stamp, then `scripts/backfill-passport.js` (dry run, then `--apply`) for members who have already earned it. Review: `docs/SPECIES_PROPOSAL.md` §11 B1, B3, B5.

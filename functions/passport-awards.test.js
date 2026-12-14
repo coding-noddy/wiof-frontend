@@ -117,6 +117,11 @@ describe('awardStamps', () => {
     assert.ok(!(await awardStamps(other, 'cy', { FieldValue })).awarded.includes('buddy-keeper'));
   });
 
+  it("awards Buddy's Day from the visit recordUserVisit counted", async () => {
+    const db = fakeDb({ user_metrics: { alice: {} }, users: { alice: { buddy: { slug: 'kea', element: 'air' }, buddyDays: { count: 1, last: '2027-03-03' } } } });
+    assert.ok((await awardStamps(db, 'alice', { FieldValue })).awarded.includes('buddy-day'));
+  });
+
   it('does nothing without a uid or with no data', async () => {
     assert.deepEqual(await awardStamps(fakeDb(), '', { FieldValue }), { awarded: [], issued: false });
     assert.deepEqual(await awardStamps(fakeDb(), 'nobody', { FieldValue }), { awarded: [], issued: false });
@@ -137,6 +142,8 @@ describe('which writes are evaluated', () => {
   it('evaluates a profile write only when the streak or chosen elements change', () => {
     assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3, lastLogin: 1 }, { longestStreak: 3, lastLogin: 2 }), false);
     assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3 }, { longestStreak: 4 }), true);
+    // A visit on the buddy's day.
+    assert.equal(shouldEvaluateProfileWrite({ buddy: { slug: 'kea' } }, { buddy: { slug: 'kea' }, buddyDays: { count: 1 } }), true);
     assert.equal(shouldEvaluateProfileWrite({ preferredElements: [] }, { preferredElements: ['air'] }), true);
     assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3 }, null), false);
     assert.equal(shouldEvaluateProfileWrite({ longestStreak: 3 }, { longestStreak: 3, buddy: { slug: 'kea' } }), true);

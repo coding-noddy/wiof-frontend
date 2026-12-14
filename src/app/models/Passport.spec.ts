@@ -92,6 +92,13 @@ describe('Planet Passport stamps (v1)', () => {
     expect(earnedWhen({ rule })).toBe("Take an action in your buddy's element on 3 different days");
   });
 
+  it("shows Buddy's Day once the server counted a visit on the buddy's day", () => {
+    const rule = { type: 'buddy_day_visit', target: 1 } as StampDef['rule'];
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' }, buddyDays: { count: 1 } } })).toBe(1);
+    expect(progressFor(rule, { metrics: null, profile: { longestStreak: 0, preferredElements: [], buddy: { slug: 'kea' } } })).toBe(0);
+    expect(earnedWhen({ rule })).toBe("Visit WIOF on your buddy's special day");
+  });
+
   it('counts the five first steps, with chosen elements cleaned up', () => {
     const m = metrics({ qualityReads: 1, videosCompleted: 1, lastEqScore: 0, totalActionsCompleted: 1 });
     expect(firstStepsDone({ metrics: m, profile: { preferredElements: ['Water'], longestStreak: 0 } as any })).toBe(5);

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, combineLatest, of } from 'rxjs';
 import { catchError, map, shareReplay, switchMap, take, tap } from 'rxjs/operators';
-import { BuddySpecies, ELEMENT_NAME, IUCN_INFO, buddyMotion, buddyShareText, careIdeas, daysTogether, groupNoun, storyParagraphs } from 'src/app/models/Buddy';
+import { BuddyDay, BuddySpecies, DEFAULT_BUDDY_DAY, ELEMENT_NAME, IUCN_INFO, buddyMotion, buddyShareText, careIdeas, daysTogether, groupNoun, nextBuddyDay, storyParagraphs } from 'src/app/models/Buddy';
 import { AnalyticsService } from 'src/app/services/analytics.service';
 import { AuthService } from 'src/app/services/auth.service';
 import { BuddyService, BuddyState } from 'src/app/services/buddy.service';
@@ -24,6 +24,8 @@ interface BuddyView {
   available: boolean;
   /** For its member: "since 14 December 2026", and whole days together. */
   since: { date: string; days: number } | null;
+  /** Its next special day (docs/SPECIES_PROPOSAL.md §12). */
+  special: { day: BuddyDay; date: string; inDays: number; isDefault: boolean } | null;
 }
 
 /**
@@ -92,7 +94,11 @@ export class BuddyPage implements OnInit {
     const at = mine ? state?.profile?.buddy?.assignedAt?.toDate?.() : null;
     const days = at ? daysTogether(at) : undefined;
     const since = at && days !== undefined ? { date: at.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), days } : null;
-    return { species, mine, visitor, ownSlug, available: !!state?.available, since };
+    const next = nextBuddyDay(species);
+    const special = next
+      ? { day: next.day, date: next.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), inDays: next.inDays, isDefault: next.day.id === DEFAULT_BUDDY_DAY.id }
+      : null;
+    return { species, mine, visitor, ownSlug, available: !!state?.available, since, special };
   }
 
   /** "As of 4 January 2023", from the Wikidata reference date. */

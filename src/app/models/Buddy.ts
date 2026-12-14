@@ -27,6 +27,8 @@ export interface BuddySpecies {
   wikipediaUrl?: string | null;
   /** The opening of its English Wikipedia article (CC BY-SA 4.0), saved at import and shown with credit. */
   story?: BuddyStory | null;
+  /** Its own special days (scripts/data/buddy-days.json); without any it celebrates World Wildlife Day. */
+  days?: BuddyDay[] | null;
   photo: {
     card: string;
     og: string;
@@ -50,6 +52,78 @@ export interface BuddyStory {
   licenceUrl: string;
   /** YYYY-MM-DD, when it was read from Wikipedia. */
   retrieved: string;
+}
+
+/**
+ * A special day for a buddy's kind (docs/SPECIES_PROPOSAL.md §12), started by the
+ * UN, a treaty body or a named conservation group. `when` is a fixed date
+ * (month 1-12) or a weekday rule (weekday 0 Sunday … 6 Saturday; nth 1 first, -1 last).
+ * Mirrors functions/buddy-days.js.
+ */
+export interface BuddyDay {
+  id: string;
+  name: string;
+  when: { month: number; day?: number; weekday?: number; nth?: number };
+  founder: string;
+  url: string;
+  /** Only the default day: what it is for. */
+  note?: string;
+}
+
+export const DEFAULT_BUDDY_DAY: BuddyDay = {
+  id: 'world-wildlife-day',
+  name: 'World Wildlife Day',
+  when: { month: 3, day: 3 },
+  founder: 'the UN General Assembly (2013)',
+  url: 'https://www.un.org/en/observances/world-wildlife-day',
+  note: 'a UN day for all wild animals and plants'
+};
+
+/** The day of the month a rule falls on in a year, or null (functions/buddy-days.js buddyDayDate). */
+export function buddyDayOfMonth(when: BuddyDay['when'], year: number): number | null {
+  const m = when?.month;
+  if (!Number.isInteger(m) || m < 1 || m > 12) return null;
+  const daysIn = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  if (Number.isInteger(when.day)) return when.day! >= 1 && when.day! <= daysIn ? when.day! : null;
+  const wd = when.weekday, nth = when.nth;
+  if (!Number.isInteger(wd) || wd! < 0 || wd! > 6 || !Number.isInteger(nth) || nth === 0) return null;
+  if (nth! > 0) {
+    const first = new Date(Date.UTC(year, m - 1, 1)).getUTCDay();
+    const day = 1 + ((wd! - first + 7) % 7) + (nth! - 1) * 7;
+    return day <= daysIn ? day : null;
+  }
+  const lastDow = new Date(Date.UTC(year, m - 1, daysIn)).getUTCDay();
+  const day = daysIn - ((lastDow - wd! + 7) % 7) + (nth! + 1) * 7;
+  return day >= 1 ? day : null;
+}
+
+/** A species' days: its own, or World Wildlife Day. */
+export function buddyDaysOf(s: Pick<BuddySpecies, 'days'> | null | undefined): BuddyDay[] {
+  const own = (s?.days || []).filter((d) => d && d.id && d.when);
+  return own.length ? own : [DEFAULT_BUDDY_DAY];
+}
+
+/** The buddy's next special day from today (today counts), in the member's own time. */
+export function nextBuddyDay(s: Pick<BuddySpecies, 'days'> | null | undefined, now: Date = new Date()): { day: BuddyDay; date: Date; inDays: number } | null {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let best: { day: BuddyDay; date: Date; inDays: number } | null = null;
+  for (const day of buddyDaysOf(s)) {
+    for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+      const dom = buddyDayOfMonth(day.when, year);
+      if (!dom) continue;
+      const date = new Date(year, day.when.month - 1, dom);
+      const inDays = Math.round((date.getTime() - today.getTime()) / 86400000);
+      if (inDays < 0) continue;
+      if (!best || inDays < best.inDays) best = { day, date, inDays };
+      break;
+    }
+  }
+  return best;
+}
+
+/** "29 July". */
+export function buddyDayLabel(date: Date): string {
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 }
 
 /** A story's paragraphs, for the page. */
@@ -141,6 +215,8 @@ export interface CompanionContext {
   daysTogether?: number;
   /** The Buddy Keeper stamp while it is not yet earned: its name, its target and the days done so far. */
   keeper?: { name: string; target: number; done: number } | null;
+  /** The buddy's next special day, when it is today or within a week. */
+  buddyDay?: { name: string; inDays: number; date: string; isDefault: boolean } | null;
 }
 
 /** The Passport stamp for actions in the buddy's element (functions/passport-catalogue.js). */
@@ -191,6 +267,18 @@ export function companionLines(s: Pick<BuddySpecies, 'commonName' | 'group' | 'e
   const element = ELEMENT_NAME[s.element];
   const hi = ctx.firstName ? `Hi ${ctx.firstName}!` : 'Hi!';
   const lines: CompanionLine[] = [{ text: `${hi} I'm your ${s.commonName}. No one else on WIOF has me.` }];
+  const special = ctx.buddyDay;
+  if (special && special.inDays === 0) {
+    lines.push({
+      text: special.isDefault
+        ? `Today is ${special.name}, a day for every wild animal, me included! Thank you for being here.`
+        : `Today is ${special.name}, my special day! Thank you for being here.`,
+      link: `/buddy/${s.slug}`, linkLabel: 'My page', nudge: true
+    });
+  } else if (special && special.inDays > 0 && special.inDays <= 7) {
+    const when = special.inDays === 1 ? 'tomorrow' : `in ${special.inDays} days`;
+    lines.push({ text: `My special day is ${when}: ${special.name}, ${special.date}. Come and see me then!`, link: `/buddy/${s.slug}`, linkLabel: 'My page', nudge: true });
+  }
   const days = ctx.daysTogether;
   if (typeof days === 'number' && isTogetherMilestone(days)) {
     lines.push({ text: milestoneLine(days), link: `/buddy/${s.slug}`, linkLabel: 'My page', nudge: true });

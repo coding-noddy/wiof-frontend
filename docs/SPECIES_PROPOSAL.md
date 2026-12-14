@@ -245,3 +245,27 @@ The app-store app, collecting more than one species, trading or choosing species
 
 - A buddy that gets sad, sick or "dies" when the member stays away: it guilt-trips, and it implies our app affects a real animal.
 - Leaderboards or rare-species bragging: against §10, and members can't choose their species.
+
+## 12. Buddy special days (2026-12-14)
+
+The user's idea: a buddy whose kind has an official day of its own celebrates it. Agreed with the user on 2026-12-14; built as 9.11.0.
+
+**Which days.**
+- Only days that are in WIOF's Environment Calendar and were started by the UN, a treaty body or a named conservation group. Each day names its founder and links to their page.
+- 25 days, linked by hand to 84 species: `scripts/data/buddy-days.json`, which also lists the sources checked.
+- Left out:
+  - pet days (International Cat Day, International Dog Day);
+  - a protest day (Japan Dolphin Day);
+  - days with no known founder (World Penguin Day, World Snake Day, World Hippo Day, Monkey Day, Zebra Day, the Wolf and Jellyfish days);
+  - US national days (Save the Eagles Day, National Panda Day).
+- No species gets a day by name alone. These are excluded: the Bee-eater, Tiger Salamander, Tiger Shark, Lion-tailed Macaque, Golden Lion Tamarin, Rhinoceros Hornbill, Sloth Bear, the sea dolphins and the Bonobo.
+
+**Every buddy has a day.** Species without one celebrate World Wildlife Day (3 March, UN).
+
+**Dates.** Days on a weekday rule are worked out each year: World Pangolin Day, World Otter Day, Manatee Appreciation Day, Vulture Awareness Day, Red Panda Day, World Lemur Day and World Numbat Day. The Environment Calendar keeps one fixed date for these and may need updating each year; for example, it has World Pangolin Day on 19 February, but in 2027 it is 20 February.
+
+**What the member sees.**
+- The buddy opens with "Today is … , my special day!", and says "My special day is in N days" in the week before.
+- The buddy page shows its special day and who started it.
+- **Buddy's Day stamp:** a normal travel stamp, as agreed with the user. Earned by visiting WIOF on the day. The server's `recordUserVisit` records the visit, using the member's own calendar day (`users.buddyDays`), so a visit can't be claimed from the browser. When it is earned, the pop-up says "You were here for your buddy's day."
+

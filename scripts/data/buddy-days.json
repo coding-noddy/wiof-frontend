@@ -1,0 +1,197 @@
+{
+  "_about": "WIOF Buddy special days (docs/SPECIES_PROPOSAL.md §12). Each day was started by the UN, a treaty body or a named conservation group, and is in WIOF's Environment Calendar. Species were linked by hand (2026-12-14): a name match alone is not enough (no Bee-eater on World Bee Day, no Sloth Bear on Sloth Day). 'when' is a fixed date {month, day} (month 1-12), or a weekday rule {month, weekday (0 Sunday … 6 Saturday), nth (1 = first, -1 = last)}. Buddies not listed celebrate the default day. Load with scripts/set-buddy-days.js.",
+  "default": {
+    "id": "world-wildlife-day",
+    "name": "World Wildlife Day",
+    "when": { "month": 3, "day": 3 },
+    "founder": "the UN General Assembly (2013)",
+    "url": "https://www.un.org/en/observances/world-wildlife-day",
+    "note": "a UN day for all wild animals and plants"
+  },
+  "days": [
+    {
+      "id": "world-pangolin-day", "name": "World Pangolin Day",
+      "when": { "month": 2, "weekday": 6, "nth": 3 },
+      "founder": "pangolin conservationists at pangolins.org (2012)",
+      "url": "https://pangolins.org/2012/01/18/world-pangolin-day-is-february-18-worldpangolinday",
+      "sources": ["https://pangolins.org/2012/01/18/world-pangolin-day-is-february-18-worldpangolinday", "https://nationaldaycalendar.com/world-pangolin-day-third-saturday-in-february/"],
+      "species": ["indian-pangolin", "chinese-pangolin", "sunda-pangolin", "ground-pangolin"]
+    },
+    {
+      "id": "international-polar-bear-day", "name": "International Polar Bear Day",
+      "when": { "month": 2, "day": 27 },
+      "founder": "Polar Bears International",
+      "url": "https://polarbearsinternational.org/act-now/awareness-events/international-polar-bear-day/",
+      "species": ["polar-bear"]
+    },
+    {
+      "id": "world-sparrow-day", "name": "World Sparrow Day",
+      "when": { "month": 3, "day": 20 },
+      "founder": "Nature Forever Society, India (2010)",
+      "url": "https://www.worldsparrowday.org/",
+      "species": ["house-sparrow"]
+    },
+    {
+      "id": "manatee-appreciation-day", "name": "Manatee Appreciation Day",
+      "when": { "month": 3, "weekday": 3, "nth": -1 },
+      "founder": "Save the Manatee Club",
+      "url": "https://savethemanatee.org/",
+      "sources": ["https://savethemanatee.org/celebrate-manatee-appreciation-day-on-march-29/", "https://www.endangered.org/2026/03/25/"],
+      "species": ["west-indian-manatee", "amazonian-manatee"]
+    },
+    {
+      "id": "bat-appreciation-day", "name": "International Bat Appreciation Day",
+      "when": { "month": 4, "day": 17 },
+      "founder": "Bat Conservation International",
+      "url": "https://www.batcon.org/",
+      "sources": ["https://iucn.org/node/43667", "https://nationaldaycalendar.com/international-bat-appreciation-day-april-17/"],
+      "species": ["indian-flying-fox", "straw-coloured-fruit-bat", "mexican-free-tailed-bat", "lesser-long-nosed-bat", "kittis-hog-nosed-bat"]
+    },
+    {
+      "id": "world-bee-day", "name": "World Bee Day",
+      "when": { "month": 5, "day": 20 },
+      "founder": "the UN General Assembly (2017)",
+      "url": "https://www.un.org/en/observances/bee-day",
+      "species": ["western-honey-bee", "asiatic-honey-bee", "giant-honey-bee", "indian-stingless-bee", "buff-tailed-bumblebee", "rusty-patched-bumblebee"]
+    },
+    {
+      "id": "world-turtle-day", "name": "World Turtle Day",
+      "when": { "month": 5, "day": 23 },
+      "founder": "American Tortoise Rescue (2000)",
+      "url": "https://www.worldturtleday.org/",
+      "species": ["green-sea-turtle", "olive-ridley-turtle", "leatherback-turtle", "hawksbill-turtle", "loggerhead-turtle", "kemps-ridley-turtle", "flatback-turtle", "galapagos-giant-tortoise", "aldabra-giant-tortoise", "indian-star-tortoise", "red-crowned-roofed-turtle", "northern-river-terrapin", "gopher-tortoise", "desert-tortoise", "indian-narrow-headed-softshell-turtle", "radiated-tortoise", "arrau-turtle"]
+    },
+    {
+      "id": "world-otter-day", "name": "World Otter Day",
+      "when": { "month": 5, "weekday": 3, "nth": -1 },
+      "founder": "the International Otter Survival Fund",
+      "url": "https://www.otter.org/world-otter-day",
+      "sources": ["https://otter.org/world-otter-day", "https://www.otterspecialistgroup.org/world-otter-day"],
+      "species": ["sea-otter", "eurasian-otter", "smooth-coated-otter", "giant-otter"]
+    },
+    {
+      "id": "world-albatross-day", "name": "World Albatross Day",
+      "when": { "month": 6, "day": 19 },
+      "founder": "ACAP, the Agreement on the Conservation of Albatrosses and Petrels (2020)",
+      "url": "https://www.acap.aq/",
+      "species": ["wandering-albatross", "laysan-albatross"]
+    },
+    {
+      "id": "world-chimpanzee-day", "name": "World Chimpanzee Day",
+      "when": { "month": 7, "day": 14 },
+      "founder": "the Jane Goodall Institute and partners (2018), on the day Jane Goodall reached Gombe in 1960",
+      "url": "https://www.worldchimpanzeeday.org/",
+      "species": ["chimpanzee"]
+    },
+    {
+      "id": "international-tiger-day", "name": "International Tiger Day",
+      "when": { "month": 7, "day": 29 },
+      "founder": "the 13 tiger range countries at the St Petersburg Tiger Summit (2010)",
+      "url": "https://www.worldwildlife.org/pages/international-tiger-day",
+      "species": ["bengal-tiger", "siberian-amur-tiger", "sumatran-tiger"]
+    },
+    {
+      "id": "international-clouded-leopard-day", "name": "International Clouded Leopard Day",
+      "when": { "month": 8, "day": 4 },
+      "founder": "The Aspinall Foundation (2018)",
+      "url": "https://www.aspinallfoundation.org/",
+      "sources": ["https://en.vikaspedia.in/viewcontent/energy/environment/important-days/international-clouded-leopard-day?lgn=en", "https://www.worldanimalprotection.org/our-campaigns/sentience/animal-awareness-days/international-clouded-leopard-day/"],
+      "species": ["clouded-leopard", "sunda-clouded-leopard"]
+    },
+    {
+      "id": "world-lion-day", "name": "World Lion Day",
+      "when": { "month": 8, "day": 10 },
+      "founder": "Big Cat Rescue (2013)",
+      "url": "https://worldlionday.com/",
+      "species": ["african-lion", "asiatic-lion"]
+    },
+    {
+      "id": "world-elephant-day", "name": "World Elephant Day",
+      "when": { "month": 8, "day": 12 },
+      "founder": "Patricia Sims and the Elephant Reintroduction Foundation of Thailand (2012)",
+      "url": "https://worldelephantday.org/",
+      "species": ["african-elephant", "asian-elephant", "african-forest-elephant"]
+    },
+    {
+      "id": "international-vulture-awareness-day", "name": "International Vulture Awareness Day",
+      "when": { "month": 9, "weekday": 6, "nth": 1 },
+      "founder": "the Endangered Wildlife Trust (South Africa) and the Hawk Conservancy Trust (UK) (2009)",
+      "url": "https://www.hawk-conservancy.org/ivad/",
+      "sources": ["https://www.hawk-conservancy.org/ivad/", "https://raptors.cms.int/es/node/8603"],
+      "species": ["white-rumped-vulture", "indian-vulture", "slender-billed-vulture", "red-headed-vulture", "egyptian-vulture", "bearded-vulture-lammergeier", "cinereous-vulture", "eurasian-griffon-vulture", "california-condor", "andean-condor", "king-vulture"]
+    },
+    {
+      "id": "international-red-panda-day", "name": "International Red Panda Day",
+      "when": { "month": 9, "weekday": 6, "nth": 3 },
+      "founder": "Red Panda Network (2010)",
+      "url": "https://www.redpandanetwork.org/International-Red-Panda-Day",
+      "species": ["red-panda"]
+    },
+    {
+      "id": "world-rhino-day", "name": "World Rhino Day",
+      "when": { "month": 9, "day": 22 },
+      "founder": "WWF South Africa (2010)",
+      "url": "https://www.worldrhinoday.org/",
+      "species": ["black-rhinoceros", "white-rhinoceros", "indian-one-horned-rhinoceros", "javan-rhinoceros", "sumatran-rhinoceros"]
+    },
+    {
+      "id": "world-gorilla-day", "name": "World Gorilla Day",
+      "when": { "month": 9, "day": 24 },
+      "founder": "the Dian Fossey Gorilla Fund and partners (2017)",
+      "url": "https://gorillafund.org/",
+      "species": ["mountain-gorilla", "western-lowland-gorilla"]
+    },
+    {
+      "id": "international-sloth-day", "name": "International Sloth Day",
+      "when": { "month": 10, "day": 20 },
+      "founder": "the AIUNAU Foundation, Colombia (2010)",
+      "url": "https://www.timeanddate.com/holidays/fun/international-sloth-day",
+      "sources": ["https://www.timeanddate.com/holidays/fun/international-sloth-day", "https://www.upi.com/Odd_News/2022/10/20/International-Sloth-Day-promotes-slow-moving-animal-conservation/1091666276580/"],
+      "species": ["brown-throated-three-toed-sloth"]
+    },
+    {
+      "id": "international-snow-leopard-day", "name": "International Snow Leopard Day",
+      "when": { "month": 10, "day": 23 },
+      "founder": "the 12 snow leopard range countries, Bishkek Declaration (2013)",
+      "url": "https://globalsnowleopard.org/",
+      "species": ["snow-leopard"]
+    },
+    {
+      "id": "freshwater-dolphin-day", "name": "International Freshwater Dolphin Day",
+      "when": { "month": 10, "day": 24 },
+      "founder": "WWF and the IUCN cetacean specialists (2009)",
+      "url": "https://updates.panda.org/river-dolphins-in-crisis-but-declaration-offers-hope",
+      "sources": ["https://www.tbsnews.net/node/319996", "https://www.worldwildlife.org/stories/countries-aim-to-halt-global-decline-in-river-dolphins-and-enhance-the-health-of-their-great-rivers"],
+      "species": ["ganges-river-dolphin", "indus-river-dolphin", "irrawaddy-dolphin", "amazon-river-dolphin-boto"]
+    },
+    {
+      "id": "world-lemur-day", "name": "World Lemur Day",
+      "when": { "month": 10, "weekday": 5, "nth": -1 },
+      "founder": "the Lemur Conservation Network",
+      "url": "https://www.lemurconservationnetwork.org/world-lemur-day/",
+      "species": ["ring-tailed-lemur", "indri", "aye-aye"]
+    },
+    {
+      "id": "world-numbat-day", "name": "World Numbat Day",
+      "when": { "month": 11, "weekday": 6, "nth": 1 },
+      "founder": "Project Numbat (2015)",
+      "url": "https://www.numbat.org.au/",
+      "sources": ["https://www.numbat.org.au/news/2015/10/15/celebrate-world-numbat-day-on-saturday-7-november", "https://www.numbat.org.au/news/2024/10/5/world-numbat-day-2-nov-event-details"],
+      "species": ["numbat"]
+    },
+    {
+      "id": "international-jaguar-day", "name": "International Jaguar Day",
+      "when": { "month": 11, "day": 29 },
+      "founder": "the jaguar range countries (2018)",
+      "url": "https://www.internationaljaguarday.org/",
+      "species": ["jaguar"]
+    },
+    {
+      "id": "international-cheetah-day", "name": "International Cheetah Day",
+      "when": { "month": 12, "day": 4 },
+      "founder": "the Cheetah Conservation Fund (2010)",
+      "url": "https://cheetah.org/get-involved/international-cheetah-day/",
+      "species": ["cheetah"]
+    }
+  ]
+}

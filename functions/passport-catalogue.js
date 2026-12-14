@@ -13,7 +13,7 @@
 /** Bumped when the meaning of a rule type changes (passport.js). */
 const RULES_VERSION = 1;
 /** Bumped whenever this file changes. */
-const CATALOGUE_VERSION = 8; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy; 8: Buddy Keeper
+const CATALOGUE_VERSION = 9; // 2: "an Air/Energy/Earth action"; 3: display names ("Honeycomb", not "Honey comb"); 4: Triveni (was Delta), Samvaad; 5: First Reflection (was First Light); 6: heptagons and octagons, weeks and months in a row; 7: WIOF Buddy; 8: Buddy Keeper; 9: Buddy's Day
 
 const ELEMENTS = [
   { slug: 'air', name: 'Air' },
@@ -42,6 +42,8 @@ const RULE_TYPES = new Set([
   'buddy_met',
   // Catalogue 8: days with an action in the element of the member's buddy (users.buddy.element; ladder.elementDays).
   'buddy_element_action_days',
+  // Catalogue 9: visited WIOF on the buddy's special day (users.buddyDays.count, set only by recordUserVisit).
+  'buddy_day_visit',
   // Admin → Passport: one particular action, done N times (user_metrics.actionCompletions).
   'specific_action'
 ]);
@@ -72,7 +74,7 @@ const FAMILY_SHAPES = {
 };
 
 /** Highest target a rule can reach (undefined: no limit). */
-const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, buddy_met: 1, elements_acted: ELEMENTS.length };
+const MAX_TARGET = { first_steps: 5, element_visit: 1, eq_taken: 1, buddy_met: 1, buddy_day_visit: 1, elements_acted: ELEMENTS.length };
 
 const GUARDIAN = {
   air: ['Clean Air', 'Guardian'],
@@ -240,6 +242,10 @@ function buildCatalogue() {
   add({ id: 'buddy-keeper', family: 'travel', shape: 'rect', ink: INK.water, title: ['Buddy', 'Keeper'], caption: 'IN MY CARE',
     meaning: "Actions in your WIOF Buddy's element on three different days: small things for the places its kind needs.", unit: 'days',
     hint: "Take an action in your buddy's element on 3 different days", rule: { type: 'buddy_element_action_days', target: 3 } });
+  // Catalogue 9: Buddy's Day. A visit on the buddy's special day (its own day, or World Wildlife Day).
+  add({ id: 'buddy-day', family: 'travel', shape: 'oval', ink: INK.spirit, title: ["Buddy's", 'Day'], caption: 'SPECIAL DAY',
+    meaning: "You were on WIOF on your WIOF Buddy's special day.", unit: 'visit',
+    hint: "Visit WIOF on your buddy's special day", rule: { type: 'buddy_day_visit', target: 1 } });
 
   return stamps;
 }
