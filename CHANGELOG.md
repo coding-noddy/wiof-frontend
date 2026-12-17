@@ -9,7 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [9.17.0] - 2026-12-17
 
-Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertificate`, `signUnsignedCertificates`, and `socialMetaTags` for certificate link previews). Needs `-Backend`. **Before the prod deploy:** create the production signing key and put its public half in `environment.prod.ts` (docs/CERTIFICATES.md, "Setting up signing"). Design: `docs/CERTIFICATES.md`.
+Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertificate`, `signUnsignedCertificates`, and `socialMetaTags` for certificate link previews). Needs `-Backend`. The production signing key was made on 17 Dec 2026 (Secret Manager, `CERT_SIGNING_KEY`); its public half is in `environment.prod.ts`. Design: `docs/CERTIFICATES.md`.
 
 ### Added
 - **Certificates for workshop participants.** A certificate is a record (ID, name, email, workshop), and the site draws it, so no image files are stored.

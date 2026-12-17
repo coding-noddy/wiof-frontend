@@ -12,7 +12,7 @@ export const environment = {
   // until the production key is made (docs/CERTIFICATES.md, "Setting up
   // signing"); until then certificates show as not checked.
   // The private half is in Secret Manager (CERT_SIGNING_KEY) for the Cloud Functions only.
-  certificateKeys: {} as Record<string, string>,
+  certificateKeys: { 'wiof-1': 'As_aC2WKoGQ6SykDltCnKUuWmsLtXfi5UMe-DJ_Nm4k' } as Record<string, string>,
 
   firebaseConfig: {
     apiKey: "AIzaSyAYH1Y5nG3RtKyYqfr0bgDluxAwczAoyRo",

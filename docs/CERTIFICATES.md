@@ -82,7 +82,7 @@ Fixing a name signs the certificate again, so it gets a new seal while its ID an
 
 ### Setting up signing (once per Firebase project)
 
-Each project has its own key. **Staging's key was made on 17 Dec 2026. Production needs its own** before 9.17.0 is deployed there.
+Each project has its own key. **Staging's key was made on 17 Dec 2026, production's on 17 Dec 2026 (for 9.17.0).**
 
 1. Make a key pair and store the private half straight in Secret Manager, without writing it to disk:
 
