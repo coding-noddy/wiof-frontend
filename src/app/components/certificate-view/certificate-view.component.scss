@@ -53,7 +53,7 @@
   align-items: center;
   justify-content: center;
   gap: 5cqw;
-  height: 7cqw;
+  height: 8cqw;
 
   img {
     height: 100%;
@@ -62,7 +62,7 @@
   }
 
   .logo-ce {
-    height: 80%;
+    height: 92%;
   }
 }
 
@@ -81,7 +81,7 @@
 }
 
 .cert-heading {
-  font-family: 'Aleo', Georgia, serif;
+  font-family: 'Aleo', Georgia, serif !important; // over global.scss's Noto Sans on *
   font-size: 3.6cqw;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -99,7 +99,7 @@
   margin-top: 1.2cqw !important;
   padding: 0 2cqw 0.8cqw;
   max-width: 80%;
-  font-family: 'Aleo', Georgia, serif;
+  font-family: 'Aleo', Georgia, serif !important; // over global.scss's Noto Sans on *
   font-size: 4.6cqw;
   font-weight: 600;
   font-style: italic;
@@ -117,7 +117,7 @@
 .cert-title {
   margin-top: 0.8cqw !important;
   max-width: 82%;
-  font-family: 'Aleo', Georgia, serif;
+  font-family: 'Aleo', Georgia, serif !important; // over global.scss's Noto Sans on *
   font-size: 2.6cqw;
   font-weight: 700;
   line-height: 1.2;
@@ -154,7 +154,7 @@
 }
 
 .foot-label {
-  font-family: 'Aleo', Georgia, serif;
+  font-family: 'Aleo', Georgia, serif !important; // over global.scss's Noto Sans on *
   font-size: 1.5cqw;
   font-weight: 700;
   color: #2b2420;
@@ -190,7 +190,7 @@
   border: 0.5cqw solid #b3261e;
   border-radius: 1cqw;
   color: #b3261e;
-  font-family: 'Aleo', Georgia, serif;
+  font-family: 'Aleo', Georgia, serif !important; // over global.scss's Noto Sans on *
   font-size: 6cqw;
   font-weight: 700;
   letter-spacing: 0.1em;
