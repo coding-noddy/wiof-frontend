@@ -212,6 +212,11 @@ const routes: Routes = [
       )
   },
   {
+    path: 'certificates',
+    loadChildren: () =>
+      import('./certificates/certificates-admin.module').then((m) => m.CertificatesAdminPageModule)
+  },
+  {
     path: 'voice',
     loadChildren: () =>
       import('./voice/voice-admin.module').then(

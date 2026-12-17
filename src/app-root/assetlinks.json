@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.worldisonefamily.app",
+      "sha256_cert_fingerprints": [
+        "E3:BF:C6:E9:D6:EC:6B:2A:AB:12:48:6B:09:C3:D3:CC:E8:0D:15:F9:80:06:D4:DC:F9:66:F4:1E:2E:A4:5D:58"
+      ]
+    }
+  }
+]

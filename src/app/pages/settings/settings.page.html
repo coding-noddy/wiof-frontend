@@ -241,11 +241,60 @@
               {{ isResettingData ? 'Clearing data...' : 'Clear My Engagement Data' }}
             </ion-button>
           </section>
+          <section id="delete-account" class="reset-data-section glassmorphism-card glassmorphism-card--danger" aria-labelledby="delete-account-heading" tabindex="-1">
+            <h2 id="delete-account-heading">
+              <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+              Delete My Account
+            </h2>
+            <p>Deletes your WIOF account and everything WIOF keeps about you. This can't be undone. <a routerLink="/delete-account">What is deleted</a></p>
+            <ion-button
+              expand="block"
+              color="danger"
+              fill="outline"
+              [disabled]="isDeletingAccount || isResettingData || isSigningOut"
+              (click)="openDeleteModal()"
+              >
+              {{ isDeletingAccount ? 'Deleting your account...' : 'Delete My Account' }}
+            </ion-button>
+          </section>
         </div>
       }
 
     </div>
 
+
+    @if (showDeleteModal) {
+      <div class="reset-backdrop" (click)="cancelDelete()"></div>
+      <div class="reset-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="reset-icon">
+          <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2 id="delete-modal-title">Delete your account?</h2>
+        <p>This deletes your profile and photo, your activity and saved items, your Take Action progress, your Planet Passport, your WIOF Buddy and its story, your feedback, and your newsletter sign-up.</p>
+        <p class="reset-warning">It can't be undone. Your buddy goes back to the pool for someone else.</p>
+        <p>Your poll votes stay in the totals, with your email taken off them.</p>
+        <p>Type <strong>DELETE</strong> below to delete your account. You may be asked to confirm with Google.</p>
+        <input
+          class="reset-input"
+          type="text"
+          [(ngModel)]="deleteConfirmation"
+          placeholder="Type DELETE"
+          autocomplete="off"
+          autocapitalize="characters"
+          aria-label="Type DELETE to confirm"
+          />
+        <div class="reset-actions">
+          <button type="button" class="reset-cancel" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="reset-delete" [disabled]="deleteConfirmation.trim().toUpperCase() !== 'DELETE' || isDeletingAccount" (click)="confirmDelete()">
+            @if (isDeletingAccount) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <span>Delete my account</span>
+            }
+          </button>
+        </div>
+      </div>
+    }
 
     @if (showResetModal) {
       <div class="reset-backdrop" (click)="cancelReset()"></div>

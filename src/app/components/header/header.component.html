@@ -22,6 +22,7 @@
           <app-avatar-dropdown
             [photoURL]="(buddyAvatar$ | async) || user.photoURL"
             [showBuddy]="!!(buddyMenu$ | async)"
+            [showCertificates]="!!(certificatesMenu$ | async)"
             [displayName]="user.displayName || ''">
           </app-avatar-dropdown>
         }
@@ -65,6 +66,9 @@
       <a routerLink="/passport" class="mobile-link" (click)="closeMobileMenu()">My Passport</a>
       @if (buddyMenu$ | async) {
         <a routerLink="/my-buddy" class="mobile-link" (click)="closeMobileMenu()">My Buddy</a>
+      }
+      @if (certificatesMenu$ | async) {
+        <a routerLink="/my-certificates" class="mobile-link" (click)="closeMobileMenu()">My Certificates</a>
       }
       <a routerLink="/my-library" class="mobile-link" (click)="closeMobileMenu()">My Library</a>
       <a routerLink="/my-feedback" class="mobile-link" (click)="closeMobileMenu()">My Feedback</a>

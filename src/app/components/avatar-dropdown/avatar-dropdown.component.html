@@ -43,6 +43,12 @@
         <span>My Buddy</span>
       </button>
     }
+    @if (showCertificates) {
+      <button class="dropdown-item" role="menuitem" (click)="navigateTo('/my-certificates')">
+        <ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon>
+        <span>My Certificates</span>
+      </button>
+    }
     <button class="dropdown-item" role="menuitem" (click)="navigateTo('/my-library')">
       <ion-icon name="bookmark-outline" aria-hidden="true"></ion-icon>
       <span>My Library</span>

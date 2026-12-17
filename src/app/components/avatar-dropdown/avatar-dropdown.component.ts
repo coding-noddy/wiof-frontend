@@ -13,6 +13,8 @@ export class AvatarDropdownComponent implements OnInit {
   @Input() displayName: string = '';
   /** "My Buddy", while WIOF Buddy is open. */
   @Input() showBuddy = false;
+  /** "My Certificates", for members who have at least one. */
+  @Input() showCertificates = false;
 
   isOpen = false;
   showFallback = false;

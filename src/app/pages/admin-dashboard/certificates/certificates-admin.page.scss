@@ -1,0 +1,177 @@
+@use '../admin-shared' as *;
+
+.panel {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: $card-bg;
+  border: 1px solid $border-color;
+  border-radius: $card-radius;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    color: $text-primary;
+  }
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wiof-teal-fill);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.count {
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: $accent-light;
+  color: $accent;
+  font-size: 0.8rem;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.select-skeleton {
+  height: 44px;
+  border-radius: 10px;
+}
+
+.issue-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.issue-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.paste-box {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.form-actions.left {
+  justify-content: flex-start;
+  margin-top: 0;
+}
+
+.preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 297 / 210;
+  border: 1px dashed $border-color;
+  border-radius: 12px;
+  color: $text-muted;
+  font-size: 0.85rem;
+}
+
+.check-summary {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+
+  .ok { color: $success; }
+  .bad { color: $danger; }
+}
+
+.check-table tr.has-problem td {
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.row-ok {
+  color: $success;
+  font-weight: 600;
+}
+
+.row-problem {
+  color: $danger;
+  font-weight: 600;
+}
+
+.result-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  font-size: 0.9rem;
+}
+
+.unsigned-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.1);
+  font-size: 0.88rem;
+}
+
+.filter-input {
+  width: 100%;
+  max-width: 360px;
+  margin: 10px 0;
+}
+
+tr.is-revoked td {
+  opacity: 0.6;
+}
+
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  letter-spacing: 0.02em;
+}
+
+.email-search {
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.email-results {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+}

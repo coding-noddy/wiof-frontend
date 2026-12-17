@@ -47,6 +47,11 @@
                 "glob": "wiof_message.jpg",
                 "input": "src/assets",
                 "output": "/"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/app-root",
+                "output": "/"
               }
             ],
             "styles": [

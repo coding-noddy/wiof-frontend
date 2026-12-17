@@ -8,6 +8,12 @@ export const environment = {
   // reCAPTCHA Enterprise site key for Firebase App Check (empty = App Check off).
   appCheckSiteKey: '',
 
+  // Certificates: the public half of WIOF's signing key, by key ID. Empty
+  // until the production key is made (docs/CERTIFICATES.md, "Setting up
+  // signing"); until then certificates show as not checked.
+  // The private half is in Secret Manager (CERT_SIGNING_KEY) for the Cloud Functions only.
+  certificateKeys: { 'wiof-1': 'As_aC2WKoGQ6SykDltCnKUuWmsLtXfi5UMe-DJ_Nm4k' } as Record<string, string>,
+
   firebaseConfig: {
     apiKey: "AIzaSyAYH1Y5nG3RtKyYqfr0bgDluxAwczAoyRo",
     authDomain: "wiof-production.firebaseapp.com",

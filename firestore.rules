@@ -417,6 +417,32 @@ service cloud.firestore {
       }
     }
 
+    // Certificates (docs/CERTIFICATES.md). Written only by the
+    // issueCertificates/updateCertificate functions. The full record (with
+    // the email) is read by admins and by the member signed in with that
+    // email, which Google has verified, so a member's list query must filter
+    // on recipientEmail == their own email in lower case.
+    match /certificates/{certId} {
+      allow read: if isAdmin()
+        || (isAuthenticated()
+            && request.auth.token.email_verified == true
+            && resource.data.recipientEmail == request.auth.token.email.lower());
+      allow write: if false;
+    }
+
+    // What anyone with a certificate ID may see (name, programme, date,
+    // status; no email). One at a time: listing them is not allowed.
+    match /certificate_public/{certId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // One per person per programme, so nobody gets two. Server only.
+    match /certificate_keys/{key} {
+      allow read, write: if false;
+    }
+
     // WIOF Voice (9.1.0, docs/VOICE_PROPOSAL.md): posts and petitions written
     // by admins. The public reads published items only, so a public list
     // query must filter on published == true. A petition only links out (a

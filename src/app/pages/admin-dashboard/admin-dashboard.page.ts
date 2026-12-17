@@ -103,6 +103,13 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
       description: 'ClimatEnlighten workshops: poster and registration link'
     },
     {
+      name: 'Certificates',
+      route: 'certificates',
+      icon: 'ribbon-outline',
+      color: AdminDashboardPage.GRADIENT_MARIGOLD,
+      description: 'Issue workshop certificates; fix, revoke, copy links'
+    },
+    {
       name: 'Voice',
       route: 'voice',
       icon: 'megaphone-outline',

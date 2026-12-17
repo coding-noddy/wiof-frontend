@@ -26,6 +26,26 @@ const { recordChallengeEvent } = require('./passport-challenges');
 const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
 const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
 const { buddyDayVisitUpdate } = require('./buddy-days');
+const { AccountDeletionError, signedInRecently, deleteAccountData } = require('./account-deletion');
+const { CertificateError, issueCertificates, signUnsigned, updateCertificate } = require('./certificates');
+const { makeSigner } = require('./certificate-signing');
+
+/**
+ * WIOF's certificate signing key (Ed25519, PKCS#8 PEM) lives in Secret
+ * Manager as CERT_SIGNING_KEY and is given only to the functions that sign.
+ * Its public half is in src/environments (certificateKeys). Key ID 'wiof-1'.
+ */
+const CERT_SECRETS = { secrets: ['CERT_SIGNING_KEY'] };
+let certSigner = null;
+function certificateSigner() {
+  if (!certSigner) {
+    const pem = (process.env.CERT_SIGNING_KEY || '').trim();
+    if (!pem) throw new functions.https.HttpsError('failed-precondition', 'Certificate signing is not set up yet (CERT_SIGNING_KEY).');
+    // A key pasted as one line keeps its line breaks as "\n": restore them.
+    certSigner = makeSigner(pem.replace(/\\n/g, '\n'), 'wiof-1');
+  }
+  return certSigner;
+}
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -108,7 +128,7 @@ async function getBlog(blogParam) {
 }
 
 const { ALLOWED_PLAYLISTS, cachedPlaylist } = require('./youtube-cache');
-const { metaHtml, conversationMeta, voiceMeta } = require('./social-meta');
+const { metaHtml, conversationMeta, voiceMeta, certificateMeta } = require('./social-meta');
 
 /** A story's preview (escaped: see social-meta.js). */
 function generateMetaHtml(blog, imageUrl, originalUrl) {
@@ -1049,6 +1069,45 @@ exports.releaseBuddyOnUserDelete = functions
     }
   });
 
+/**
+ * "Delete my account" (functions/account-deletion.js): the member's data,
+ * then their sign-in account. Needs a sign-in in the last ten minutes, so a
+ * phone left signed in can't be used to delete someone's account.
+ */
+exports.deleteMyAccount = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 300, ...APP_CHECK })
+  .https.onCall(withErrorLogging('deleteMyAccount', async (data, context) => {
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in to delete your account.');
+    if (!data || data.confirm !== 'DELETE') {
+      throw new functions.https.HttpsError('invalid-argument', 'Type DELETE to confirm.');
+    }
+    if (!signedInRecently(context.auth.token && context.auth.token.auth_time)) {
+      throw new functions.https.HttpsError('failed-precondition', 'recent-login');
+    }
+    const uid = context.auth.uid;
+    const email = (context.auth.token && context.auth.token.email) || null;
+    try {
+      const counts = await deleteAccountData(db, uid, email, {
+        FieldValue: admin.firestore.FieldValue,
+        releaseBuddy,
+        deleteStoriesOf,
+        deleteAvatars: async (id) => {
+          const bucket = storage.bucket();
+          const [files] = await bucket.getFiles({ prefix: `user-avatars/${id}/` });
+          await Promise.all(files.map((f) => f.delete({ ignoreNotFound: true })));
+          return files.length;
+        }
+      });
+      await admin.auth().deleteUser(uid);
+      console.log(JSON.stringify({ fn: 'deleteMyAccount', uid, counts }));
+      return { ok: true };
+    } catch (error) {
+      if (error instanceof AccountDeletionError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
 /** Buddy stories (functions/buddy-stories.js): a member saves or sends theirs. */
 exports.saveBuddyStory = functions
   .region(REGION)
@@ -1075,6 +1134,57 @@ exports.reviewBuddyStory = functions
       return await reviewStory(db, context.auth.uid, data, { FieldValue: admin.firestore.FieldValue });
     } catch (error) {
       if (error instanceof StoryError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/**
+ * Certificates (functions/certificates.js, docs/CERTIFICATES.md): an admin
+ * issues certificates for a workshop that has ended, to a list of names and
+ * emails. data: { programType, programId, kind, recipients: [{ name, email }] }.
+ */
+exports.issueCertificates = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 120, ...APP_CHECK, ...CERT_SECRETS })
+  .https.onCall(withErrorLogging('issueCertificates', async (data, context) => {
+    await requireAdmin(context);
+    const by = { uid: context.auth.uid, email: (context.auth.token && context.auth.token.email) || null };
+    try {
+      const result = await issueCertificates(db, by, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
+      console.log(JSON.stringify({ fn: 'issueCertificates', by: by.uid, programId: data && data.programId, issued: result.issued, exists: result.exists, invalid: result.invalid }));
+      return result;
+    } catch (error) {
+      if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/** Certificates: an admin fixes a name, revokes one, or restores it. data: { certId, action, name?, reason? }. */
+exports.updateCertificate = functions
+  .region(REGION)
+  .runWith({ ...APP_CHECK, ...CERT_SECRETS })
+  .https.onCall(withErrorLogging('updateCertificate', async (data, context) => {
+    await requireAdmin(context);
+    try {
+      return await updateCertificate(db, { uid: context.auth.uid }, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
+    } catch (error) {
+      if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/** Certificates: an admin signs the ones issued before signing existed (Admin → Certificates). */
+exports.signUnsignedCertificates = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 300, ...APP_CHECK, ...CERT_SECRETS })
+  .https.onCall(withErrorLogging('signUnsignedCertificates', async (data, context) => {
+    await requireAdmin(context);
+    try {
+      const result = await signUnsigned(db, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
+      console.log(JSON.stringify({ fn: 'signUnsignedCertificates', by: context.auth.uid, ...result }));
+      return result;
+    } catch (error) {
+      if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
       throw error;
     }
   }));
@@ -1517,6 +1627,26 @@ exports.socialMetaTags = functions
       res.status(200).send(html);
     } catch (error) {
       console.error('Error serving Voice meta tags:', error);
+      res.redirect(originalUrl);
+    }
+    return;
+  }
+
+  // A certificate: /certificate/:id. Only its public part, never the email.
+  const certificateMatch = req.path.match(/^\/certificate\/(WIOF-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4})\/?$/);
+  if (certificateMatch) {
+    try {
+      const snap = await db.collection('certificate_public').doc(certificateMatch[1]).get();
+      if (!snap.exists) {
+        res.status(404).send('Not found');
+        return;
+      }
+      const html = metaHtml({ ...certificateMeta(snap.data(), FALLBACK_IMAGE_URL), url: originalUrl });
+      // Short: a fixed name or a revoke should reach previews soon.
+      res.set('Cache-Control', 'public, max-age=300');
+      res.status(200).send(html);
+    } catch (error) {
+      console.error('Error serving certificate meta tags:', error);
       res.redirect(originalUrl);
     }
     return;

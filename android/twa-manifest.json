@@ -1,0 +1,66 @@
+{
+  "packageId": "com.worldisonefamily.app",
+  "host": "worldisonefamily.com",
+  "name": "World Is One Family",
+  "launcherName": "WIOF",
+  "display": "standalone",
+  "themeColor": "#21999F",
+  "themeColorDark": "#000000",
+  "navigationColor": "#FFFCF6",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#E8DFD0",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#FFFCF6",
+  "enableNotifications": false,
+  "startUrl": "/home?source=app",
+  "iconUrl": "https://worldisonefamily.com/assets/app-icons/icon-512.png",
+  "maskableIconUrl": "https://worldisonefamily.com/assets/app-icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:/Users/nmaul/wiof-android-keys/wiof-upload.jks",
+    "alias": "wiof-upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Take Action",
+      "shortName": "Take Action",
+      "url": "https://worldisonefamily.com/take-action?source=app-shortcut",
+      "chosenIconUrl": "https://worldisonefamily.com/assets/app-icons/icon-192.png"
+    },
+    {
+      "name": "My Passport",
+      "shortName": "My Passport",
+      "url": "https://worldisonefamily.com/passport?source=app-shortcut",
+      "chosenIconUrl": "https://worldisonefamily.com/assets/app-icons/icon-192.png"
+    },
+    {
+      "name": "My Buddy",
+      "shortName": "My Buddy",
+      "url": "https://worldisonefamily.com/my-buddy?source=app-shortcut",
+      "chosenIconUrl": "https://worldisonefamily.com/assets/app-icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://worldisonefamily.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://worldisonefamily.com/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
