@@ -73,6 +73,15 @@ export class CertificateViewComponent implements OnChanges {
     return programDateAsDate(this.cert.programDate);
   }
 
+  /** "worldisonefamily.com/certificate": where to type the ID in. */
+  get checkSite(): string {
+    try {
+      return this.verifyUrl ? `${new URL(this.verifyUrl).host}/certificate` : '';
+    } catch {
+      return '';
+    }
+  }
+
   get showsClimatEnlighten(): boolean {
     return this.cert.issuer === 'ClimatEnlighten';
   }

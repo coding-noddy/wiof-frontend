@@ -193,9 +193,8 @@
 
 .seal-arc-text {
   font-family: 'Noto Sans', system-ui, sans-serif;
-  font-size: 10.2px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.6px;
   fill: #1a7a7f;
 }
 
@@ -245,11 +244,15 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.3cqw;
-  max-width: 22cqw;
 }
 
 .foot-url {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+
+  &.site {
+    color: #1a7a7f;
+    font-weight: 700;
+  }
 }
 
 .is-revoked .cert > *:not(.cert-revoked) {

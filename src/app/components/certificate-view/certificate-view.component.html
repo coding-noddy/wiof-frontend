@@ -39,7 +39,8 @@
             <circle cx="100" cy="100" r="96" class="seal-edge" />
             <circle cx="100" cy="100" r="72" class="seal-inner-edge" />
             <text class="seal-arc-text">
-              <textPath [attr.href]="'#seal-arc-' + cert.certId" startOffset="0">
+              <!-- Stretched to go exactly once round the circle (2π × 84 ≈ 528). -->
+              <textPath [attr.href]="'#seal-arc-' + cert.certId" startOffset="0" textLength="520" lengthAdjust="spacingAndGlyphs">
                 WORLD IS ONE FAMILY · DIGITALLY SIGNED · WORLD IS ONE FAMILY · DIGITALLY SIGNED ·
               </textPath>
             </text>
@@ -66,8 +67,9 @@
         }
         <div class="verify-text">
           <span class="foot-id">Certificate ID <strong>{{ cert.certId }}</strong></span>
-          @if (verifyUrl) {
-            <span class="foot-url">Scan or visit {{ verifyUrl }}</span>
+          @if (checkSite) {
+            <span class="foot-url">Scan the code, or enter the ID at</span>
+            <span class="foot-url site">{{ checkSite }}</span>
           }
         </div>
       </div>
