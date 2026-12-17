@@ -151,6 +151,16 @@ export class SettingsPage implements OnDestroy {
    * Ionic lifecycle hook — fires every time the page becomes visible.
    * Subscribes to auth state and triggers profile load.
    */
+  /** From /delete-account: bring the Delete My Account section into view. */
+  ionViewDidEnter(): void {
+    if (typeof window === 'undefined' || window.location.hash !== '#delete-account') return;
+    setTimeout(() => {
+      const el = document.getElementById('delete-account');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+    }, 600);
+  }
+
   ionViewWillEnter(): void {
     this.authService.currentUser$
       .pipe(
@@ -334,6 +344,48 @@ export class SettingsPage implements OnDestroy {
     this.resetIncludeActions = false;
     this.resetIncludePassport = false;
     this.showResetModal = true;
+  }
+
+  // "Delete my account" (Google Play: members can delete their account in the app).
+  showDeleteModal = false;
+  deleteConfirmation = '';
+  isDeletingAccount = false;
+
+  openDeleteModal(): void {
+    if (!this.lastUid || this.isDeletingAccount) return;
+    this.deleteConfirmation = '';
+    this.showDeleteModal = true;
+  }
+
+  cancelDelete(): void {
+    if (this.isDeletingAccount) return;
+    this.showDeleteModal = false;
+    this.deleteConfirmation = '';
+  }
+
+  async confirmDelete(): Promise<void> {
+    if (!this.lastUid || this.isDeletingAccount || this.deleteConfirmation.trim().toUpperCase() !== 'DELETE') return;
+    this.isDeletingAccount = true;
+    try {
+      await this.authService.deleteAccount();
+      this.showDeleteModal = false;
+      clearDeviceEngagement(true);
+      try { Object.keys(localStorage).filter((k) => k.startsWith('wiof_buddy')).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+      await this.uiUtil.presentToast('Your account and your data were deleted. Thank you for being part of WIOF.', 'success', 6000);
+      await this.router.navigate(['/home']);
+    } catch (error: any) {
+      const code = error?.code || error?.message || '';
+      const message = code === 'sign-in-again'
+        ? 'Please sign out, sign in again, and then delete your account.'
+        : /popup-closed|cancelled-popup|popup-blocked/.test(code)
+          ? 'Please confirm with Google to delete your account.'
+          : code === 'functions/failed-precondition' && error?.message && error.message !== 'recent-login'
+            ? error.message
+            : 'Could not delete your account. Please try again; trying again is safe.';
+      await this.uiUtil.presentToast(message, 'error', 6000);
+    } finally {
+      this.isDeletingAccount = false;
+    }
   }
 
   cancelReset(): void {

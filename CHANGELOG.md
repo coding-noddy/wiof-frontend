@@ -7,6 +7,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.16.0] - 2026-12-17
+
+Hosting and Cloud Functions (`deleteMyAccount`). Needs `-Backend`. The Android app (Google Play) is built from `android/`; see `docs/ANDROID_APP.md`.
+
+### Added
+- **Android app (Google Play)**, as a Trusted Web Activity: the website in Chrome, full screen. Package `com.worldisonefamily.app`, targets Android 16 (API 36). Build with `scripts/build-android.ps1`. Store listing, pictures and Play Console answers in `docs/play-store/`.
+- **Installable website**: a web app manifest (name, icons, colours, shortcuts to Take Action, My Passport and My Buddy), app icons and an Apple touch icon. Visits from the app start at `/home?source=app`.
+- **Offline page**: a small service worker shows "You're offline" when a page can't load. It caches nothing else, so releases are never held back.
+- **`/.well-known/assetlinks.json`**, which ties the app to the website (without it the app shows an address bar).
+- **Delete My Account** in Settings: deletes the member's sign-in account and everything WIOF keeps about them (profile and photo, activity, saved items, Take Action progress, Passport, Buddy and its story, feedback, newsletter sign-up); poll votes stay in the totals without the email or IP address. Needs a sign-in in the last ten minutes, otherwise it asks the member to confirm with Google. Admin accounts can't delete themselves. Google Play requires this.
+- **`/delete-account`**: a public page that explains how to delete an account and what is deleted and kept, linked from the footer and the privacy policy.
+
+### Changed
+- Privacy policy: account deletion is now self-serve, and a section on the Android app.
+
 ## [9.15.0] - 2026-12-14
 
 Hosting only.

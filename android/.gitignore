@@ -1,0 +1,11 @@
+# Build outputs (rebuild with scripts/build-android.ps1)
+.gradle/
+build/
+app/build/
+local.properties
+*.aab
+*.apk
+*.idsig
+# Signing keys never go in git (C:\Users\nmaul\wiof-android-keys)
+*.jks
+*.keystore

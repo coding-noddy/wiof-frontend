@@ -26,6 +26,7 @@ const { recordChallengeEvent } = require('./passport-challenges');
 const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
 const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
 const { buddyDayVisitUpdate } = require('./buddy-days');
+const { AccountDeletionError, signedInRecently, deleteAccountData } = require('./account-deletion');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -1048,6 +1049,45 @@ exports.releaseBuddyOnUserDelete = functions
       throw error;
     }
   });
+
+/**
+ * "Delete my account" (functions/account-deletion.js): the member's data,
+ * then their sign-in account. Needs a sign-in in the last ten minutes, so a
+ * phone left signed in can't be used to delete someone's account.
+ */
+exports.deleteMyAccount = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 300, ...APP_CHECK })
+  .https.onCall(withErrorLogging('deleteMyAccount', async (data, context) => {
+    if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in to delete your account.');
+    if (!data || data.confirm !== 'DELETE') {
+      throw new functions.https.HttpsError('invalid-argument', 'Type DELETE to confirm.');
+    }
+    if (!signedInRecently(context.auth.token && context.auth.token.auth_time)) {
+      throw new functions.https.HttpsError('failed-precondition', 'recent-login');
+    }
+    const uid = context.auth.uid;
+    const email = (context.auth.token && context.auth.token.email) || null;
+    try {
+      const counts = await deleteAccountData(db, uid, email, {
+        FieldValue: admin.firestore.FieldValue,
+        releaseBuddy,
+        deleteStoriesOf,
+        deleteAvatars: async (id) => {
+          const bucket = storage.bucket();
+          const [files] = await bucket.getFiles({ prefix: `user-avatars/${id}/` });
+          await Promise.all(files.map((f) => f.delete({ ignoreNotFound: true })));
+          return files.length;
+        }
+      });
+      await admin.auth().deleteUser(uid);
+      console.log(JSON.stringify({ fn: 'deleteMyAccount', uid, counts }));
+      return { ok: true };
+    } catch (error) {
+      if (error instanceof AccountDeletionError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
 
 /** Buddy stories (functions/buddy-stories.js): a member saves or sends theirs. */
 exports.saveBuddyStory = functions

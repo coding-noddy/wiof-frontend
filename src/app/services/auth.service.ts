@@ -6,7 +6,9 @@ import { map, first } from 'rxjs/operators';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { GoogleAuthProvider, signInWithPopup, getAuth, Auth } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, getAuth, Auth } from 'firebase/auth';
+import { httpsCallable } from 'firebase/functions';
+import { getWiofFunctions } from '../util/cloud-functions.util';
 import { UserProfileService } from './user-profile.service';
 import { UiUtilService } from '../util/UiUtilService';
 import { AnalyticsService } from './analytics.service';
@@ -109,6 +111,32 @@ export class AuthService {
     await this.modularAuth.signOut();
     await this.afAuth.signOut();
     await this.router.navigate(['/home']);
+  }
+
+  /**
+   * "Delete my account": the server removes the member's data and their
+   * sign-in account (deleteMyAccount, functions/account-deletion.js), then
+   * this signs out. The server needs a sign-in from the last few minutes;
+   * when it is older, the member confirms with Google once more (the same
+   * account; Firebase refuses a different one) and it tries again.
+   */
+  async deleteAccount(): Promise<void> {
+    const call = httpsCallable(getWiofFunctions(), 'deleteMyAccount');
+    try {
+      await call({ confirm: 'DELETE' });
+    } catch (error: any) {
+      if (error?.code !== 'functions/failed-precondition' || error?.message !== 'recent-login') throw error;
+      const user = this.modularAuth.currentUser;
+      if (!user) throw error;
+      if (!user.providerData.some((p) => p.providerId === 'google.com')) {
+        throw new Error('sign-in-again');
+      }
+      await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      await call({ confirm: 'DELETE' });
+    }
+    this.userProfileService.clearRoleCache();
+    await this.modularAuth.signOut().catch(() => {});
+    await this.afAuth.signOut().catch(() => {});
   }
 
   /**

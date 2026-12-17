@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "World Is One Family",
+  "short_name": "WIOF",
+  "description": "Learn, act and grow with a community caring for the planet: stories, videos, Take Action, your Planet Passport and your WIOF Buddy.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/home?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF5EC",
+  "theme_color": "#21999F",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    { "src": "/assets/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app-icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/app-icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Take Action", "url": "/take-action?source=app-shortcut", "icons": [{ "src": "/assets/app-icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Passport", "url": "/passport?source=app-shortcut", "icons": [{ "src": "/assets/app-icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Buddy", "url": "/my-buddy?source=app-shortcut", "icons": [{ "src": "/assets/app-icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

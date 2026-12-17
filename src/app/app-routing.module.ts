@@ -166,6 +166,11 @@ const routes: Routes = [
       import('./pages/buddy/buddy.module').then((m) => m.BuddyPageModule)
   },
   {
+    path: 'delete-account',
+    loadChildren: () =>
+      import('./pages/delete-account/delete-account.module').then((m) => m.DeleteAccountPageModule)
+  },
+  {
     path: 'privacy-policy',
     loadChildren: () =>
       import('./pages/privacy-policy/privacy-policy.module').then(

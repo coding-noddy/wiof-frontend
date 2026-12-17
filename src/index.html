@@ -25,12 +25,18 @@
     <meta property="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <!-- Installable app (Android from Google Play, or "Add to Home screen") -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#21999F" />
+    <link rel="apple-touch-icon" href="/assets/app-icons/apple-touch-icon.png" />
     <!-- The home hero is the page's largest paint but sits in a CSS background,
          which the browser only finds once Angular has rendered: fetch it now. -->
     <link rel="preload" as="image" type="image/webp" href="assets/banners/home-hero.webp" fetchpriority="high" />
 
     <!-- add to homescreen for ios -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="WIOF" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <!-- Brand typography: Aleo for headlines/titles, Noto Sans for body copy -->
     <link
