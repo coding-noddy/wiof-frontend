@@ -2,11 +2,31 @@
   <article class="cert" [attr.aria-label]="heading + ' for ' + cert.recipientName">
     <div class="cert-border" aria-hidden="true"></div>
 
-    <header class="cert-logos">
-      <img src="assets/brand/logos/WIOF-full-logo.png" alt="World Is One Family" class="logo-wiof" />
-      @if (showsClimatEnlighten) {
-        <img src="assets/brand/logos/ClimatEnlighten-full-logo.png" alt="ClimatEnlighten" class="logo-ce" />
-      }
+    <header class="cert-head">
+      <div class="head-id">
+        <span class="foot-id">Certificate ID <strong>{{ cert.certId }}</strong></span>
+        @if (checkSite) {
+          <span class="foot-url">Check it at</span>
+          <span class="foot-url site">{{ checkSite }}</span>
+        }
+      </div>
+      <div class="cert-logos">
+        @if (showsClimatEnlighten) {
+          <img src="assets/brand/logos/ClimatEnlighten-full-logo.png" alt="ClimatEnlighten" class="logo-ce" />
+        } @else {
+          <img src="assets/brand/logos/WIOF-full-logo.png" alt="World Is One Family" class="logo-wiof" />
+        }
+      </div>
+      <div class="head-qr">
+        @if (qrPath) {
+          <svg class="qr" [attr.viewBox]="'-2 -2 ' + (qrSize + 4) + ' ' + (qrSize + 4)" role="img" aria-label="QR code: open this certificate's check page"
+            shape-rendering="crispEdges">
+            <rect x="-2" y="-2" [attr.width]="qrSize + 4" [attr.height]="qrSize + 4" fill="#fff" />
+            <path [attr.d]="qrPath" fill="#2b2420" />
+          </svg>
+          <span class="qr-caption">Scan to check</span>
+        }
+      </div>
     </header>
 
     <div class="cert-body">
@@ -19,20 +39,21 @@
     </div>
 
     <footer class="cert-foot">
+      <!-- Signatories left and right of the seal; an older certificate has one, an unsigned one none. -->
       <div class="foot-signatory">
         <span class="foot-line"></span>
-        @if (cert.signatoryName) {
-          <span class="foot-label">{{ cert.signatoryName }}</span>
-          <span class="foot-sub">{{ cert.signatoryTitle }}</span>
+        @if (signatories[0]; as first) {
+          <span class="foot-label">{{ first.name }}</span>
+          <span class="foot-sub">{{ first.title }}</span>
         } @else {
-          <span class="foot-label">World Is One Family</span>
-          <span class="foot-sub">{{ cert.issuer === 'ClimatEnlighten' ? 'ClimatEnlighten · Climate education' : 'Issuer' }}</span>
+          <span class="foot-label">{{ issuer }}</span>
+          <span class="foot-sub">Issuer</span>
         }
       </div>
 
       <div class="foot-seal">
         @if (rings.length) {
-          <svg viewBox="0 0 200 200" class="seal" role="img" [attr.aria-label]="'WIOF seal ' + (cert.sealCode || '')">
+          <svg viewBox="0 0 200 200" class="seal" role="img" [attr.aria-label]="issuer + ' seal ' + (cert.sealCode || '')">
             <defs>
               <path [attr.id]="'seal-arc-' + cert.certId" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" />
             </defs>
@@ -40,9 +61,7 @@
             <circle cx="100" cy="100" r="72" class="seal-inner-edge" />
             <text class="seal-arc-text">
               <!-- Stretched to go exactly once round the circle (2π × 84 ≈ 528). -->
-              <textPath [attr.href]="'#seal-arc-' + cert.certId" startOffset="0" textLength="520" lengthAdjust="spacingAndGlyphs">
-                WORLD IS ONE FAMILY · DIGITALLY SIGNED · WORLD IS ONE FAMILY · DIGITALLY SIGNED ·
-              </textPath>
+              <textPath [attr.href]="'#seal-arc-' + cert.certId" startOffset="0" textLength="520" lengthAdjust="spacingAndGlyphs">{{ sealRingText }}</textPath>
             </text>
             @for (ring of rings; track $index) {
               <path [attr.d]="ring.d" [attr.stroke]="ring.color" [attr.stroke-width]="ring.width" fill="none" />
@@ -57,21 +76,12 @@
         }
       </div>
 
-      <div class="foot-verify">
-        @if (qrPath) {
-          <svg class="qr" [attr.viewBox]="'-2 -2 ' + (qrSize + 4) + ' ' + (qrSize + 4)" role="img" aria-label="QR code: open this certificate's check page"
-            shape-rendering="crispEdges">
-            <rect x="-2" y="-2" [attr.width]="qrSize + 4" [attr.height]="qrSize + 4" fill="#fff" />
-            <path [attr.d]="qrPath" fill="#2b2420" />
-          </svg>
+      <div class="foot-signatory is-right">
+        @if (signatories[1]; as second) {
+          <span class="foot-line"></span>
+          <span class="foot-label">{{ second.name }}</span>
+          <span class="foot-sub">{{ second.title }}</span>
         }
-        <div class="verify-text">
-          <span class="foot-id">Certificate ID <strong>{{ cert.certId }}</strong></span>
-          @if (checkSite) {
-            <span class="foot-url">Scan the code, or enter the ID at</span>
-            <span class="foot-url site">{{ checkSite }}</span>
-          }
-        </div>
       </div>
     </footer>
 

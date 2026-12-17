@@ -33,20 +33,23 @@ const MAX_REASON = 300;
 const KINDS = ['participation', 'completion'];
 
 /**
- * Who signs WIOF certificates (user's decision, 2026-12-17). Copied into
- * each certificate when it's issued, so a later change here doesn't alter
- * certificates already given.
- */
-const SIGNATORY = { name: 'Shivkumar Krishnamoorthy', title: 'Founder, World Is One Family' };
-
-/**
- * Where each programme type's details come from. A course (later) adds an
- * entry here: its collection, and how to read its title and date.
+ * Where each programme type's details come from, who issues its
+ * certificates and who signs them (in order, left to right on the
+ * certificate). A course (later) adds an entry here.
+ *
+ * Workshop certificates are issued by ClimatEnlighten and signed by its two
+ * Directors (user's decision, 2026-12-18, correcting "Founder, World Is One
+ * Family"). The signatories are copied into each certificate when it's
+ * issued, so a later change here doesn't alter certificates already given.
  */
 const PROGRAMS = {
   workshop: {
     collection: 'workshops',
     issuer: 'ClimatEnlighten',
+    signatories: [
+      { name: 'Shivkumar Krishnamoorthy', title: 'Director, ClimatEnlighten' },
+      { name: 'Devraj Soni', title: 'Director, ClimatEnlighten' }
+    ],
     title: (d) => d.title,
     date: (d) => d.eventDate,
     /** Over once its end time (or the end of its day) has passed, in IST. */
@@ -101,6 +104,7 @@ function publicPart(cert) {
     issuer: cert.issuer,
     recipientName: cert.recipientName,
     status: cert.status,
+    signatories: Array.isArray(cert.signatories) ? cert.signatories : null,
     signatoryName: cert.signatoryName || null,
     signatoryTitle: cert.signatoryTitle || null,
     signature: cert.signature || null,
@@ -124,7 +128,7 @@ async function loadProgram(db, programType, programId, now) {
   if (!snap.exists) throw new CertificateError('not-found', 'That workshop no longer exists.');
   const d = snap.data();
   if (now < program.endsAt(d)) throw new CertificateError('failed-precondition', "That workshop hasn't happened yet. Issue certificates after it ends.");
-  return { title: String(program.title(d) || '').trim(), date: String(program.date(d) || ''), issuer: program.issuer };
+  return { title: String(program.title(d) || '').trim(), date: String(program.date(d) || ''), issuer: program.issuer, signatories: program.signatories };
 }
 
 /**
@@ -172,7 +176,7 @@ async function issueCertificates(db, admin, data, { FieldValue, sign, now = new 
           certId, kind, programType, programId,
           programTitle: program.title, programDate: program.date, issuer: program.issuer,
           recipientName: name, recipientEmail: email,
-          signatoryName: SIGNATORY.name, signatoryTitle: SIGNATORY.title,
+          signatories: program.signatories.map((x) => ({ ...x })),
           status: 'valid', source: 'manual',
           issuedAt: FieldValue.serverTimestamp(), issuedBy: admin.uid, issuedByEmail: admin.email || null,
           updatedAt: FieldValue.serverTimestamp()
@@ -239,9 +243,9 @@ async function updateCertificate(db, admin, data, { FieldValue, sign }) {
 }
 
 /**
- * Signs certificates issued before signing existed (or before a signatory
- * was added): adds the signatory, then signs. Already-signed ones are left
- * alone. Returns how many were signed.
+ * Signs certificates issued before signing existed: adds today's
+ * signatories (unless it already names one), then signs. Already-signed
+ * ones are left alone, signatories and all. Returns how many were signed.
  */
 async function signUnsigned(db, { FieldValue, sign }) {
   if (typeof sign !== 'function') throw new CertificateError('failed-precondition', 'Certificate signing is not set up yet.');
@@ -250,9 +254,12 @@ async function signUnsigned(db, { FieldValue, sign }) {
   for (const doc of snap.docs) {
     const c = doc.data();
     if (c.signature && c.signature.value) continue;
-    const withSignatory = { ...c, signatoryName: c.signatoryName || SIGNATORY.name, signatoryTitle: c.signatoryTitle || SIGNATORY.title };
-    const s = signed(withSignatory, sign);
-    const changes = { signatoryName: withSignatory.signatoryName, signatoryTitle: withSignatory.signatoryTitle, signature: s.signature, sealCode: s.sealCode };
+    const program = PROGRAMS[c.programType];
+    const who = c.signatoryName || Array.isArray(c.signatories) || !program
+      ? {}
+      : { signatories: program.signatories.map((x) => ({ ...x })) };
+    const s = signed({ ...c, ...who }, sign);
+    const changes = { ...who, signature: s.signature, sealCode: s.sealCode };
     await db.collection('certificates').doc(doc.id).update({ ...changes, updatedAt: FieldValue.serverTimestamp() });
     await db.collection('certificate_public').doc(doc.id).update(changes);
     count++;
@@ -262,7 +269,6 @@ async function signUnsigned(db, { FieldValue, sign }) {
 
 module.exports = {
   CertificateError,
-  SIGNATORY,
   signUnsigned,
   KINDS,
   MAX_RECIPIENTS,

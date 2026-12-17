@@ -47,23 +47,54 @@
   }
 }
 
-.cert-logos {
+.cert-head {
   position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 2cqw;
+  font-size: 1.1cqw;
+  color: #6b645f;
+}
+
+.cert-logos {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5cqw;
-  height: 8cqw;
+  height: 8.5cqw;
 
   img {
     height: 100%;
     width: auto;
     object-fit: contain;
   }
+}
 
-  .logo-ce {
-    height: 92%;
+// Certificate ID (top left) and QR code (top right).
+.head-id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3cqw;
+  padding-top: 0.6cqw;
+  text-align: left;
+
+  strong {
+    color: #2b2420;
+    letter-spacing: 0.05em;
   }
+}
+
+.head-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3cqw;
+}
+
+.qr-caption {
+  font-size: 0.95cqw;
+  letter-spacing: 0.05em;
 }
 
 .cert-body {
@@ -147,6 +178,10 @@
   justify-self: start;
   min-width: 26cqw;
   padding-bottom: 0.4cqw;
+
+  &.is-right {
+    justify-self: end;
+  }
 }
 
 .foot-line {
@@ -218,32 +253,11 @@
   letter-spacing: 0.05em;
 }
 
-.foot-verify {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 1.2cqw;
-  text-align: right;
-
-  strong {
-    color: #2b2420;
-    letter-spacing: 0.05em;
-  }
-}
-
 .qr {
-  order: 2;
   width: 8.5cqw;
   height: 8.5cqw;
   flex: none;
   display: block;
-}
-
-.verify-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.3cqw;
 }
 
 .foot-url {

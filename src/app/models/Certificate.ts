@@ -20,10 +20,15 @@ export interface PublicCertificate {
   /** e.g. 'ClimatEnlighten'. */
   issuer: string;
   recipientName: string;
-  /** Who signs it, copied in when it was issued, e.g. 'Founder, World Is One Family'. */
+  /**
+   * Who signs it, left to right, copied in when it was issued (9.17.1 on):
+   * for workshops, ClimatEnlighten's two Directors.
+   */
+  signatories?: CertificateSignatory[] | null;
+  /** The single signatory of certificates issued before 9.17.1. */
   signatoryName?: string | null;
   signatoryTitle?: string | null;
-  /** WIOF's Ed25519 signature over its details (certificate-signature.ts). */
+  /** The Ed25519 signature over its details (certificate-signature.ts). */
   signature?: CertificateSignature | null;
   /** 'XXXX-XXXX', from the signature: printed next to the seal. */
   sealCode?: string | null;
@@ -31,9 +36,26 @@ export interface PublicCertificate {
   issuedAt?: any;
 }
 
+export interface CertificateSignatory {
+  name: string;
+  /** e.g. 'Director, ClimatEnlighten'. */
+  title: string;
+}
+
+/** Who signed a certificate, whichever format it has; empty for an unsigned one. */
+export function signatoriesOf(c: Pick<PublicCertificate, 'signatories' | 'signatoryName' | 'signatoryTitle'>): CertificateSignatory[] {
+  if (Array.isArray(c.signatories)) return c.signatories;
+  return c.signatoryName ? [{ name: c.signatoryName, title: c.signatoryTitle || '' }] : [];
+}
+
+/** Who gives the certificate: ClimatEnlighten for workshops (not WIOF, which only hosts the check page). */
+export function issuerName(c: Pick<PublicCertificate, 'issuer'>): string {
+  return (c.issuer || '').trim() || 'World Is One Family';
+}
+
 export interface CertificateSignature {
   alg: 'Ed25519';
-  /** Which WIOF key signed it (environment.certificateKeys). */
+  /** Which key signed it (environment.certificateKeys); the website's checking key. */
   kid: string;
   /** base64url, 64 bytes. */
   value: string;
@@ -138,7 +160,7 @@ export function linkedInAddUrl(c: PublicCertificate, certUrl: string): string {
   const params = new URLSearchParams({
     startTask: 'CERTIFICATION_NAME',
     name: c.programTitle,
-    organizationName: 'World Is One Family',
+    organizationName: issuerName(c),
     issueYear: String(date.getFullYear()),
     issueMonth: String(date.getMonth() + 1),
     certUrl,

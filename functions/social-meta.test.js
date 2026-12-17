@@ -61,6 +61,14 @@ describe('certificateMeta', () => {
     assert.doesNotMatch(JSON.stringify(meta), /asha@example\.com/);
   });
 
+  it('names ClimatEnlighten as the issuer, not WIOF', () => {
+    const meta = certificateMeta(cert, 'https://fallback.jpg');
+    assert.match(meta.description, /issued by ClimatEnlighten\./);
+    assert.equal(meta.author, 'ClimatEnlighten');
+    assert.doesNotMatch(meta.description, /World Is One Family/);
+    assert.match(certificateMeta({ ...cert, status: 'revoked' }, 'x').description, /withdrawn by ClimatEnlighten/);
+  });
+
   it('says when a certificate was revoked', () => {
     const meta = certificateMeta({ ...cert, status: 'revoked' }, 'https://fallback.jpg');
     assert.match(meta.title, /Revoked/);

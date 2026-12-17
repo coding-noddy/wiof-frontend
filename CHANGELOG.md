@@ -7,6 +7,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.17.1] - 2026-12-18
+
+Hosting and Cloud Functions (`issueCertificates`, `signUnsignedCertificates`, `socialMetaTags`). Needs `-Backend`.
+
+### Changed
+- **Certificates are ClimatEnlighten's, not WIOF's** (the founder's correction): the ClimatEnlighten logo alone at the top, a ClimatEnlighten seal, and "Issued by / Digitally signed by ClimatEnlighten" on the check page, link previews, LinkedIn and sharing. WIOF's site still hosts the records and the check page.
+- **Two signatories**, ClimatEnlighten's Directors: Shivkumar Krishnamoorthy (left) and Devraj Soni (right), with the seal between them. Both are part of the digital signature (format `WIOF-CERT-2`). The certificate ID and check address moved to the top left and the QR code to the top right.
+- Certificates issued with 9.17.0 keep their single signatory ("Founder, World Is One Family"), so their signatures still check.
+
 ## [9.17.0] - 2026-12-17
 
 Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertificate`, `signUnsignedCertificates`, and `socialMetaTags` for certificate link previews). Needs `-Backend`. The production signing key was made on 17 Dec 2026 (Secret Manager, `CERT_SIGNING_KEY`); its public half is in `environment.prod.ts`. Design: `docs/CERTIFICATES.md`.

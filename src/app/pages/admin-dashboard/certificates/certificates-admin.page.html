@@ -157,7 +157,7 @@
 
         @if (unsignedCount) {
           <div class="unsigned-note">
-            <span>{{ unsignedCount }} of these {{ unsignedCount === 1 ? 'was' : 'were' }} issued before certificates were signed, so {{ unsignedCount === 1 ? 'it has' : 'they have' }} no seal or signatory.</span>
+            <span>{{ unsignedCount }} of these {{ unsignedCount === 1 ? 'was' : 'were' }} issued before certificates were signed, so {{ unsignedCount === 1 ? 'it has' : 'they have' }} no seal or signatories.</span>
             <button class="btn-primary" (click)="signOlder()" [disabled]="signingOlder">
               <ion-icon aria-hidden="true" name="finger-print-outline"></ion-icon> {{ signingOlder ? 'Signing…' : 'Sign them now' }}
             </button>

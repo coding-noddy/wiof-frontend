@@ -7,6 +7,7 @@ import { CertificateViewComponent } from 'src/app/components/certificate-view/ce
 import {
   PublicCertificate,
   certificateHeading,
+  issuerName,
   linkedInAddUrl,
   normaliseCertificateId,
   programDateAsDate
@@ -41,7 +42,7 @@ export class CertificatePage implements OnInit, OnDestroy {
   lookedUp = '';
   typedId = '';
   isOwner = false;
-  /** WIOF's digital signature on it, checked in this browser; null while checking. */
+  /** The digital signature on it, checked in this browser; null while checking. */
   signatureCheck: SignatureCheck | null = null;
   private destroy$ = new Subject<void>();
 
@@ -94,7 +95,7 @@ export class CertificatePage implements OnInit, OnDestroy {
         this.cert = res.cert;
         this.state = res.cert ? 'found' : 'not-found';
         if (res.cert) {
-          this.title.setTitle(`${res.cert.recipientName}: ${res.cert.programTitle} | WIOF certificate`);
+          this.title.setTitle(`${res.cert.recipientName}: ${res.cert.programTitle} | ${issuerName(res.cert)} certificate`);
           void this.checkSignature(res.cert);
           this.checkOwner(res.cert.certId);
         }
@@ -102,7 +103,7 @@ export class CertificatePage implements OnInit, OnDestroy {
   }
 
   /**
-   * Checks the signature against WIOF's public key, and that the seal code
+   * Checks the signature against the site's public key, and that the seal code
    * is the one the signature gives (so the printed seal can be trusted too).
    */
   private async checkSignature(cert: PublicCertificate): Promise<void> {
@@ -130,6 +131,11 @@ export class CertificatePage implements OnInit, OnDestroy {
     return this.cert ? certificateHeading(this.cert.kind) : '';
   }
 
+  /** Who issued it: ClimatEnlighten for workshops. */
+  get issuer(): string {
+    return this.cert ? issuerName(this.cert) : '';
+  }
+
   get date(): Date | null {
     return this.cert ? programDateAsDate(this.cert.programDate) : null;
   }
@@ -153,7 +159,7 @@ export class CertificatePage implements OnInit, OnDestroy {
 
   share(): void {
     if (!this.cert) return;
-    void shareLink({ title: `${this.heading}: ${this.cert.programTitle}`, text: `My certificate from World Is One Family: ${this.cert.programTitle}`, url: this.url }, this.uiUtil);
+    void shareLink({ title: `${this.heading}: ${this.cert.programTitle}`, text: `My certificate from ${this.issuer}: ${this.cert.programTitle}`, url: this.url }, this.uiUtil);
   }
 
   ngOnDestroy(): void {

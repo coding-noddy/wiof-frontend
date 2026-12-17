@@ -14,7 +14,7 @@
     @if (user$ | async; as user) {
       @if (certificates$ | async; as certs) {
         @if (certs.length) {
-          <p class="intro">Certificates World Is One Family issued to <strong>{{ user.email }}</strong>. Open one to download it as a PDF, add it to LinkedIn or share it.</p>
+          <p class="intro">Certificates issued to <strong>{{ user.email }}</strong>. Open one to download it as a PDF, add it to LinkedIn or share it.</p>
           <div class="cert-grid">
             @for (c of certs; track c.certId) {
               <a class="cert-card" [routerLink]="['/certificate', c.certId]">
@@ -30,7 +30,7 @@
             <ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon>
             <h2>No certificates yet</h2>
             <p>
-              When you take part in a <a routerLink="/climatenlighten">ClimatEnlighten workshop</a>, WIOF issues your certificate
+              When you take part in a <a routerLink="/climatenlighten">ClimatEnlighten workshop</a>, ClimatEnlighten issues your certificate
               after it ends, to the email you registered with. It then shows up here.
             </p>
             <p class="small">
