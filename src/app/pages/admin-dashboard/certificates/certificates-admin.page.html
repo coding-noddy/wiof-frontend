@@ -1,0 +1,237 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Certificates</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="admin-page">
+    <nav class="breadcrumb">
+      <a routerLink="/admin-dashboard">Dashboard</a>
+      <span class="separator">/</span>
+      <span class="current">Certificates</span>
+    </nav>
+
+    <div class="admin-page-header">
+      <div>
+        <h1>Certificates</h1>
+        <p class="header-meta">
+          Issue certificates to people who took part in a workshop. Each one is a record (ID, name, email, workshop):
+          the website draws the certificate, and the person sees it under My Certificates when they sign in with that email.
+        </p>
+      </div>
+    </div>
+
+    <!-- 1. Workshop -->
+    <section class="panel">
+      <h2><span class="step">1</span> Workshop</h2>
+      @if (workshopsLoading) {
+        <div class="skeleton select-skeleton"></div>
+      } @else if (!workshops.length) {
+        <p class="field-hint">No workshops yet. Add one under <a routerLink="/admin-dashboard/workshops">Workshops</a> first.</p>
+      } @else {
+        <label class="field">
+          <span class="field-label">Certificates for</span>
+          <select class="field-input" [ngModel]="selectedId" (ngModelChange)="select($event)">
+            <option value="" disabled>Choose a workshop</option>
+            @for (w of workshops; track w.id) {
+              <option [value]="w.id" [disabled]="!isOver(w)">
+                {{ eventDate(w) | date: 'd MMM y' }} · {{ w.title }}{{ isOver(w) ? '' : ' (not held yet)' }}
+              </option>
+            }
+          </select>
+          <span class="field-hint">Certificates can be issued once a workshop has ended. Courses will be added here when WIOF runs them.</span>
+        </label>
+      }
+    </section>
+
+    @if (selected; as w) {
+      <!-- 2. Issue -->
+      <section class="panel">
+        <h2><span class="step">2</span> Issue certificates</h2>
+        <div class="issue-grid">
+          <div class="issue-fields">
+            <label class="field">
+              <span class="field-label">Who took part: one person per line</span>
+              <textarea class="field-input paste-box" rows="8" [(ngModel)]="pasted" (ngModelChange)="checked = null"
+                placeholder="Asha Rao, asha.rao@gmail.com&#10;Ben Thomas, ben.t@outlook.com&#10;&#10;Copy the Name and Email columns from a spreadsheet or the form responses and paste them here."></textarea>
+              <span class="field-hint">
+                "Name, email", "email, Name" or two spreadsheet columns all work. Use the email they registered with:
+                it's how they find their certificate. The name appears on the certificate exactly as typed.
+              </span>
+            </label>
+            <label class="field kind-field">
+              <span class="field-label">Certificate type</span>
+              <select class="field-input" [(ngModel)]="kind">
+                <option value="participation">Certificate of Participation (attended)</option>
+                <option value="completion">Certificate of Completion (finished the work set)</option>
+              </select>
+            </label>
+            <div class="form-actions left">
+              <button class="btn-secondary" (click)="checkList()" [disabled]="!pasted.trim()">
+                <ion-icon aria-hidden="true" name="list-outline"></ion-icon> Check the list
+              </button>
+              @if (checked) {
+                <button class="btn-primary" (click)="issue()" [disabled]="!ready.length || issuing">
+                  <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
+                  {{ issuing ? 'Issuing…' : 'Issue ' + ready.length + ' certificate' + (ready.length === 1 ? '' : 's') }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="preview-col">
+            <span class="field-label">Preview</span>
+            @if (preview) {
+              <app-certificate-view [cert]="preview" verifyUrl="worldisonefamily.com/certificate/WIOF-XXXX-XXXX"></app-certificate-view>
+              <span class="field-hint">The first person on the list. Each gets their own ID when issued.</span>
+            } @else {
+              <div class="preview-empty">Check the list to see a preview</div>
+            }
+          </div>
+        </div>
+
+        @if (checked) {
+          <div class="check-summary">
+            <span class="ok">{{ ready.length }} ready</span>
+            @if (problems.length) {
+              <span class="bad">{{ problems.length }} to fix (left out)</span>
+            }
+          </div>
+          @if (checked.length) {
+            <div class="admin-table-card">
+              <table class="admin-table check-table">
+                <thead><tr><th>Line</th><th>Name</th><th>Email</th><th></th></tr></thead>
+                <tbody>
+                  @for (r of checked; track r.line) {
+                    <tr [class.has-problem]="!!r.problem">
+                      <td>{{ r.line }}</td>
+                      <td>{{ r.name || '—' }}</td>
+                      <td>{{ r.email || '—' }}</td>
+                      <td>
+                        @if (r.problem) { <span class="row-problem">{{ r.problem }}</span> }
+                        @else { <span class="row-ok">Ready</span> }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+
+        @if (lastResult) {
+          <div class="result-box">
+            <strong>Done:</strong> {{ lastResult.issued }} issued
+            @if (lastResult.exists) { · {{ lastResult.exists }} already had one }
+            @if (lastResult.invalid) { · {{ lastResult.invalid }} not issued }
+            @for (r of lastResult.results; track $index) {
+              @if (r.status === 'invalid') {
+                <div class="row-problem">{{ r.name || r.email }}: {{ r.reason }}</div>
+              }
+            }
+          </div>
+        }
+      </section>
+
+      <!-- 3. Issued -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2><span class="step">3</span> Issued for this workshop <span class="count">{{ validCount }}</span></h2>
+          <div class="header-actions">
+            <button class="btn-secondary" (click)="loadIssued()">
+              <ion-icon aria-hidden="true" name="refresh-outline"></ion-icon> Refresh
+            </button>
+            <button class="btn-secondary" (click)="copyForEmail()" [disabled]="!validCount">
+              <ion-icon aria-hidden="true" name="copy-outline"></ion-icon> Copy list with links
+            </button>
+          </div>
+        </div>
+        <p class="field-hint">
+          "Copy list with links" gives a Name / Email / ID / Link table to paste into a spreadsheet or mail merge,
+          to email people their certificates.
+        </p>
+
+        @if (issued.length > 5) {
+          <input class="field-input filter-input" type="search" [(ngModel)]="filter" placeholder="Filter by name, email or ID" />
+        }
+
+        @if (issuedLoading) {
+          <div class="skeleton select-skeleton"></div>
+        } @else if (!issued.length) {
+          <div class="empty-state">
+            <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
+            <p>No certificates for this workshop yet.</p>
+          </div>
+        } @else {
+          <div class="admin-table-card">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Certificate</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                @for (c of shown; track c.certId) {
+                  <tr [class.is-revoked]="c.status === 'revoked'">
+                    <td class="cell-title">{{ c.recipientName }}</td>
+                    <td>{{ c.recipientEmail }}</td>
+                    <td><a class="cell-link mono" [routerLink]="['/certificate', c.certId]" target="_blank">{{ c.certId }}</a></td>
+                    <td>
+                      <span class="status-badge" [class.published]="c.status === 'valid'" [class.inactive]="c.status === 'revoked'"
+                        [attr.title]="c.revokeReason || null">
+                        {{ c.status === 'valid' ? 'Valid' : 'Revoked' }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="action-buttons">
+                        <button class="action-btn view" (click)="copy(url(c), 'Link copied')" title="Copy link" [attr.aria-label]="'Copy link for ' + c.recipientName">
+                          <ion-icon aria-hidden="true" name="link-outline"></ion-icon>
+                        </button>
+                        <button class="action-btn view" (click)="rename(c)" title="Fix the name" [attr.aria-label]="'Fix the name for ' + c.recipientName">
+                          <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
+                        </button>
+                        @if (c.status === 'valid') {
+                          <button class="action-btn delete" (click)="revoke(c)" title="Revoke" [attr.aria-label]="'Revoke ' + c.recipientName + '\'s certificate'">
+                            <ion-icon aria-hidden="true" name="ban-outline"></ion-icon>
+                          </button>
+                        } @else {
+                          <button class="action-btn publish" (click)="restore(c)" title="Restore" [attr.aria-label]="'Restore ' + c.recipientName + '\'s certificate'">
+                            <ion-icon aria-hidden="true" name="refresh-circle-outline"></ion-icon>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Find by email -->
+    <section class="panel">
+      <h2>Find someone's certificates</h2>
+      <form class="email-search" (ngSubmit)="findByEmail()">
+        <input class="field-input" type="email" name="emailSearch" [(ngModel)]="emailSearch" placeholder="their@email.com" />
+        <button class="btn-secondary" type="submit" [disabled]="!emailSearch.trim()">Search</button>
+      </form>
+      @if (emailResults) {
+        @if (!emailResults.length) {
+          <p class="field-hint">No certificates for that email.</p>
+        } @else {
+          <ul class="email-results">
+            @for (c of emailResults; track c.certId) {
+              <li>
+                <a class="mono" [routerLink]="['/certificate', c.certId]" target="_blank">{{ c.certId }}</a>
+                {{ c.recipientName }} · {{ c.programTitle }} ({{ c.programDate }})
+                @if (c.status === 'revoked') { <span class="row-problem">revoked</span> }
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </div>
+</ion-content>

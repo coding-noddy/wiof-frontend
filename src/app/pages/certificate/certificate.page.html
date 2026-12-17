@@ -1,0 +1,100 @@
+<app-header></app-header>
+<ion-content>
+  <div class="page-breadcrumb-bar">
+    <div class="breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="sep">/</span>
+      @if (isOwner) {
+        <a routerLink="/my-certificates">My Certificates</a>
+        <span class="sep">/</span>
+      }
+      <span class="current">Certificate</span>
+    </div>
+  </div>
+
+  <div class="cert-page">
+    @switch (state) {
+      @case ('loading') {
+        <div class="cert-skeleton skeleton" aria-label="Loading the certificate"></div>
+      }
+
+      @case ('found') {
+        @if (cert) {
+          @if (cert.status === 'valid') {
+            <div class="verify-banner is-valid" role="status">
+              <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+              <div>
+                <strong>Genuine certificate</strong>
+                <span>Issued by World Is One Family to {{ cert.recipientName }} for "{{ cert.programTitle }}", {{ date | date: 'd MMMM y' }}.</span>
+              </div>
+            </div>
+          } @else {
+            <div class="verify-banner is-revoked" role="status">
+              <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+              <div>
+                <strong>This certificate has been revoked</strong>
+                <span>World Is One Family withdrew certificate {{ cert.certId }}. It is no longer valid.</span>
+              </div>
+            </div>
+          }
+
+          <app-certificate-view [cert]="cert" [verifyUrl]="url"></app-certificate-view>
+
+          @if (cert.status === 'valid') {
+            <div class="cert-actions">
+              <button type="button" class="btn-fill" (click)="download()">
+                <ion-icon name="download-outline" aria-hidden="true"></ion-icon> Download PDF
+              </button>
+              @if (isOwner) {
+                <a class="btn-outline" [href]="linkedInUrl" target="_blank" rel="noopener">
+                  <ion-icon name="logo-linkedin" aria-hidden="true"></ion-icon> Add to LinkedIn
+                </a>
+              }
+              <button type="button" class="btn-outline" (click)="share()">
+                <ion-icon name="share-social-outline" aria-hidden="true"></ion-icon> Share link
+              </button>
+            </div>
+            <p class="cert-hint">
+              "Download PDF" opens your device's print window: choose <strong>Save as PDF</strong>.
+              Anyone you share the link with can check this certificate is genuine.
+            </p>
+          }
+        }
+      }
+
+      @case ('not-found') {
+        <h1 class="privacy-title">Certificate not found</h1>
+        <p>
+          There's no WIOF certificate with the ID <strong>{{ lookedUp }}</strong>.
+          Check it against the certificate: IDs look like <strong>WIOF-7KQ3-M9XD</strong>.
+        </p>
+      }
+
+      @case ('error') {
+        <h1 class="privacy-title">Couldn't check the certificate</h1>
+        <p>Please check your connection and try again.</p>
+      }
+
+      @case ('form') {
+        <h1 class="privacy-title">Check a WIOF certificate</h1>
+        <p>
+          Every certificate from World Is One Family and ClimatEnlighten has an ID at the bottom.
+          Type it in to see the certificate and check it's genuine.
+        </p>
+      }
+    }
+
+    @if (state === 'form' || state === 'not-found' || state === 'error') {
+      <form class="verify-form" (ngSubmit)="check()">
+        <label for="cert-id" class="sr-only">Certificate ID</label>
+        <input id="cert-id" name="certId" type="text" [(ngModel)]="typedId" placeholder="WIOF-XXXX-XXXX"
+          autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" />
+        <button type="submit" class="btn-fill">Check</button>
+      </form>
+      <p class="cert-hint">
+        Took part in a ClimatEnlighten workshop? <a routerLink="/my-certificates">See your certificates</a>.
+      </p>
+    }
+  </div>
+  <app-wiof-footer></app-wiof-footer>
+</ion-content>

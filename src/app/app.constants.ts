@@ -211,7 +211,10 @@ export const FIREBASE_COLLECTION = {
   BUDDY_SPECIES: 'buddy_species',
   BUDDY_CLAIMS: 'buddy_claims',
   BUDDY_STORIES: 'buddy_stories',
-  BUDDY_STORY_PUBLIC: 'buddy_story_public'
+  BUDDY_STORY_PUBLIC: 'buddy_story_public',
+  // Certificates: written only by Cloud Functions (functions/certificates.js).
+  CERTIFICATES: 'certificates',
+  CERTIFICATE_PUBLIC: 'certificate_public'
 };
 
 export const ACTION_TYPE = {

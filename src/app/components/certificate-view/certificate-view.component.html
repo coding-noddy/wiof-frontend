@@ -1,0 +1,39 @@
+<div class="cert-frame" [class.is-revoked]="cert.status === 'revoked'">
+  <article class="cert" [attr.aria-label]="heading + ' for ' + cert.recipientName">
+    <div class="cert-border" aria-hidden="true"></div>
+
+    <header class="cert-logos">
+      <img src="assets/brand/logos/WIOF-full-logo.png" alt="World Is One Family" class="logo-wiof" />
+      @if (showsClimatEnlighten) {
+        <img src="assets/brand/logos/ClimatEnlighten-full-logo.png" alt="ClimatEnlighten" class="logo-ce" />
+      }
+    </header>
+
+    <div class="cert-body">
+      <p class="cert-heading">{{ heading }}</p>
+      <p class="cert-lead">This is to certify that</p>
+      <p class="cert-name">{{ cert.recipientName }}</p>
+      <p class="cert-verb">{{ verb }}</p>
+      <p class="cert-title">{{ cert.programTitle }}</p>
+      <p class="cert-date">held on {{ date | date: 'd MMMM y' }}</p>
+    </div>
+
+    <footer class="cert-foot">
+      <div class="foot-issuer">
+        <span class="foot-line"></span>
+        <span class="foot-label">World Is One Family</span>
+        <span class="foot-sub">{{ cert.issuer === 'ClimatEnlighten' ? 'ClimatEnlighten · Climate education' : 'Issuer' }}</span>
+      </div>
+      <div class="foot-verify">
+        <span class="foot-id">Certificate ID <strong>{{ cert.certId }}</strong></span>
+        @if (verifyUrl) {
+          <span class="foot-url">Check it at {{ verifyUrl }}</span>
+        }
+      </div>
+    </footer>
+
+    @if (cert.status === 'revoked') {
+      <div class="cert-revoked" role="note">Revoked</div>
+    }
+  </article>
+</div>

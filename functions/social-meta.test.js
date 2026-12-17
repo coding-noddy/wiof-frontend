@@ -4,7 +4,7 @@
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { conversationMeta, escapeHtml, metaHtml, stripHtml, voiceMeta } = require('./social-meta');
+const { conversationMeta, escapeHtml, metaHtml, stripHtml, voiceMeta, certificateMeta } = require('./social-meta');
 
 describe('social-meta', () => {
   it('escapes titles so quotes and tags cannot break the page', () => {
@@ -48,5 +48,22 @@ describe('social-meta', () => {
     assert.equal(meta.author, 'WIOF');
     assert.equal(meta.imageUrl, 'https://fallback.jpg');
     assert.equal(meta.description, undefined);
+  });
+});
+
+describe('certificateMeta', () => {
+  const cert = { certId: 'WIOF-7KQ3-M9XD', kind: 'participation', programTitle: 'Foundations of Sustainability', issuer: 'ClimatEnlighten', recipientName: 'Asha Rao', status: 'valid' };
+
+  it('names the person and the workshop, never an email', () => {
+    const meta = certificateMeta({ ...cert, recipientEmail: 'asha@example.com' }, 'https://fallback.jpg');
+    assert.equal(meta.title, 'Asha Rao: Certificate of Participation');
+    assert.match(meta.description, /Foundations of Sustainability/);
+    assert.doesNotMatch(JSON.stringify(meta), /asha@example\.com/);
+  });
+
+  it('says when a certificate was revoked', () => {
+    const meta = certificateMeta({ ...cert, status: 'revoked' }, 'https://fallback.jpg');
+    assert.match(meta.title, /Revoked/);
+    assert.doesNotMatch(meta.title, /Asha/);
   });
 });

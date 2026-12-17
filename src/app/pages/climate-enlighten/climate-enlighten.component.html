@@ -88,6 +88,10 @@
     @if (past.length) {
       <section class="workshops-section past-section" aria-labelledby="past-workshops-heading">
         <h2 id="past-workshops-heading" class="section-title">Past Workshops</h2>
+        <p class="certificates-note">
+          <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
+          Took part in one? <a routerLink="/my-certificates">See your certificate</a>
+        </p>
         <div class="workshops-grid past-grid">
           @for (w of past; track w) {
             <article class="workshop-card past-card">

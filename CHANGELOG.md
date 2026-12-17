@@ -7,6 +7,27 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.17.0] - 2026-12-17
+
+Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertificate`, and `socialMetaTags` for certificate link previews). Needs `-Backend`. Design: `docs/CERTIFICATES.md`.
+
+### Added
+- **Certificates for workshop participants.** A certificate is a record (ID, name, email, workshop), and the site draws it, so no image files are stored.
+- **Admin → Certificates**: pick a workshop that has ended, paste who took part ("Name, email" per line or two spreadsheet columns), check the list, then issue. Each person gets an ID like `WIOF-7KQ3-M9XD`, and nobody gets two for the same workshop.
+  - Fix a name, revoke a certificate or restore one.
+  - Copy everyone's link to email them.
+  - Find all certificates for an email.
+  - Past workshops in Admin → Workshops link straight to their certificates.
+- **My Certificates** (`/my-certificates`): the certificates issued to the email the member signed in with. It's in the menus once they have one, and also linked from the footer and from Past Workshops on ClimatEnlighten.
+- **`/certificate/:id`**: anyone can see a certificate and whether it's genuine or revoked.
+  - Download it as a PDF (A4 landscape).
+  - The owner can add it to LinkedIn.
+  - Share the link; shared links get a preview with the name and workshop, never the email.
+- **`/certificate`**: type in an ID from a printed certificate to check it.
+
+### Changed
+- Privacy policy and `/delete-account`: what a certificate holds, that its public page shows the name but never the email, and that certificates stay after an account is deleted (email WIOF to withdraw one).
+
 ## [9.16.0] - 2026-12-17
 
 Hosting and Cloud Functions (`deleteMyAccount`). Needs `-Backend`. The Android app (Google Play) is built from `android/`; see `docs/ANDROID_APP.md`.

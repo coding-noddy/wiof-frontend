@@ -168,6 +168,12 @@
               </span>
             </div>
             <div class="action-buttons">
+              @if (statusOf(w) === 'past' || statusOf(w) === 'past-draft') {
+                <a class="action-btn view" routerLink="/admin-dashboard/certificates" [queryParams]="{ workshop: w.id }"
+                  [attr.aria-label]="'Certificates for ' + w.title" title="Certificates">
+                  <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
+                </a>
+              }
               <button class="action-btn view" (click)="startEdit(w)" [attr.aria-label]="'Edit ' + w.title" title="Edit">
                 <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
               </button>

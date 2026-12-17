@@ -511,3 +511,23 @@
   pointer-events: none;
   transform: none;
 }
+
+/* Certificates: under the Past Workshops heading. */
+.certificates-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.9rem 0 1.25rem;
+  font-size: 0.95rem;
+  color: var(--wiof-ink-muted);
+}
+
+.certificates-note ion-icon {
+  font-size: 1.2rem;
+  color: var(--wiof-teal);
+}
+
+.certificates-note a {
+  color: var(--wiof-teal-text);
+  font-weight: 700;
+}

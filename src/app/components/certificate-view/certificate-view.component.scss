@@ -1,0 +1,198 @@
+// A4 landscape (297 × 210). Every size is in container units (cqw = 1% of
+// the certificate's width), so it looks the same at any width and in print.
+
+:host {
+  display: block;
+}
+
+.cert-frame {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.cert {
+  position: relative;
+  aspect-ratio: 297 / 210;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 5.5cqw 7cqw 4.5cqw;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 0% 100%, rgba(33, 153, 159, 0.1) 0 18cqw, transparent 18.1cqw),
+    radial-gradient(circle at 100% 0%, rgba(255, 194, 111, 0.16) 0 15cqw, transparent 15.1cqw),
+    #fffcf6;
+  color: #2b2420;
+  font-family: 'Noto Sans', system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 2px 18px rgba(43, 36, 32, 0.12);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+// Double rule: teal outside, marigold inside.
+.cert-border {
+  position: absolute;
+  inset: 2cqw;
+  border: 0.35cqw solid #21999f;
+  border-radius: 1cqw;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0.8cqw;
+    border: 0.15cqw solid #ffc26f;
+    border-radius: 0.6cqw;
+  }
+}
+
+.cert-logos {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  height: 7cqw;
+
+  img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .logo-ce {
+    height: 80%;
+  }
+}
+
+.cert-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.cert-heading {
+  font-family: 'Aleo', Georgia, serif;
+  font-size: 3.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #1a7a7f;
+  text-transform: uppercase;
+}
+
+.cert-lead {
+  margin-top: 2.4cqw !important;
+  font-size: 1.6cqw;
+  color: #6b645f;
+}
+
+.cert-name {
+  margin-top: 1.2cqw !important;
+  padding: 0 2cqw 0.8cqw;
+  max-width: 80%;
+  font-family: 'Aleo', Georgia, serif;
+  font-size: 4.6cqw;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.15;
+  border-bottom: 0.2cqw solid #ffc26f;
+  overflow-wrap: anywhere;
+}
+
+.cert-verb {
+  margin-top: 1.8cqw !important;
+  font-size: 1.6cqw;
+  color: #6b645f;
+}
+
+.cert-title {
+  margin-top: 0.8cqw !important;
+  max-width: 82%;
+  font-family: 'Aleo', Georgia, serif;
+  font-size: 2.6cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #856c4a;
+}
+
+.cert-date {
+  margin-top: 0.8cqw !important;
+  font-size: 1.5cqw;
+  color: #6b645f;
+}
+
+.cert-foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 4cqw;
+  font-size: 1.15cqw;
+  color: #6b645f;
+}
+
+.foot-issuer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 24cqw;
+}
+
+.foot-line {
+  width: 100%;
+  border-top: 0.12cqw solid #a69c8e;
+  margin-bottom: 0.6cqw;
+}
+
+.foot-label {
+  font-family: 'Aleo', Georgia, serif;
+  font-size: 1.5cqw;
+  font-weight: 700;
+  color: #2b2420;
+}
+
+.foot-verify {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3cqw;
+  text-align: right;
+
+  strong {
+    color: #2b2420;
+    letter-spacing: 0.05em;
+  }
+}
+
+.foot-url {
+  overflow-wrap: anywhere;
+}
+
+.is-revoked .cert > *:not(.cert-revoked) {
+  opacity: 0.45;
+}
+
+.cert-revoked {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  padding: 1cqw 4cqw;
+  border: 0.5cqw solid #b3261e;
+  border-radius: 1cqw;
+  color: #b3261e;
+  font-family: 'Aleo', Georgia, serif;
+  font-size: 6cqw;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

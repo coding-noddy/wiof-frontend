@@ -94,6 +94,13 @@
         }
       },
       {
+        "source": "/certificate/*",
+        "function": {
+          "functionId": "socialMetaTags",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/buddy/*",
         "function": {
           "functionId": "socialMetaTags",

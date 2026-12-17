@@ -99,4 +99,25 @@ function voiceMeta(item, fallbackImage) {
   };
 }
 
-module.exports = { escapeHtml, stripHtml, metaHtml, conversationMeta, voiceMeta };
+/**
+ * A certificate's preview fields (/certificate/:id): whose it is, for what,
+ * and that it can be checked. Only the public part (certificate_public),
+ * never the email. A revoked one says so.
+ */
+function certificateMeta(cert, fallbackImage) {
+  const heading = cert.kind === 'completion' ? 'Certificate of Completion' : 'Certificate of Participation';
+  const name = String(cert.recipientName || '').trim();
+  const programme = String(cert.programTitle || '').trim();
+  const issuer = cert.issuer ? `${cert.issuer}, World Is One Family` : 'World Is One Family';
+  return cert.status === 'revoked'
+    ? { title: `Revoked certificate ${cert.certId}`, description: 'This certificate was withdrawn by World Is One Family and is no longer valid.', author: 'WIOF', imageUrl: fallbackImage, type: 'article' }
+    : {
+      title: `${name}: ${heading}`,
+      description: `${heading} for "${programme}", issued by ${issuer}. Open the link to see the certificate and check it is genuine.`,
+      author: 'WIOF',
+      imageUrl: fallbackImage,
+      type: 'article'
+    };
+}
+
+module.exports = { escapeHtml, stripHtml, metaHtml, conversationMeta, voiceMeta, certificateMeta };

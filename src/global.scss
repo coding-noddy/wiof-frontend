@@ -275,3 +275,41 @@ a.wiof-el-tag:hover,
 a.wiof-el-tag:focus-visible {
   background: color-mix(in srgb, var(--el-color) 30%, var(--wiof-warm-white));
 }
+
+// Certificates (CertificateViewComponent.print): while printing one, only
+// the copy at the top of <body> is shown, on one A4 landscape page (a
+// named page, so printing anything else keeps the browser's own layout).
+@page certificate {
+  size: A4 landscape;
+  margin: 0;
+}
+
+#certificate-print-root {
+  display: none;
+}
+
+@media print {
+  html.printing-certificate {
+    body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+    }
+
+    body > *:not(#certificate-print-root) {
+      display: none !important;
+    }
+
+    #certificate-print-root {
+      display: block;
+      page: certificate;
+      width: 297mm;
+      height: 210mm;
+      overflow: hidden;
+    }
+
+    #certificate-print-root .cert {
+      box-shadow: none;
+    }
+  }
+}

@@ -27,6 +27,7 @@ const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./budd
 const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
 const { buddyDayVisitUpdate } = require('./buddy-days');
 const { AccountDeletionError, signedInRecently, deleteAccountData } = require('./account-deletion');
+const { CertificateError, issueCertificates, updateCertificate } = require('./certificates');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -109,7 +110,7 @@ async function getBlog(blogParam) {
 }
 
 const { ALLOWED_PLAYLISTS, cachedPlaylist } = require('./youtube-cache');
-const { metaHtml, conversationMeta, voiceMeta } = require('./social-meta');
+const { metaHtml, conversationMeta, voiceMeta, certificateMeta } = require('./social-meta');
 
 /** A story's preview (escaped: see social-meta.js). */
 function generateMetaHtml(blog, imageUrl, originalUrl) {
@@ -1119,6 +1120,41 @@ exports.reviewBuddyStory = functions
     }
   }));
 
+/**
+ * Certificates (functions/certificates.js, docs/CERTIFICATES.md): an admin
+ * issues certificates for a workshop that has ended, to a list of names and
+ * emails. data: { programType, programId, kind, recipients: [{ name, email }] }.
+ */
+exports.issueCertificates = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 120, ...APP_CHECK })
+  .https.onCall(withErrorLogging('issueCertificates', async (data, context) => {
+    await requireAdmin(context);
+    const by = { uid: context.auth.uid, email: (context.auth.token && context.auth.token.email) || null };
+    try {
+      const result = await issueCertificates(db, by, data, { FieldValue: admin.firestore.FieldValue });
+      console.log(JSON.stringify({ fn: 'issueCertificates', by: by.uid, programId: data && data.programId, issued: result.issued, exists: result.exists, invalid: result.invalid }));
+      return result;
+    } catch (error) {
+      if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/** Certificates: an admin fixes a name, revokes one, or restores it. data: { certId, action, name?, reason? }. */
+exports.updateCertificate = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('updateCertificate', async (data, context) => {
+    await requireAdmin(context);
+    try {
+      return await updateCertificate(db, { uid: context.auth.uid }, data, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
 exports.onBlogWritten = functions
   .region(REGION)
   .firestore.document('Blogs/{blogId}')
@@ -1557,6 +1593,26 @@ exports.socialMetaTags = functions
       res.status(200).send(html);
     } catch (error) {
       console.error('Error serving Voice meta tags:', error);
+      res.redirect(originalUrl);
+    }
+    return;
+  }
+
+  // A certificate: /certificate/:id. Only its public part, never the email.
+  const certificateMatch = req.path.match(/^\/certificate\/(WIOF-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4})\/?$/);
+  if (certificateMatch) {
+    try {
+      const snap = await db.collection('certificate_public').doc(certificateMatch[1]).get();
+      if (!snap.exists) {
+        res.status(404).send('Not found');
+        return;
+      }
+      const html = metaHtml({ ...certificateMeta(snap.data(), FALLBACK_IMAGE_URL), url: originalUrl });
+      // Short: a fixed name or a revoke should reach previews soon.
+      res.set('Cache-Control', 'public, max-age=300');
+      res.status(200).send(html);
+    } catch (error) {
+      console.error('Error serving certificate meta tags:', error);
       res.redirect(originalUrl);
     }
     return;

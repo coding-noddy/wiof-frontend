@@ -1914,3 +1914,52 @@ describe('poll_vote_guards/{guardId} (8.16.0)', () => {
     await assertFails(alice.collection('poll_vote_guards').doc('alice_poll-1').delete());
   });
 });
+
+describe('certificates (docs/CERTIFICATES.md)', () => {
+  const cert = { certId: 'WIOF-AAAA-BBBB', recipientEmail: 'asha@example.com', recipientName: 'Asha', programId: 'w1', status: 'valid' };
+  const asha = (verified = true, email = 'Asha@Example.com') =>
+    testEnv.authenticatedContext('asha', { email, email_verified: verified }).firestore();
+  const asAdmin = async () => {
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    return testEnv.authenticatedContext('root').firestore();
+  };
+
+  beforeEach(async () => {
+    await seed(async (db) => {
+      await db.collection('certificates').doc(cert.certId).set(cert);
+      await db.collection('certificates').doc('WIOF-CCCC-DDDD').set({ ...cert, certId: 'WIOF-CCCC-DDDD', recipientEmail: 'ben@example.com' });
+      await db.collection('certificate_public').doc(cert.certId).set({ certId: cert.certId, recipientName: 'Asha', status: 'valid' });
+      await db.collection('certificate_keys').doc('k').set({ certId: cert.certId });
+    });
+  });
+
+  it('lets a member read and list only the certificates issued to their own verified email', async () => {
+    await assertSucceeds(asha().collection('certificates').doc(cert.certId).get());
+    await assertSucceeds(asha().collection('certificates').where('recipientEmail', '==', 'asha@example.com').get());
+    await assertFails(asha().collection('certificates').doc('WIOF-CCCC-DDDD').get());
+    await assertFails(asha().collection('certificates').where('recipientEmail', '==', 'ben@example.com').get());
+    await assertFails(asha().collection('certificates').get());
+  });
+
+  it("doesn't trust an email that isn't verified", async () => {
+    await assertFails(asha(false).collection('certificates').doc(cert.certId).get());
+    await assertFails(testEnv.unauthenticatedContext().firestore().collection('certificates').doc(cert.certId).get());
+  });
+
+  it('lets an admin read them all, and no client write any', async () => {
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('certificates').where('programId', '==', 'w1').get());
+    await assertFails(db.collection('certificates').doc('WIOF-EEEE-FFFF').set(cert));
+    await assertFails(db.collection('certificate_public').doc(cert.certId).update({ status: 'revoked' }));
+    await assertFails(asha().collection('certificates').doc(cert.certId).update({ recipientName: 'Someone' }));
+    await assertFails(db.collection('certificate_keys').doc('k').get());
+  });
+
+  it('lets anyone open one public certificate by ID, but not list them', async () => {
+    const guest = testEnv.unauthenticatedContext().firestore();
+    await assertSucceeds(guest.collection('certificate_public').doc(cert.certId).get());
+    await assertFails(guest.collection('certificate_public').get());
+    await assertFails(asha().collection('certificate_public').get());
+    await assertFails(guest.collection('certificate_keys').doc('k').get());
+  });
+});

@@ -5,6 +5,8 @@ import { Observable, Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { SiteSettingsService } from '../../services/site-settings.service';
 import { BuddyService } from '../../services/buddy.service';
+import { CertificateService } from '../../services/certificate.service';
+import { map } from 'rxjs/operators';
 import firebase from 'firebase/compat/app';
 
 @Component({
@@ -24,6 +26,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   buddyAvatar$: Observable<string | null>;
   /** "My Buddy" in the menus. */
   buddyMenu$: Observable<boolean>;
+  /** "My Certificates" in the menus, for members who have one. */
+  certificatesMenu$: Observable<boolean>;
 
   /** Observable boolean for template *ngIf binding */
   isAuthenticated$: Observable<boolean>;
@@ -42,8 +46,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private authService: AuthService,
     siteSettings: SiteSettingsService,
-    buddies: BuddyService
+    buddies: BuddyService,
+    certificates: CertificateService
   ) {
+    this.certificatesMenu$ = certificates.mine$.pipe(map((list) => list.length > 0));
     this.buddyAvatar$ = buddies.avatar$;
     this.buddyMenu$ = buddies.menu$;
     this.voiceMenu$ = siteSettings.voiceMenuEnabled$;

@@ -1,0 +1,61 @@
+<app-header></app-header>
+<ion-content>
+  <div class="page-breadcrumb-bar">
+    <div class="breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="sep">/</span>
+      <span class="current">My Certificates</span>
+    </div>
+  </div>
+
+  <div class="cert-page">
+    <h1 class="privacy-title">My Certificates</h1>
+
+    @if (user$ | async; as user) {
+      @if (certificates$ | async; as certs) {
+        @if (certs.length) {
+          <p class="intro">Certificates World Is One Family issued to <strong>{{ user.email }}</strong>. Open one to download it as a PDF, add it to LinkedIn or share it.</p>
+          <div class="cert-grid">
+            @for (c of certs; track c.certId) {
+              <a class="cert-card" [routerLink]="['/certificate', c.certId]">
+                <app-certificate-view [cert]="c"></app-certificate-view>
+                <span class="card-title">{{ c.programTitle }}</span>
+                <span class="card-meta">{{ c.issuer }} {{ c.programType }} · {{ date(c) | date: 'd MMM y' }}</span>
+                <span class="card-id">{{ c.certId }}</span>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="empty-box">
+            <ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon>
+            <h2>No certificates yet</h2>
+            <p>
+              When you take part in a <a routerLink="/climatenlighten">ClimatEnlighten workshop</a>, WIOF issues your certificate
+              after it ends, to the email you registered with. It then shows up here.
+            </p>
+            <p class="small">
+              You're signed in as <strong>{{ user.email }}</strong>. Registered with a different email?
+              <button type="button" class="link-btn" (click)="switchAccount()">Sign out</button> and sign in with that Google account.
+            </p>
+          </div>
+        }
+      } @else {
+        <div class="cert-grid">
+          <div class="skeleton card-skeleton"></div>
+        </div>
+      }
+    } @else {
+      <div class="empty-box">
+        <ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon>
+        <h2>Sign in to see your certificates</h2>
+        <p>Sign in with the Google account for the email you used to register for the workshop.</p>
+        <button type="button" class="btn-fill" (click)="signIn()" [disabled]="signingIn">
+          {{ signingIn ? 'Signing in…' : 'Sign in with Google' }}
+        </button>
+      </div>
+    }
+
+    <p class="cert-hint">Need to check someone's certificate? <a routerLink="/certificate">Check a certificate ID</a>.</p>
+  </div>
+  <app-wiof-footer></app-wiof-footer>
+</ion-content>
