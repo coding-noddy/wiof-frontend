@@ -21,6 +21,7 @@
  */
 
 const crypto = require('crypto');
+const { sealCode } = require('./certificate-signing');
 
 /** No 0/O or 1/I, so an ID read aloud or typed from paper comes out right. */
 const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -30,6 +31,13 @@ const MAX_RECIPIENTS = 200;
 const MAX_NAME = 80;
 const MAX_REASON = 300;
 const KINDS = ['participation', 'completion'];
+
+/**
+ * Who signs WIOF certificates (user's decision, 2026-12-17). Copied into
+ * each certificate when it's issued, so a later change here doesn't alter
+ * certificates already given.
+ */
+const SIGNATORY = { name: 'Shivkumar Krishnamoorthy', title: 'Founder, World Is One Family' };
 
 /**
  * Where each programme type's details come from. A course (later) adds an
@@ -93,8 +101,18 @@ function publicPart(cert) {
     issuer: cert.issuer,
     recipientName: cert.recipientName,
     status: cert.status,
+    signatoryName: cert.signatoryName || null,
+    signatoryTitle: cert.signatoryTitle || null,
+    signature: cert.signature || null,
+    sealCode: cert.sealCode || null,
     issuedAt: cert.issuedAt
   };
+}
+
+/** The signature and seal code for a certificate's current details. */
+function signed(cert, sign) {
+  const signature = sign(cert);
+  return { signature, sealCode: sealCode(signature.value) };
 }
 
 /** The programme's doc and details, or a CertificateError. */
@@ -115,7 +133,8 @@ async function loadProgram(db, programType, programId, now) {
  * own, so one bad row doesn't stop the rest; the result says what happened
  * to each: issued, exists (already has one: its ID), or invalid (why).
  */
-async function issueCertificates(db, admin, data, { FieldValue, now = new Date(), newId = newCertificateId }) {
+async function issueCertificates(db, admin, data, { FieldValue, sign, now = new Date(), newId = newCertificateId }) {
+  if (typeof sign !== 'function') throw new CertificateError('failed-precondition', 'Certificate signing is not set up yet.');
   const programType = String((data && data.programType) || '');
   const programId = String((data && data.programId) || '');
   const kind = String((data && data.kind) || 'participation');
@@ -153,10 +172,12 @@ async function issueCertificates(db, admin, data, { FieldValue, now = new Date()
           certId, kind, programType, programId,
           programTitle: program.title, programDate: program.date, issuer: program.issuer,
           recipientName: name, recipientEmail: email,
+          signatoryName: SIGNATORY.name, signatoryTitle: SIGNATORY.title,
           status: 'valid', source: 'manual',
           issuedAt: FieldValue.serverTimestamp(), issuedBy: admin.uid, issuedByEmail: admin.email || null,
           updatedAt: FieldValue.serverTimestamp()
         };
+        Object.assign(cert, signed(cert, sign));
         tx.set(certRef, cert);
         tx.set(db.collection('certificate_public').doc(certId), publicPart(cert));
         tx.set(keyRef, { certId, programType, programId, createdAt: FieldValue.serverTimestamp() });
@@ -179,7 +200,7 @@ async function issueCertificates(db, admin, data, { FieldValue, now = new Date()
  * name?, reason? }. Rename fixes a spelling; revoke withdraws it (the
  * public page then says it was revoked); restore undoes a revoke.
  */
-async function updateCertificate(db, admin, data, { FieldValue }) {
+async function updateCertificate(db, admin, data, { FieldValue, sign }) {
   const certId = String((data && data.certId) || '');
   const action = String((data && data.action) || '');
   if (!isCertificateId(certId)) throw new CertificateError('invalid-argument', 'Not a certificate ID.');
@@ -194,6 +215,11 @@ async function updateCertificate(db, admin, data, { FieldValue }) {
       const name = cleanName(data.name);
       checkName(name);
       changes.recipientName = publicChanges.recipientName = name;
+      // The name is part of what's signed: sign it again (new seal; same ID and link).
+      if (typeof sign !== 'function') throw new CertificateError('failed-precondition', 'Certificate signing is not set up yet.');
+      const re = signed({ ...snap.data(), recipientName: name }, sign);
+      changes.signature = publicChanges.signature = re.signature;
+      changes.sealCode = publicChanges.sealCode = re.sealCode;
     } else if (action === 'revoke') {
       const reason = cleanName(data.reason).slice(0, MAX_REASON);
       changes.status = publicChanges.status = 'revoked';
@@ -212,8 +238,32 @@ async function updateCertificate(db, admin, data, { FieldValue }) {
   });
 }
 
+/**
+ * Signs certificates issued before signing existed (or before a signatory
+ * was added): adds the signatory, then signs. Already-signed ones are left
+ * alone. Returns how many were signed.
+ */
+async function signUnsigned(db, { FieldValue, sign }) {
+  if (typeof sign !== 'function') throw new CertificateError('failed-precondition', 'Certificate signing is not set up yet.');
+  const snap = await db.collection('certificates').get();
+  let count = 0;
+  for (const doc of snap.docs) {
+    const c = doc.data();
+    if (c.signature && c.signature.value) continue;
+    const withSignatory = { ...c, signatoryName: c.signatoryName || SIGNATORY.name, signatoryTitle: c.signatoryTitle || SIGNATORY.title };
+    const s = signed(withSignatory, sign);
+    const changes = { signatoryName: withSignatory.signatoryName, signatoryTitle: withSignatory.signatoryTitle, signature: s.signature, sealCode: s.sealCode };
+    await db.collection('certificates').doc(doc.id).update({ ...changes, updatedAt: FieldValue.serverTimestamp() });
+    await db.collection('certificate_public').doc(doc.id).update(changes);
+    count++;
+  }
+  return { signed: count };
+}
+
 module.exports = {
   CertificateError,
+  SIGNATORY,
+  signUnsigned,
   KINDS,
   MAX_RECIPIENTS,
   PROGRAMS,

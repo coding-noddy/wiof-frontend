@@ -1,17 +1,23 @@
-import { Component, ElementRef, Input } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import qrcode from 'qrcode-generator';
 import {
   PublicCertificate,
   certificateHeading,
   certificateVerb,
   programDateAsDate
 } from 'src/app/models/Certificate';
+import { SealRing, sealRings } from 'src/app/models/certificate-signature';
 
 /**
  * Draws one certificate (A4 landscape) from its record: nothing is stored
  * as an image. It scales with the width it's given (container units), so
  * the same markup is the on-screen view, the admin preview and the PDF
  * (print()).
+ *
+ * Proof marks (docs/CERTIFICATES.md): the signatory, WIOF's seal (drawn
+ * from the certificate's signature, so unique to it) with its seal code,
+ * and a QR code that opens the certificate's check page.
  */
 @Component({
   selector: 'app-certificate-view',
@@ -20,12 +26,40 @@ import {
   standalone: true,
   imports: [DatePipe]
 })
-export class CertificateViewComponent {
+export class CertificateViewComponent implements OnChanges {
   @Input({ required: true }) cert!: PublicCertificate;
-  /** The address printed at the foot, where anyone can check it. */
+  /** The address printed at the foot and in the QR code, where anyone can check it. */
   @Input() verifyUrl = '';
 
+  rings: SealRing[] = [];
+  qrPath = '';
+  qrSize = 0;
+
   constructor(private host: ElementRef<HTMLElement>) {}
+
+  ngOnChanges(): void {
+    this.rings = this.cert?.signature?.value ? sealRings(this.cert.signature.value) : [];
+    this.buildQr();
+  }
+
+  /** The QR code as one SVG path (one square per dark module). */
+  private buildQr(): void {
+    this.qrPath = '';
+    this.qrSize = 0;
+    if (!/^https?:\/\//.test(this.verifyUrl)) return;
+    const qr = qrcode(0, 'M');
+    qr.addData(this.verifyUrl);
+    qr.make();
+    const n = qr.getModuleCount();
+    let d = '';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+      }
+    }
+    this.qrPath = d;
+    this.qrSize = n;
+  }
 
   get heading(): string {
     return certificateHeading(this.cert.kind);
@@ -41,6 +75,12 @@ export class CertificateViewComponent {
 
   get showsClimatEnlighten(): boolean {
     return this.cert.issuer === 'ClimatEnlighten';
+  }
+
+  /** The two halves of the seal code, for the middle of the seal. */
+  get sealLines(): [string, string] | null {
+    const code = this.cert.sealCode || '';
+    return /^[2-9A-Z]{4}-[2-9A-Z]{4}$/.test(code) ? [code.slice(0, 4), code.slice(5)] : null;
   }
 
   /**

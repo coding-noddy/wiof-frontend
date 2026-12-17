@@ -57,12 +57,54 @@ A certificate is a **record, not an image**. It holds an ID, a name, an email, t
 - **`/certificate`** has a box for typing an ID from a printed copy. Lower case, spaces or a missing "WIOF-" are tidied up.
 - **Link previews:** when the link is shared on WhatsApp or LinkedIn, the preview shows the person's name and the workshop, and never the email.
 
+## Proving a certificate
+
+Every certificate carries three marks. Together they prove it came from WIOF and hasn't been changed:
+
+- **Signatory:** "Shivkumar Krishnamoorthy, Founder, World Is One Family" (the user's decision, 17 Dec 2026).
+  - It's copied into each certificate when it's issued, so changing the signatory later doesn't alter certificates already given.
+  - It's set in `SIGNATORY` in `functions/certificates.js`.
+- **Digital signature:**
+  - WIOF signs each certificate's public details with an Ed25519 private key. The details signed are: ID, type, programme, date, issuer, name and signatory.
+  - Only the Cloud Functions can read that key. It's kept in Google Secret Manager as `CERT_SIGNING_KEY`.
+  - The public half is in the website (`certificateKeys` in `src/environments`).
+  - The check page verifies the signature in the visitor's own browser and says "Digitally signed by World Is One Family". If a single letter is changed, it fails.
+  - The signed text is defined twice, in `functions/certificate-signing.js` and `src/app/models/certificate-signature.ts`. Both test suites check the same example, so the two can't drift apart.
+- **WIOF seal and seal code:**
+  - The round seal on the certificate is drawn from its signature: four interlaced rosette rings whose shapes come from the signature's bytes.
+  - Its seal code (for example `7F3K-Q9MD`) comes from SHA-256 of the signature. It's printed in the seal and shown on the check page.
+  - Each certificate's seal is different, and only a WIOF signature produces a matching one. If someone edits a PDF, the paper no longer matches the check page.
+- **QR code:** opens the certificate's check page.
+
+Fixing a name signs the certificate again, so it gets a new seal while its ID and link stay the same. Revoking doesn't change the signature; the check page shows the status from WIOF's records.
+
+**Certificates issued before signing existed** have no seal or signatory. Admin → Certificates offers "Sign them now", which calls `signUnsignedCertificates`.
+
+### Setting up signing (once per Firebase project)
+
+Each project has its own key. **Staging's key was made on 17 Dec 2026. Production needs its own** before 9.17.0 is deployed there.
+
+1. Make a key pair and store the private half straight in Secret Manager, without writing it to disk:
+
+   ```
+   node -e "const c=require('crypto');const k=c.generateKeyPairSync('ed25519');require('fs').writeFileSync('cert-public-key.txt',k.publicKey.export({format:'jwk'}).x);process.stdout.write(k.privateKey.export({type:'pkcs8',format:'pem'}))" | npx firebase functions:secrets:set CERT_SIGNING_KEY --project wiof-production --data-file -
+   ```
+
+2. Put the public half (the contents of `cert-public-key.txt`) into `src/environments/environment.prod.ts` as `certificateKeys: { 'wiof-1': '<public key>' }`. Then delete the file.
+3. Deploy with `-Backend`.
+
+The functions that sign refuse to issue until the key exists.
+
+**Changing the key later:** make a new key with ID `wiof-2`, keep `wiof-1` in `certificateKeys` so older certificates still check, and change the key ID in `functions/index.js`.
+
+**If the private key ever leaks:** make a new key, remove the old public key from the website, and use "Sign them now" after clearing the old signatures. Ask Claude to do this.
+
 ## Data
 
 | Collection | Holds | Who reads it | Who writes it |
 | --- | --- | --- | --- |
 | `certificates/{certId}` | certId, kind, programType, programId, programTitle, programDate, issuer, recipientName, recipientEmail (lower case), status, source, issuedAt/By, updatedAt/By, revokedAt, revokeReason | admins; the member signed in with that email (Google-verified) | Cloud Functions only |
-| `certificate_public/{certId}` | certId, kind, programType, programTitle, programDate, issuer, recipientName, status, issuedAt (**no email**) | anyone, one at a time by ID; listing only for admins | Cloud Functions only |
+| `certificate_public/{certId}` | certId, kind, programType, programTitle, programDate, issuer, recipientName, signatoryName, signatoryTitle, signature, sealCode, status, issuedAt (**no email**) | anyone, one at a time by ID; listing only for admins | Cloud Functions only |
 | `certificate_keys/{type__programId__sha256(email)}` | certId | nobody | Cloud Functions only |
 
 - **Snapshot of the workshop:** the certificate copies the workshop's title and date when it is issued, so later edits to the workshop, or deleting it, don't change certificates already given.

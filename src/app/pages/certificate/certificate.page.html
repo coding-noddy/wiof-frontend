@@ -20,12 +20,35 @@
 
       @case ('found') {
         @if (cert) {
-          @if (cert.status === 'valid') {
+          @if (cert.status === 'valid' && signatureCheck === 'invalid') {
+            <div class="verify-banner is-revoked" role="status">
+              <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+              <div>
+                <strong>These details don't match WIOF's signature</strong>
+                <span>Don't rely on this certificate. Please email worldisonefamily1&#64;gmail.com with its ID, {{ cert.certId }}.</span>
+              </div>
+            </div>
+          } @else if (cert.status === 'valid') {
             <div class="verify-banner is-valid" role="status">
               <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
               <div>
                 <strong>Genuine certificate</strong>
                 <span>Issued by World Is One Family to {{ cert.recipientName }} for "{{ cert.programTitle }}", {{ date | date: 'd MMMM y' }}.</span>
+                @switch (signatureCheck) {
+                  @case ('valid') {
+                    <span class="sig-line">
+                      <ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>
+                      Digitally signed by World Is One Family: checked in your browser just now.
+                      Seal code <strong class="code">{{ cert.sealCode }}</strong> must match the seal on any printed copy.
+                    </span>
+                  }
+                  @case ('unsupported') {
+                    <span class="sig-line muted">This browser can't check the digital signature. The details above come from WIOF's own records.</span>
+                  }
+                  @case (null) {
+                    <span class="sig-line muted">Checking the digital signature…</span>
+                  }
+                }
               </div>
             </div>
           } @else {

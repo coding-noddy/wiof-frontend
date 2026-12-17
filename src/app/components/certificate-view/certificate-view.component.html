@@ -19,16 +19,57 @@
     </div>
 
     <footer class="cert-foot">
-      <div class="foot-issuer">
+      <div class="foot-signatory">
         <span class="foot-line"></span>
-        <span class="foot-label">World Is One Family</span>
-        <span class="foot-sub">{{ cert.issuer === 'ClimatEnlighten' ? 'ClimatEnlighten · Climate education' : 'Issuer' }}</span>
-      </div>
-      <div class="foot-verify">
-        <span class="foot-id">Certificate ID <strong>{{ cert.certId }}</strong></span>
-        @if (verifyUrl) {
-          <span class="foot-url">Check it at {{ verifyUrl }}</span>
+        @if (cert.signatoryName) {
+          <span class="foot-label">{{ cert.signatoryName }}</span>
+          <span class="foot-sub">{{ cert.signatoryTitle }}</span>
+        } @else {
+          <span class="foot-label">World Is One Family</span>
+          <span class="foot-sub">{{ cert.issuer === 'ClimatEnlighten' ? 'ClimatEnlighten · Climate education' : 'Issuer' }}</span>
         }
+      </div>
+
+      <div class="foot-seal">
+        @if (rings.length) {
+          <svg viewBox="0 0 200 200" class="seal" role="img" [attr.aria-label]="'WIOF seal ' + (cert.sealCode || '')">
+            <defs>
+              <path [attr.id]="'seal-arc-' + cert.certId" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" />
+            </defs>
+            <circle cx="100" cy="100" r="96" class="seal-edge" />
+            <circle cx="100" cy="100" r="72" class="seal-inner-edge" />
+            <text class="seal-arc-text">
+              <textPath [attr.href]="'#seal-arc-' + cert.certId" startOffset="0">
+                WORLD IS ONE FAMILY · DIGITALLY SIGNED · WORLD IS ONE FAMILY · DIGITALLY SIGNED ·
+              </textPath>
+            </text>
+            @for (ring of rings; track $index) {
+              <path [attr.d]="ring.d" [attr.stroke]="ring.color" [attr.stroke-width]="ring.width" fill="none" />
+            }
+            @if (sealLines; as lines) {
+              <circle cx="100" cy="100" r="19" class="seal-core" />
+              <text x="100" y="97" class="seal-code">{{ lines[0] }}</text>
+              <text x="100" y="111" class="seal-code">{{ lines[1] }}</text>
+            }
+          </svg>
+          <span class="seal-caption">Seal {{ cert.sealCode }}</span>
+        }
+      </div>
+
+      <div class="foot-verify">
+        @if (qrPath) {
+          <svg class="qr" [attr.viewBox]="'-2 -2 ' + (qrSize + 4) + ' ' + (qrSize + 4)" role="img" aria-label="QR code: open this certificate's check page"
+            shape-rendering="crispEdges">
+            <rect x="-2" y="-2" [attr.width]="qrSize + 4" [attr.height]="qrSize + 4" fill="#fff" />
+            <path [attr.d]="qrPath" fill="#2b2420" />
+          </svg>
+        }
+        <div class="verify-text">
+          <span class="foot-id">Certificate ID <strong>{{ cert.certId }}</strong></span>
+          @if (verifyUrl) {
+            <span class="foot-url">Scan or visit {{ verifyUrl }}</span>
+          }
+        </div>
       </div>
     </footer>
 

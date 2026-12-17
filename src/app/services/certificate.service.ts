@@ -98,6 +98,12 @@ export class CertificateService {
     return from(call({ certId, action, ...extra }).then((r) => r.data));
   }
 
+  /** Admin: signs every certificate issued before signing existed. */
+  signUnsigned(): Observable<{ signed: number }> {
+    const call = httpsCallable<unknown, { signed: number }>(getWiofFunctions(), 'signUnsignedCertificates');
+    return from(call({}).then((r) => r.data));
+  }
+
   /** The certificate's public address, for sharing and printing on it. */
   static url(certId: string): string {
     return `${window.location.origin}/certificate/${certId}`;

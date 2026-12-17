@@ -16,6 +16,11 @@ import { CertificateService } from 'src/app/services/certificate.service';
 import { WorkshopService } from 'src/app/services/workshop.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 
+/** Who signs (functions/certificates.js SIGNATORY), for the preview only. */
+const SIGNATORY_PREVIEW = { name: 'Shivkumar Krishnamoorthy', title: 'Founder, World Is One Family' };
+/** Any 64 bytes, so the preview shows what a seal looks like. */
+const SAMPLE_SIGNATURE = 'U2FtcGxlIHNlYWwgZm9yIHRoZSBwcmV2aWV3IG9ubHk7IGEgcmVhbCBvbmUgY29tZXMgZnJvbSBXSU9GJ3Mga2V5Lg';
+
 /**
  * Admin → Certificates (docs/CERTIFICATES.md). Pick a workshop that has
  * ended, paste who took part ("Name, email" per line, straight from a
@@ -145,6 +150,12 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
       programDate: w.eventDate,
       issuer: 'ClimatEnlighten',
       recipientName: first.name,
+      // Shown as on a real one; the seal here is a sample (the real one
+      // comes from the certificate's own signature when it's issued).
+      signatoryName: SIGNATORY_PREVIEW.name,
+      signatoryTitle: SIGNATORY_PREVIEW.title,
+      signature: { alg: 'Ed25519', kid: 'preview', value: SAMPLE_SIGNATURE },
+      sealCode: 'XXXX-XXXX',
       status: 'valid'
     };
   }
@@ -181,6 +192,29 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     return this.issued.filter(
       (c) => c.recipientName.toLowerCase().includes(q) || c.recipientEmail.includes(q) || c.certId.toLowerCase().includes(q)
     );
+  }
+
+  /** Issued before signing existed: no seal, no signature. */
+  get unsignedCount(): number {
+    return this.issued.filter((c) => !c.signature?.value).length;
+  }
+
+  signingOlder = false;
+
+  signOlder(): void {
+    if (this.signingOlder) return;
+    this.signingOlder = true;
+    this.certificates.signUnsigned().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.signingOlder = false;
+        void this.uiUtil.presentToast(`${res.signed} certificate${res.signed === 1 ? '' : 's'} signed`, 'success');
+        this.loadIssued();
+      },
+      error: (e) => {
+        this.signingOlder = false;
+        void this.uiUtil.presentToast(e?.message || "Couldn't sign them. Please try again.", 'error');
+      }
+    });
   }
 
   get validCount(): number {

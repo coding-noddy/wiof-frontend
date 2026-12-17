@@ -20,8 +20,23 @@ export interface PublicCertificate {
   /** e.g. 'ClimatEnlighten'. */
   issuer: string;
   recipientName: string;
+  /** Who signs it, copied in when it was issued, e.g. 'Founder, World Is One Family'. */
+  signatoryName?: string | null;
+  signatoryTitle?: string | null;
+  /** WIOF's Ed25519 signature over its details (certificate-signature.ts). */
+  signature?: CertificateSignature | null;
+  /** 'XXXX-XXXX', from the signature: printed next to the seal. */
+  sealCode?: string | null;
   status: CertificateStatus;
   issuedAt?: any;
+}
+
+export interface CertificateSignature {
+  alg: 'Ed25519';
+  /** Which WIOF key signed it (environment.certificateKeys). */
+  kid: string;
+  /** base64url, 64 bytes. */
+  value: string;
 }
 
 /** certificates/{certId}: the full record, for admins and the recipient. */

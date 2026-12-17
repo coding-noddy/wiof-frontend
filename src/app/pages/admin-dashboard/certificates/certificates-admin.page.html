@@ -86,7 +86,7 @@
           <div class="preview-col">
             <span class="field-label">Preview</span>
             @if (preview) {
-              <app-certificate-view [cert]="preview" verifyUrl="worldisonefamily.com/certificate/WIOF-XXXX-XXXX"></app-certificate-view>
+              <app-certificate-view [cert]="preview" verifyUrl="https://worldisonefamily.com/certificate/WIOF-XXXX-XXXX"></app-certificate-view>
               <span class="field-hint">The first person on the list. Each gets their own ID when issued.</span>
             } @else {
               <div class="preview-empty">Check the list to see a preview</div>
@@ -155,6 +155,15 @@
           to email people their certificates.
         </p>
 
+        @if (unsignedCount) {
+          <div class="unsigned-note">
+            <span>{{ unsignedCount }} of these {{ unsignedCount === 1 ? 'was' : 'were' }} issued before certificates were signed, so {{ unsignedCount === 1 ? 'it has' : 'they have' }} no seal or signatory.</span>
+            <button class="btn-primary" (click)="signOlder()" [disabled]="signingOlder">
+              <ion-icon aria-hidden="true" name="finger-print-outline"></ion-icon> {{ signingOlder ? 'Signing…' : 'Sign them now' }}
+            </button>
+          </div>
+        }
+
         @if (issued.length > 5) {
           <input class="field-input filter-input" type="search" [(ngModel)]="filter" placeholder="Filter by name, email or ID" />
         }
@@ -175,7 +184,10 @@
                   <tr [class.is-revoked]="c.status === 'revoked'">
                     <td class="cell-title">{{ c.recipientName }}</td>
                     <td>{{ c.recipientEmail }}</td>
-                    <td><a class="cell-link mono" [routerLink]="['/certificate', c.certId]" target="_blank">{{ c.certId }}</a></td>
+                    <td>
+                      <a class="cell-link mono" [routerLink]="['/certificate', c.certId]" target="_blank">{{ c.certId }}</a>
+                      @if (c.sealCode) { <div class="cell-subtitle mono">Seal {{ c.sealCode }}</div> }
+                    </td>
                     <td>
                       <span class="status-badge" [class.published]="c.status === 'valid'" [class.inactive]="c.status === 'revoked'"
                         [attr.title]="c.revokeReason || null">

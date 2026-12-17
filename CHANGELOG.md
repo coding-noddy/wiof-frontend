@@ -9,7 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [9.17.0] - 2026-12-17
 
-Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertificate`, and `socialMetaTags` for certificate link previews). Needs `-Backend`. Design: `docs/CERTIFICATES.md`.
+Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertificate`, `signUnsignedCertificates`, and `socialMetaTags` for certificate link previews). Needs `-Backend`. **Before the prod deploy:** create the production signing key and put its public half in `environment.prod.ts` (docs/CERTIFICATES.md, "Setting up signing"). Design: `docs/CERTIFICATES.md`.
 
 ### Added
 - **Certificates for workshop participants.** A certificate is a record (ID, name, email, workshop), and the site draws it, so no image files are stored.
@@ -24,6 +24,12 @@ Hosting, Firestore rules and Cloud Functions (`issueCertificates`, `updateCertif
   - The owner can add it to LinkedIn.
   - Share the link; shared links get a preview with the name and workshop, never the email.
 - **`/certificate`**: type in an ID from a printed certificate to check it.
+- **Proof marks on every certificate:**
+  - The signatory: Shivkumar Krishnamoorthy, Founder, World Is One Family.
+  - WIOF's digital signature (Ed25519; the key is in Secret Manager and only the Cloud Functions can use it), checked in the visitor's browser on the check page.
+  - A unique WIOF seal and seal code, drawn from the signature.
+  - A QR code that opens the check page.
+  - Admin → Certificates can sign certificates issued before signing existed.
 
 ### Changed
 - Privacy policy and `/delete-account`: what a certificate holds, that its public page shows the name but never the email, and that certificates stay after an account is deleted (email WIOF to withdraw one).

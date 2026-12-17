@@ -27,7 +27,25 @@ const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./budd
 const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
 const { buddyDayVisitUpdate } = require('./buddy-days');
 const { AccountDeletionError, signedInRecently, deleteAccountData } = require('./account-deletion');
-const { CertificateError, issueCertificates, updateCertificate } = require('./certificates');
+const { CertificateError, issueCertificates, signUnsigned, updateCertificate } = require('./certificates');
+const { makeSigner } = require('./certificate-signing');
+
+/**
+ * WIOF's certificate signing key (Ed25519, PKCS#8 PEM) lives in Secret
+ * Manager as CERT_SIGNING_KEY and is given only to the functions that sign.
+ * Its public half is in src/environments (certificateKeys). Key ID 'wiof-1'.
+ */
+const CERT_SECRETS = { secrets: ['CERT_SIGNING_KEY'] };
+let certSigner = null;
+function certificateSigner() {
+  if (!certSigner) {
+    const pem = (process.env.CERT_SIGNING_KEY || '').trim();
+    if (!pem) throw new functions.https.HttpsError('failed-precondition', 'Certificate signing is not set up yet (CERT_SIGNING_KEY).');
+    // A key pasted as one line keeps its line breaks as "\n": restore them.
+    certSigner = makeSigner(pem.replace(/\\n/g, '\n'), 'wiof-1');
+  }
+  return certSigner;
+}
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -1127,12 +1145,12 @@ exports.reviewBuddyStory = functions
  */
 exports.issueCertificates = functions
   .region(REGION)
-  .runWith({ timeoutSeconds: 120, ...APP_CHECK })
+  .runWith({ timeoutSeconds: 120, ...APP_CHECK, ...CERT_SECRETS })
   .https.onCall(withErrorLogging('issueCertificates', async (data, context) => {
     await requireAdmin(context);
     const by = { uid: context.auth.uid, email: (context.auth.token && context.auth.token.email) || null };
     try {
-      const result = await issueCertificates(db, by, data, { FieldValue: admin.firestore.FieldValue });
+      const result = await issueCertificates(db, by, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
       console.log(JSON.stringify({ fn: 'issueCertificates', by: by.uid, programId: data && data.programId, issued: result.issued, exists: result.exists, invalid: result.invalid }));
       return result;
     } catch (error) {
@@ -1144,11 +1162,27 @@ exports.issueCertificates = functions
 /** Certificates: an admin fixes a name, revokes one, or restores it. data: { certId, action, name?, reason? }. */
 exports.updateCertificate = functions
   .region(REGION)
-  .runWith(APP_CHECK)
+  .runWith({ ...APP_CHECK, ...CERT_SECRETS })
   .https.onCall(withErrorLogging('updateCertificate', async (data, context) => {
     await requireAdmin(context);
     try {
-      return await updateCertificate(db, { uid: context.auth.uid }, data, { FieldValue: admin.firestore.FieldValue });
+      return await updateCertificate(db, { uid: context.auth.uid }, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
+    } catch (error) {
+      if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
+      throw error;
+    }
+  }));
+
+/** Certificates: an admin signs the ones issued before signing existed (Admin → Certificates). */
+exports.signUnsignedCertificates = functions
+  .region(REGION)
+  .runWith({ timeoutSeconds: 300, ...APP_CHECK, ...CERT_SECRETS })
+  .https.onCall(withErrorLogging('signUnsignedCertificates', async (data, context) => {
+    await requireAdmin(context);
+    try {
+      const result = await signUnsigned(db, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
+      console.log(JSON.stringify({ fn: 'signUnsignedCertificates', by: context.auth.uid, ...result }));
+      return result;
     } catch (error) {
       if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
       throw error;

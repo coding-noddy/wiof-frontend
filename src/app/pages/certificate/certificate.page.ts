@@ -11,7 +11,9 @@ import {
   normaliseCertificateId,
   programDateAsDate
 } from 'src/app/models/Certificate';
+import { SignatureCheck, checkSignature, sealCodeOf } from 'src/app/models/certificate-signature';
 import { AuthService } from 'src/app/services/auth.service';
+import { environment } from 'src/environments/environment';
 import { CertificateService } from 'src/app/services/certificate.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 import { shareLink } from 'src/app/util/share-link';
@@ -39,6 +41,8 @@ export class CertificatePage implements OnInit, OnDestroy {
   lookedUp = '';
   typedId = '';
   isOwner = false;
+  /** WIOF's digital signature on it, checked in this browser; null while checking. */
+  signatureCheck: SignatureCheck | null = null;
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -58,6 +62,7 @@ export class CertificatePage implements OnInit, OnDestroy {
           this.lookedUp = raw;
           this.cert = null;
           this.isOwner = false;
+          this.signatureCheck = null;
           if (!raw) {
             this.state = 'form';
             return of(null);
@@ -90,9 +95,21 @@ export class CertificatePage implements OnInit, OnDestroy {
         this.state = res.cert ? 'found' : 'not-found';
         if (res.cert) {
           this.title.setTitle(`${res.cert.recipientName}: ${res.cert.programTitle} | WIOF certificate`);
+          void this.checkSignature(res.cert);
           this.checkOwner(res.cert.certId);
         }
       });
+  }
+
+  /**
+   * Checks the signature against WIOF's public key, and that the seal code
+   * is the one the signature gives (so the printed seal can be trusted too).
+   */
+  private async checkSignature(cert: PublicCertificate): Promise<void> {
+    this.signatureCheck = null;
+    let result = await checkSignature(cert, environment.certificateKeys);
+    if (result === 'valid' && cert.signature && cert.sealCode !== (await sealCodeOf(cert.signature.value))) result = 'invalid';
+    if (this.cert?.certId === cert.certId) this.signatureCheck = result;
   }
 
   /** The owner (or an admin) can read the full record; anyone else can't. */

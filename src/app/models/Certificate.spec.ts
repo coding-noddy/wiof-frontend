@@ -6,6 +6,7 @@ import {
   parseRecipients,
   PublicCertificate
 } from './Certificate';
+import { canonicalText, checkSignature, sealCodeOf, sealRings } from './certificate-signature';
 
 describe('Certificate helpers', () => {
   describe('parseRecipients', () => {
@@ -79,5 +80,52 @@ describe('Certificate helpers', () => {
       expect(url.searchParams.get('certId')).toBe('WIOF-7KQ3-M9XD');
       expect(url.searchParams.get('certUrl')).toBe('https://worldisonefamily.com/certificate/WIOF-7KQ3-M9XD');
     });
+  });
+});
+
+/**
+ * The same example as functions/certificate-signing.test.js (throwaway test
+ * key, not WIOF's), so the website and the server agree on what is signed.
+ */
+describe('Certificate signatures', () => {
+  const TEST_PUBLIC_KEY = 'yjjHstmcaO6-2mLtjFmxIbrV4e1VkzYKDZE2V5JV0Po';
+  const signedCert: PublicCertificate = {
+    certId: 'WIOF-7KQ3-M9XD',
+    kind: 'participation',
+    programType: 'workshop',
+    programTitle: 'Foundations of Sustainability',
+    programDate: '2026-10-20',
+    issuer: 'ClimatEnlighten',
+    recipientName: 'प्रिया शर्मा',
+    signatoryName: 'Shivkumar Krishnamoorthy',
+    signatoryTitle: 'Founder, World Is One Family',
+    signature: { alg: 'Ed25519', kid: 'test', value: 'OetEo08USL6mWB7bxuvNPJj93H8p7kAySLiW9pQ5pMTk9ARMMzYwT2nMZfGEtRb1o6hHimM2mo1QeXdCE6lvAg' },
+    sealCode: '3PKW-WW6U',
+    status: 'valid'
+  };
+
+  it('builds the same signed text as the server', () => {
+    expect(canonicalText(signedCert)).toBe(
+      '["WIOF-CERT-1","WIOF-7KQ3-M9XD","participation","workshop","Foundations of Sustainability","2026-10-20","ClimatEnlighten","प्रिया शर्मा","Shivkumar Krishnamoorthy","Founder, World Is One Family"]'
+    );
+  });
+
+  it("verifies the server's signature, and catches any change", async () => {
+    expect(await checkSignature(signedCert, { test: TEST_PUBLIC_KEY })).toBe('valid');
+    expect(await checkSignature({ ...signedCert, recipientName: 'Priya Sharma' }, { test: TEST_PUBLIC_KEY })).toBe('invalid');
+    expect(await checkSignature(signedCert, {})).toBe('unknown-key');
+    expect(await checkSignature({ ...signedCert, signature: null }, { test: TEST_PUBLIC_KEY })).toBe('unsigned');
+  });
+
+  it('works out the same seal code as the server', async () => {
+    expect(await sealCodeOf(signedCert.signature!.value)).toBe('3PKW-WW6U');
+  });
+
+  it('draws a different seal for a different signature', () => {
+    const a = sealRings(signedCert.signature!.value);
+    const b = sealRings('A' + signedCert.signature!.value.slice(1));
+    expect(a.length).toBe(4);
+    expect(a[0].d).not.toBe(b[0].d);
+    expect(sealRings(signedCert.signature!.value)[0].d).toBe(a[0].d);
   });
 });
