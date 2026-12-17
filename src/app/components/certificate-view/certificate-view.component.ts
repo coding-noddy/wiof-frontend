@@ -56,9 +56,14 @@ export class CertificateViewComponent {
     root.id = 'certificate-print-root';
     root.appendChild(sheet.cloneNode(true));
     document.body.appendChild(root);
+    // One A4 landscape page with no margins, for this print only.
+    const pageSize = document.createElement('style');
+    pageSize.textContent = '@page { size: A4 landscape; margin: 0; }';
+    document.head.appendChild(pageSize);
     document.documentElement.classList.add('printing-certificate');
     const done = () => {
       document.documentElement.classList.remove('printing-certificate');
+      pageSize.remove();
       root.remove();
       window.removeEventListener('afterprint', done);
     };

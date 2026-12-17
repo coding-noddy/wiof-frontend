@@ -277,13 +277,9 @@ a.wiof-el-tag:focus-visible {
 }
 
 // Certificates (CertificateViewComponent.print): while printing one, only
-// the copy at the top of <body> is shown, on one A4 landscape page (a
-// named page, so printing anything else keeps the browser's own layout).
-@page certificate {
-  size: A4 landscape;
-  margin: 0;
-}
-
+// the copy at the top of <body> is shown. The A4 landscape page size is
+// added by print() for that print only, so printing anything else keeps the
+// browser's own layout.
 #certificate-print-root {
   display: none;
 }
@@ -302,7 +298,6 @@ a.wiof-el-tag:focus-visible {
 
     #certificate-print-root {
       display: block;
-      page: certificate;
       width: 297mm;
       height: 210mm;
       overflow: hidden;
