@@ -16,8 +16,11 @@ import { CertificateService } from 'src/app/services/certificate.service';
 import { WorkshopService } from 'src/app/services/workshop.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 
-/** Who signs (functions/certificates.js SIGNATORY), for the preview only. */
-const SIGNATORY_PREVIEW = { name: 'Shivkumar Krishnamoorthy', title: 'Founder, World Is One Family' };
+/** Who signs workshop certificates (functions/certificates.js PROGRAMS.workshop), for the preview only. */
+const SIGNATORIES_PREVIEW = [
+  { name: 'Shivkumar Krishnamoorthy', title: 'Director, ClimatEnlighten' },
+  { name: 'Devraj Soni', title: 'Director, ClimatEnlighten' }
+];
 /** Any 64 bytes, so the preview shows what a seal looks like. */
 const SAMPLE_SIGNATURE = 'U2FtcGxlIHNlYWwgZm9yIHRoZSBwcmV2aWV3IG9ubHk7IGEgcmVhbCBvbmUgY29tZXMgZnJvbSBXSU9GJ3Mga2V5Lg';
 
@@ -143,7 +146,7 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     const first = this.ready[0];
     if (!w || !first) return null;
     return {
-      certId: 'WIOF-XXXX-XXXX',
+      certId: 'CE-XXXX-XXXX',
       kind: this.kind,
       programType: 'workshop',
       programTitle: w.title,
@@ -152,8 +155,7 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
       recipientName: first.name,
       // Shown as on a real one; the seal here is a sample (the real one
       // comes from the certificate's own signature when it's issued).
-      signatoryName: SIGNATORY_PREVIEW.name,
-      signatoryTitle: SIGNATORY_PREVIEW.title,
+      signatories: SIGNATORIES_PREVIEW,
       signature: { alg: 'Ed25519', kid: 'preview', value: SAMPLE_SIGNATURE },
       sealCode: 'XXXX-XXXX',
       status: 'valid'

@@ -108,13 +108,14 @@ function certificateMeta(cert, fallbackImage) {
   const heading = cert.kind === 'completion' ? 'Certificate of Completion' : 'Certificate of Participation';
   const name = String(cert.recipientName || '').trim();
   const programme = String(cert.programTitle || '').trim();
-  const issuer = cert.issuer ? `${cert.issuer}, World Is One Family` : 'World Is One Family';
+  // The issuer is who gives the certificate: ClimatEnlighten for workshops (not WIOF).
+  const issuer = String(cert.issuer || 'World Is One Family').trim();
   return cert.status === 'revoked'
-    ? { title: `Revoked certificate ${cert.certId}`, description: 'This certificate was withdrawn by World Is One Family and is no longer valid.', author: 'WIOF', imageUrl: fallbackImage, type: 'article' }
+    ? { title: `Revoked certificate ${cert.certId}`, description: `This certificate was withdrawn by ${issuer} and is no longer valid.`, author: issuer, imageUrl: fallbackImage, type: 'article' }
     : {
       title: `${name}: ${heading}`,
       description: `${heading} for "${programme}", issued by ${issuer}. Open the link to see the certificate and check it is genuine.`,
-      author: 'WIOF',
+      author: issuer,
       imageUrl: fallbackImage,
       type: 'article'
     };

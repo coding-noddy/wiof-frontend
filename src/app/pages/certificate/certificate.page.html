@@ -24,7 +24,7 @@
             <div class="verify-banner is-revoked" role="status">
               <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
               <div>
-                <strong>These details don't match WIOF's signature</strong>
+                <strong>These details don't match the certificate's digital signature</strong>
                 <span>Don't rely on this certificate. Please email worldisonefamily1&#64;gmail.com with its ID, {{ cert.certId }}.</span>
               </div>
             </div>
@@ -33,17 +33,17 @@
               <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
               <div>
                 <strong>Genuine certificate</strong>
-                <span>Issued by World Is One Family to {{ cert.recipientName }} for "{{ cert.programTitle }}", {{ date | date: 'd MMMM y' }}.</span>
+                <span>Issued by {{ issuer }} to {{ cert.recipientName }} for "{{ cert.programTitle }}", {{ date | date: 'd MMMM y' }}.</span>
                 @switch (signatureCheck) {
                   @case ('valid') {
                     <span class="sig-line">
                       <ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>
-                      Digitally signed by World Is One Family: checked in your browser just now.
+                      Digitally signed by {{ issuer }}: checked in your browser just now.
                       Seal code <strong class="code">{{ cert.sealCode }}</strong> must match the seal on any printed copy.
                     </span>
                   }
                   @case ('unsupported') {
-                    <span class="sig-line muted">This browser can't check the digital signature. The details above come from WIOF's own records.</span>
+                    <span class="sig-line muted">This browser can't check the digital signature. The details above come from the official certificate records.</span>
                   }
                   @case (null) {
                     <span class="sig-line muted">Checking the digital signature…</span>
@@ -56,7 +56,7 @@
               <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
               <div>
                 <strong>This certificate has been revoked</strong>
-                <span>World Is One Family withdrew certificate {{ cert.certId }}. It is no longer valid.</span>
+                <span>{{ issuer }} withdrew certificate {{ cert.certId }}. It is no longer valid.</span>
               </div>
             </div>
           }
@@ -88,8 +88,8 @@
       @case ('not-found') {
         <h1 class="privacy-title">Certificate not found</h1>
         <p>
-          There's no WIOF certificate with the ID <strong>{{ lookedUp }}</strong>.
-          Check it against the certificate: IDs look like <strong>WIOF-7KQ3-M9XD</strong>.
+          There's no certificate with the ID <strong>{{ lookedUp }}</strong>.
+          Check it against the certificate: IDs look like <strong>CE-7KQ3-M9XD</strong>.
         </p>
       }
 
@@ -99,9 +99,9 @@
       }
 
       @case ('form') {
-        <h1 class="privacy-title">Check a WIOF certificate</h1>
+        <h1 class="privacy-title">Check a certificate</h1>
         <p>
-          Every certificate from World Is One Family and ClimatEnlighten has an ID at the bottom.
+          Every ClimatEnlighten workshop certificate has its ID at the top left, and a QR code that opens this page.
           Type it in to see the certificate and check it's genuine.
         </p>
       }
@@ -110,7 +110,7 @@
     @if (state === 'form' || state === 'not-found' || state === 'error') {
       <form class="verify-form" (ngSubmit)="check()">
         <label for="cert-id" class="sr-only">Certificate ID</label>
-        <input id="cert-id" name="certId" type="text" [(ngModel)]="typedId" placeholder="WIOF-XXXX-XXXX"
+        <input id="cert-id" name="certId" type="text" [(ngModel)]="typedId" placeholder="CE-XXXX-XXXX"
           autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" />
         <button type="submit" class="btn-fill">Check</button>
       </form>

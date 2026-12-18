@@ -8,6 +8,8 @@ import { PublicCertificate } from './Certificate';
  */
 
 const SIGNATURE_FORMAT = 'WIOF-CERT-1';
+/** Certificates with a list of signatories (9.17.1 on). */
+const SIGNATURE_FORMAT_2 = 'WIOF-CERT-2';
 const SEAL_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 export type SignatureCheck =
@@ -22,20 +24,16 @@ export type SignatureCheck =
   /** This browser can't check Ed25519 signatures. */
   | 'unsupported';
 
-/** The certificate's public details, in a fixed order, as one string. */
+/**
+ * The certificate's public details, in a fixed order, as one string. Format
+ * 2 when it has a list of signatories; format 1 (one signatory) for older ones.
+ */
 export function canonicalText(c: PublicCertificate): string {
-  return JSON.stringify([
-    SIGNATURE_FORMAT,
-    c.certId,
-    c.kind,
-    c.programType,
-    c.programTitle,
-    c.programDate,
-    c.issuer,
-    c.recipientName,
-    c.signatoryName || '',
-    c.signatoryTitle || ''
-  ]);
+  const common = [c.certId, c.kind, c.programType, c.programTitle, c.programDate, c.issuer, c.recipientName];
+  if (Array.isArray(c.signatories)) {
+    return JSON.stringify([SIGNATURE_FORMAT_2, ...common, c.signatories.map((s) => [s.name || '', s.title || ''])]);
+  }
+  return JSON.stringify([SIGNATURE_FORMAT, ...common, c.signatoryName || '', c.signatoryTitle || '']);
 }
 
 export function base64UrlToBytes(s: string): Uint8Array<ArrayBuffer> {

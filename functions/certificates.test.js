@@ -5,7 +5,7 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  CertificateError, SIGNATORY, cleanName, isCertificateId, issueCertificates, keyFor, newCertificateId, signUnsigned, updateCertificate
+  CertificateError, PROGRAMS, cleanName, isCertificateId, issueCertificates, keyFor, newCertificateId, signUnsigned, updateCertificate
 } = require('./certificates');
 const { makeSigner, verifySignature } = require('./certificate-signing');
 const { TEST_PRIVATE_KEY, TEST_PUBLIC_KEY } = require('./certificate-signing.fixture');
@@ -61,12 +61,20 @@ const seed = () => ({
 const AFTER = new Date('2026-12-17T10:00:00Z');
 
 describe('newCertificateId', () => {
-  it('makes IDs like WIOF-7KQ3-M9XD without 0, O, 1 or I', () => {
+  it('makes IDs like CE-7KQ3-M9XD without 0, O, 1 or I', () => {
     for (let i = 0; i < 200; i++) {
       const id = newCertificateId();
+      assert.match(id, /^CE-/);
       assert.ok(isCertificateId(id), id);
-      assert.doesNotMatch(id.slice(5), /[01OI]/);
+      assert.doesNotMatch(id.slice(3), /[01OI]/);
     }
+    assert.equal(isCertificateId('CE-0000-AAAA'), false);
+    assert.equal(isCertificateId('ce-7kq3-m9xd'), false);
+    assert.equal(isCertificateId('XX-7KQ3-M9XD'), false);
+  });
+
+  it('still accepts the first WIOF-… IDs', () => {
+    assert.equal(isCertificateId('WIOF-7KQ3-M9XD'), true);
     assert.equal(isCertificateId('WIOF-0000-AAAA'), false);
     assert.equal(isCertificateId('wiof-7kq3-m9xd'), false);
   });
@@ -89,6 +97,7 @@ describe('issueCertificates', () => {
     }, { FieldValue, sign, now: AFTER });
     assert.equal(res.issued, 2);
     const id = res.results[0].certId;
+    assert.match(id, /^CE-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
     assert.ok(isCertificateId(id));
     const cert = db.data.certificates.get(id);
     assert.equal(cert.recipientEmail, 'asha@example.com');
@@ -104,12 +113,17 @@ describe('issueCertificates', () => {
     assert.equal(db.data.certificate_keys.get(keyFor('workshop', 'w1', 'asha@example.com')).certId, id);
   });
 
-  it('signs each one in the name of the signatory, verifiable from the public copy alone', async () => {
+  it("signs each one in the names of ClimatEnlighten's two Directors, verifiable from the public copy alone", async () => {
     const db = fakeDb(seed());
     const res = await issueCertificates(db, ADMIN, { programType: 'workshop', programId: 'w1', recipients: [{ name: 'Asha Rao', email: 'asha@example.com' }] }, { FieldValue, sign, now: AFTER });
     const pub = db.data.certificate_public.get(res.results[0].certId);
-    assert.equal(pub.signatoryName, SIGNATORY.name);
-    assert.equal(pub.signatoryTitle, SIGNATORY.title);
+    assert.equal(pub.issuer, 'ClimatEnlighten');
+    assert.deepEqual(pub.signatories, [
+      { name: 'Shivkumar Krishnamoorthy', title: 'Director, ClimatEnlighten' },
+      { name: 'Devraj Soni', title: 'Director, ClimatEnlighten' }
+    ]);
+    assert.notEqual(pub.signatories, PROGRAMS.workshop.signatories, 'a copy, not the shared list');
+    assert.equal(pub.signatoryName, null);
     assert.equal(pub.signature.alg, 'Ed25519');
     assert.match(pub.sealCode, /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
     assert.equal(verifySignature(pub, pub.signature, TEST_PUBLIC_KEY), true);
@@ -212,13 +226,32 @@ describe('updateCertificate', () => {
 });
 
 describe('signUnsigned', () => {
-  it('adds the signatory and signs certificates issued before signing, and leaves signed ones alone', async () => {
+  it("adds today's signatories and signs certificates issued before signing, and leaves signed ones alone", async () => {
     const old = { certId: 'WIOF-AAAA-BBBB', kind: 'participation', programType: 'workshop', programTitle: 'T', programDate: '2026-10-20', issuer: 'ClimatEnlighten', recipientName: 'Asha', status: 'valid' };
     const db = fakeDb({ certificates: { [old.certId]: { ...old, recipientEmail: 'asha@example.com' } }, certificate_public: { [old.certId]: { ...old } } });
     assert.deepEqual(await signUnsigned(db, { FieldValue, sign }), { signed: 1 });
     const pub = db.data.certificate_public.get(old.certId);
-    assert.equal(pub.signatoryName, SIGNATORY.name);
+    assert.deepEqual(pub.signatories, PROGRAMS.workshop.signatories);
     assert.equal(verifySignature(pub, pub.signature, TEST_PUBLIC_KEY), true);
     assert.deepEqual(await signUnsigned(db, { FieldValue, sign }), { signed: 0 });
+  });
+
+  it('keeps the one signatory of a certificate that already names one (format 1)', async () => {
+    const old = { certId: 'WIOF-CCCC-DDDD', kind: 'participation', programType: 'workshop', programTitle: 'T', programDate: '2026-10-20', issuer: 'ClimatEnlighten', recipientName: 'Ravi', status: 'valid', signatoryName: 'Shivkumar Krishnamoorthy', signatoryTitle: 'Founder, World Is One Family' };
+    const db = fakeDb({ certificates: { [old.certId]: { ...old, recipientEmail: 'ravi@example.com' } }, certificate_public: { [old.certId]: { ...old } } });
+    assert.deepEqual(await signUnsigned(db, { FieldValue, sign }), { signed: 1 });
+    const pub = db.data.certificate_public.get(old.certId);
+    assert.equal(pub.signatories, undefined);
+    assert.equal(pub.signatoryName, 'Shivkumar Krishnamoorthy');
+    assert.equal(verifySignature(pub, pub.signature, TEST_PUBLIC_KEY), true);
+  });
+
+  it('a rename of an older certificate re-signs it in its own format', async () => {
+    const old = { certId: 'WIOF-EEEE-FFFF', kind: 'participation', programType: 'workshop', programTitle: 'T', programDate: '2026-10-20', issuer: 'ClimatEnlighten', recipientName: 'Ravi', status: 'valid', signatoryName: 'Shivkumar Krishnamoorthy', signatoryTitle: 'Founder, World Is One Family' };
+    const db = fakeDb({ certificates: { [old.certId]: { ...old, recipientEmail: 'ravi@example.com' } }, certificate_public: { [old.certId]: { ...old } } });
+    await updateCertificate(db, ADMIN, { certId: old.certId, action: 'rename', name: 'Ravi Kumar' }, { FieldValue, sign });
+    const pub = db.data.certificate_public.get(old.certId);
+    assert.equal(pub.recipientName, 'Ravi Kumar');
+    assert.equal(verifySignature(pub, pub.signature, TEST_PUBLIC_KEY), true);
   });
 });

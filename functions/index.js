@@ -1633,7 +1633,7 @@ exports.socialMetaTags = functions
   }
 
   // A certificate: /certificate/:id. Only its public part, never the email.
-  const certificateMatch = req.path.match(/^\/certificate\/(WIOF-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4})\/?$/);
+  const certificateMatch = req.path.match(/^\/certificate\/((?:CE|WIOF)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4})\/?$/);
   if (certificateMatch) {
     try {
       const snap = await db.collection('certificate_public').doc(certificateMatch[1]).get();

@@ -19,22 +19,22 @@
 const crypto = require('crypto');
 
 const SIGNATURE_FORMAT = 'WIOF-CERT-1';
+/** Certificates with a list of signatories (9.17.1 on): founder and co-founder. */
+const SIGNATURE_FORMAT_2 = 'WIOF-CERT-2';
 const SEAL_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
-/** The certificate's public details, in a fixed order, as one string. Never the email. */
+/**
+ * The certificate's public details, in a fixed order, as one string. Never
+ * the email. A certificate with a `signatories` list uses format 2; older
+ * ones (one signatoryName/signatoryTitle) keep format 1, so their
+ * signatures still check.
+ */
 function canonicalText(c) {
-  return JSON.stringify([
-    SIGNATURE_FORMAT,
-    c.certId,
-    c.kind,
-    c.programType,
-    c.programTitle,
-    c.programDate,
-    c.issuer,
-    c.recipientName,
-    c.signatoryName || '',
-    c.signatoryTitle || ''
-  ]);
+  const common = [c.certId, c.kind, c.programType, c.programTitle, c.programDate, c.issuer, c.recipientName];
+  if (Array.isArray(c.signatories)) {
+    return JSON.stringify([SIGNATURE_FORMAT_2, ...common, c.signatories.map((s) => [s.name || '', s.title || ''])]);
+  }
+  return JSON.stringify([SIGNATURE_FORMAT, ...common, c.signatoryName || '', c.signatoryTitle || '']);
 }
 
 const toBase64Url = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -70,4 +70,4 @@ function sealCode(signatureValue) {
   return `${out.slice(0, 4)}-${out.slice(4)}`;
 }
 
-module.exports = { SIGNATURE_FORMAT, canonicalText, makeSigner, sealCode, verifySignature };
+module.exports = { SIGNATURE_FORMAT, SIGNATURE_FORMAT_2, canonicalText, makeSigner, sealCode, verifySignature };

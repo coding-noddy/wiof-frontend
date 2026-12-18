@@ -2,8 +2,11 @@ import { Component, ElementRef, Input, OnChanges } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import qrcode from 'qrcode-generator';
 import {
+  CertificateSignatory,
   PublicCertificate,
   certificateHeading,
+  issuerName,
+  signatoriesOf,
   certificateVerb,
   programDateAsDate
 } from 'src/app/models/Certificate';
@@ -15,7 +18,10 @@ import { SealRing, sealRings } from 'src/app/models/certificate-signature';
  * the same markup is the on-screen view, the admin preview and the PDF
  * (print()).
  *
- * Proof marks (docs/CERTIFICATES.md): the signatory, WIOF's seal (drawn
+ * It is the issuer's certificate (ClimatEnlighten for workshops): their
+ * logo, their signatories and their seal. WIOF only hosts the check page.
+ *
+ * Proof marks (docs/CERTIFICATES.md): the signatories, the seal (drawn
  * from the certificate's signature, so unique to it) with its seal code,
  * and a QR code that opens the certificate's check page.
  */
@@ -80,6 +86,20 @@ export class CertificateViewComponent implements OnChanges {
     } catch {
       return '';
     }
+  }
+
+  get issuer(): string {
+    return issuerName(this.cert);
+  }
+
+  get signatories(): CertificateSignatory[] {
+    return signatoriesOf(this.cert);
+  }
+
+  /** Round the seal, twice: "CLIMATENLIGHTEN · DIGITALLY SIGNED · …". */
+  get sealRingText(): string {
+    const once = `${this.issuer.toUpperCase()} · DIGITALLY SIGNED · `;
+    return (once + once).trim();
   }
 
   get showsClimatEnlighten(): boolean {

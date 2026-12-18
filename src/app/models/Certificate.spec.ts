@@ -1,10 +1,12 @@
 import {
   certificateHeading,
   certificateVerb,
+  issuerName,
   linkedInAddUrl,
   normaliseCertificateId,
   parseRecipients,
-  PublicCertificate
+  PublicCertificate,
+  signatoriesOf
 } from './Certificate';
 import { canonicalText, checkSignature, sealCodeOf, sealRings } from './certificate-signature';
 
@@ -45,8 +47,11 @@ describe('Certificate helpers', () => {
 
   describe('normaliseCertificateId', () => {
     it('accepts what people type and rejects what cannot be an ID', () => {
+      expect(normaliseCertificateId(' ce-7kq3-m9xd ')).toBe('CE-7KQ3-M9XD');
+      expect(normaliseCertificateId('CE 7KQ3 M9XD')).toBe('CE-7KQ3-M9XD');
+      expect(normaliseCertificateId('7KQ3 M9XD')).toBe('CE-7KQ3-M9XD');
+      expect(normaliseCertificateId('CE-0KQ3-M9XD')).toBe('');
       expect(normaliseCertificateId(' wiof-7kq3-m9xd ')).toBe('WIOF-7KQ3-M9XD');
-      expect(normaliseCertificateId('7KQ3 M9XD')).toBe('WIOF-7KQ3-M9XD');
       expect(normaliseCertificateId('WIOF-7KQ3-M9X')).toBe('');
       expect(normaliseCertificateId('WIOF-0KQ3-M9XD')).toBe('');
       expect(normaliseCertificateId('')).toBe('');
@@ -75,6 +80,7 @@ describe('Certificate helpers', () => {
       const url = new URL(linkedInAddUrl(cert, 'https://worldisonefamily.com/certificate/WIOF-7KQ3-M9XD'));
       expect(url.hostname).toBe('www.linkedin.com');
       expect(url.searchParams.get('name')).toBe('Foundations of Sustainability');
+      expect(url.searchParams.get('organizationName')).toBe('ClimatEnlighten');
       expect(url.searchParams.get('issueYear')).toBe('2026');
       expect(url.searchParams.get('issueMonth')).toBe('10');
       expect(url.searchParams.get('certId')).toBe('WIOF-7KQ3-M9XD');
@@ -115,6 +121,35 @@ describe('Certificate signatures', () => {
     expect(await checkSignature({ ...signedCert, recipientName: 'Priya Sharma' }, { test: TEST_PUBLIC_KEY })).toBe('invalid');
     expect(await checkSignature(signedCert, {})).toBe('unknown-key');
     expect(await checkSignature({ ...signedCert, signature: null }, { test: TEST_PUBLIC_KEY })).toBe('unsigned');
+  });
+
+  const signedCert2: PublicCertificate = {
+    ...signedCert,
+    signatoryName: undefined,
+    signatoryTitle: undefined,
+    signatories: [
+      { name: 'Shivkumar Krishnamoorthy', title: 'Director, ClimatEnlighten' },
+      { name: 'Devraj Soni', title: 'Director, ClimatEnlighten' }
+    ],
+    signature: { alg: 'Ed25519', kid: 'test', value: 'Be8kojb1govAIZmc_7Y-u1KoesO4XhAwvA9ePyLCcz-NS0RS_5wHmTpDGJAvSkCyOIXugwtX-Z29N6vl17XmBQ' },
+    sealCode: 'K86P-EKC6'
+  };
+
+  it('checks a certificate signed by two signatories (format 2), as the server signs it', async () => {
+    expect(canonicalText(signedCert2)).toBe(
+      '["WIOF-CERT-2","WIOF-7KQ3-M9XD","participation","workshop","Foundations of Sustainability","2026-10-20","ClimatEnlighten","प्रिया शर्मा",[["Shivkumar Krishnamoorthy","Director, ClimatEnlighten"],["Devraj Soni","Director, ClimatEnlighten"]]]'
+    );
+    expect(await checkSignature(signedCert2, { test: TEST_PUBLIC_KEY })).toBe('valid');
+    expect(await checkSignature({ ...signedCert2, signatories: signedCert2.signatories!.slice(0, 1) }, { test: TEST_PUBLIC_KEY })).toBe('invalid');
+    expect(await sealCodeOf(signedCert2.signature!.value)).toBe('K86P-EKC6');
+  });
+
+  it('lists the signatories of either format, and names the issuer', () => {
+    expect(signatoriesOf(signedCert2).map((s) => s.name)).toEqual(['Shivkumar Krishnamoorthy', 'Devraj Soni']);
+    expect(signatoriesOf(signedCert)).toEqual([{ name: 'Shivkumar Krishnamoorthy', title: 'Founder, World Is One Family' }]);
+    expect(signatoriesOf({ ...signedCert, signatoryName: null })).toEqual([]);
+    expect(issuerName(signedCert)).toBe('ClimatEnlighten');
+    expect(issuerName({ issuer: '' })).toBe('World Is One Family');
   });
 
   it('works out the same seal code as the server', async () => {

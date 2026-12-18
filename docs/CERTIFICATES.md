@@ -27,7 +27,7 @@ A certificate is a **record, not an image**. It holds an ID, a name, an email, t
    - already has a certificate for this workshop.
 
    A preview shows the first person's certificate.
-5. **Issue.** The server gives each person a certificate ID such as `WIOF-7KQ3-M9XD`. Bad lines are left out and reported; the rest are issued.
+5. **Issue.** The server gives each person a certificate ID such as `CE-7KQ3-M9XD`. Bad lines are left out and reported; the rest are issued.
 6. **Tell people.** "Copy list with links" copies a Name / Email / ID / Link table. Paste it into a spreadsheet or mail merge to email everyone their link. The site doesn't send email itself.
 7. **Fix mistakes:**
    - **Fix the name:** keeps the same ID and link.
@@ -44,41 +44,45 @@ A certificate is a **record, not an image**. It holds an ID, a name, an email, t
 - **`/my-certificates`:** lists the certificates issued to the email they signed in with.
   - Signed out, the page explains which account to use and offers Google sign-in.
   - With no certificates, it says which email they're signed in as and how to switch accounts.
-- **Opening one** (`/certificate/WIOF-…`) shows the certificate with these buttons:
+- **Opening one** (`/certificate/CE-…`) shows the certificate with these buttons:
   - **Download PDF:** opens the print window with only the certificate, on one A4 landscape page. Choose "Save as PDF".
   - **Add to LinkedIn:** shown to the owner only. It uses LinkedIn's add-certification link, pre-filled with the name, month, year, link and ID.
   - **Share link.**
 
 ### For anyone checking a certificate (an employer, a school)
 
-- **`/certificate/WIOF-…`** shows the certificate with a banner:
-  - "Genuine certificate: issued by World Is One Family to *name* for *workshop*, *date*", or
+- **`/certificate/CE-…`** shows the certificate with a banner:
+  - "Genuine certificate: issued by *issuer* (ClimatEnlighten for workshops) to *name* for *workshop*, *date*", or
   - "This certificate has been revoked".
-- **`/certificate`** has a box for typing an ID from a printed copy. Lower case, spaces or a missing "WIOF-" are tidied up.
+- **`/certificate`** has a box for typing an ID from a printed copy. Lower case, spaces or a missing "CE-" are tidied up.
 - **Link previews:** when the link is shared on WhatsApp or LinkedIn, the preview shows the person's name and the workshop, and never the email.
 
 ## Proving a certificate
 
-Every certificate carries three marks. Together they prove it came from WIOF and hasn't been changed:
+**Who issues it:** workshop certificates are issued by **ClimatEnlighten**, not WIOF (the founder's correction, 18 Dec 2026). The certificate shows the ClimatEnlighten logo, its signatories and a ClimatEnlighten seal. Its certificate IDs start with "CE-" (18 Dec 2026). WIOF's site only hosts the records and the check page, which is why the check address is worldisonefamily.com. The first certificates (9.17.0) have "WIOF-…" IDs; those still open and check.
 
-- **Signatory:** "Shivkumar Krishnamoorthy, Founder, World Is One Family" (the user's decision, 17 Dec 2026).
-  - It's copied into each certificate when it's issued, so changing the signatory later doesn't alter certificates already given.
-  - It's set in `SIGNATORY` in `functions/certificates.js`.
+Every certificate carries these marks. Together they prove it is genuine and hasn't been changed:
+
+- **Signatories:** ClimatEnlighten's two Directors, left to right: "Shivkumar Krishnamoorthy, Director, ClimatEnlighten" and "Devraj Soni, Director, ClimatEnlighten" (18 Dec 2026).
+  - They're copied into each certificate (`signatories`) when it's issued, so changing them later doesn't alter certificates already given.
+  - They're set per programme type in `PROGRAMS` in `functions/certificates.js` (and, for the admin preview, in `certificates-admin.page.ts`).
+  - Certificates issued on 17 Dec 2026 (9.17.0) have one signatory, "Shivkumar Krishnamoorthy, Founder, World Is One Family" (`signatoryName`/`signatoryTitle`, signature format 1). They still check and keep that signatory.
 - **Digital signature:**
-  - WIOF signs each certificate's public details with an Ed25519 private key. The details signed are: ID, type, programme, date, issuer, name and signatory.
+  - WIOF signs each certificate's public details with an Ed25519 private key. The details signed are: ID, type, programme, date, issuer, name and the signatories (format `WIOF-CERT-2`; format 1 for single-signatory certificates).
   - Only the Cloud Functions can read that key. It's kept in Google Secret Manager as `CERT_SIGNING_KEY`.
   - The public half is in the website (`certificateKeys` in `src/environments`).
-  - The check page verifies the signature in the visitor's own browser and says "Digitally signed by World Is One Family". If a single letter is changed, it fails.
+  - The check page verifies the signature in the visitor's own browser and says "Digitally signed by ClimatEnlighten" (the issuer). If a single letter is changed, it fails.
   - The signed text is defined twice, in `functions/certificate-signing.js` and `src/app/models/certificate-signature.ts`. Both test suites check the same example, so the two can't drift apart.
-- **WIOF seal and seal code:**
-  - The round seal on the certificate is drawn from its signature: four interlaced rosette rings whose shapes come from the signature's bytes.
+- **Seal and seal code:**
+  - The round seal on the certificate (its ring reads "CLIMATENLIGHTEN · DIGITALLY SIGNED") is drawn from its signature: four interlaced rosette rings whose shapes come from the signature's bytes.
   - Its seal code (for example `7F3K-Q9MD`) comes from SHA-256 of the signature. It's printed in the seal and shown on the check page.
-  - Each certificate's seal is different, and only a WIOF signature produces a matching one. If someone edits a PDF, the paper no longer matches the check page.
+  - Each certificate's seal is different, and only a signature from the site's key produces a matching one. If someone edits a PDF, the paper no longer matches the check page.
+- **Layout:** issuer's logo at the top centre, certificate ID and check address top left, QR code top right; signatories bottom left and right with the seal between them.
 - **QR code:** opens the certificate's check page.
 
 Fixing a name signs the certificate again, so it gets a new seal while its ID and link stay the same. Revoking doesn't change the signature; the check page shows the status from WIOF's records.
 
-**Certificates issued before signing existed** have no seal or signatory. Admin → Certificates offers "Sign them now", which calls `signUnsignedCertificates`.
+**Certificates issued before signing existed** have no seal or signatories. Admin → Certificates offers "Sign them now", which calls `signUnsignedCertificates`.
 
 ### Setting up signing (once per Firebase project)
 
@@ -104,12 +108,12 @@ The functions that sign refuse to issue until the key exists.
 | Collection | Holds | Who reads it | Who writes it |
 | --- | --- | --- | --- |
 | `certificates/{certId}` | certId, kind, programType, programId, programTitle, programDate, issuer, recipientName, recipientEmail (lower case), status, source, issuedAt/By, updatedAt/By, revokedAt, revokeReason | admins; the member signed in with that email (Google-verified) | Cloud Functions only |
-| `certificate_public/{certId}` | certId, kind, programType, programTitle, programDate, issuer, recipientName, signatoryName, signatoryTitle, signature, sealCode, status, issuedAt (**no email**) | anyone, one at a time by ID; listing only for admins | Cloud Functions only |
+| `certificate_public/{certId}` | certId, kind, programType, programTitle, programDate, issuer, recipientName, signatories (or signatoryName, signatoryTitle on 9.17.0 ones), signature, sealCode, status, issuedAt (**no email**) | anyone, one at a time by ID; listing only for admins | Cloud Functions only |
 | `certificate_keys/{type__programId__sha256(email)}` | certId | nobody | Cloud Functions only |
 
 - **Snapshot of the workshop:** the certificate copies the workshop's title and date when it is issued, so later edits to the workshop, or deleting it, don't change certificates already given.
 - **One per person per workshop:** `certificate_keys` stops a second certificate. Issuing the same list twice is harmless: people who already have one are reported as "already had one".
-- **IDs:** 8 characters from 32 letters and digits, with no 0/O or 1/I, which gives about a trillion possibilities. Certificates can't be listed publicly, so IDs can't be harvested.
+- **IDs:** the issuer's prefix (`CE-` for ClimatEnlighten), then 8 characters from 32 letters and digits, with no 0/O or 1/I, which gives about a trillion possibilities. Certificates can't be listed publicly, so IDs can't be harvested.
 
 ## Security
 
