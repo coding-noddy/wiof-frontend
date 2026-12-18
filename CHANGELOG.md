@@ -7,6 +7,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.17.2] - 2026-12-18
+
+Hosting only.
+
+### Fixed
+- **Browser tab titles:** WIOF Buddy (now the animal's or bird's name), Check a certificate, My Certificates and Delete your account showed "Page not found" in the tab, because they were missing from the page-title table (`PageInfo.ts`). Analytics now counts them as their own pages too (groups `buddy` and `certificate`).
+- The admins' preview of "Together this month" on Take Action pointed to Admin → Analytics for the member minimum, which moved to Admin → Site Settings in 9.0.1.
+
 ## [9.17.1] - 2026-12-18
 
 Hosting and Cloud Functions (`issueCertificates`, `signUnsignedCertificates`, `socialMetaTags`). Needs `-Backend`.
