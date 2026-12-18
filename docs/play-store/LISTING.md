@@ -48,7 +48,7 @@ Pictures are in this folder. Items marked **CHECK** need a WIOF decision or a lo
 **CHECK:** The icon and feature graphic were made from the largest WIOF logo in the website (192 px), enlarged, so they are a little soft. If WIOF has the original logo file (SVG, or PNG of 1024 px or more), send it and they can be remade sharply.
 
 **App category:** Education. **Tags:** Education, Lifestyle.
-**Contact email:** worldisonefamily1@gmail.com (shown publicly on the listing). **CHECK** that this is the address WIOF wants public.
+**Contact email:** worldisonefamily1@gmail.com (shown publicly on the listing; confirmed by the user on 18 Dec 2026 as the public privacy contact).
 **Website:** https://worldisonefamily.com
 **Privacy policy:** https://worldisonefamily.com/privacy-policy
 
