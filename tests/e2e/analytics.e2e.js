@@ -60,7 +60,7 @@ async function newPage(browser, errors, consent = 'granted') {
   await page.setViewport({ width: 1280, height: 900 });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.slice(0, 160)));
   await page.evaluateOnNewDocument((choice) => {
-    localStorage.setItem('wiof_launch_ribbon_cut', '1');
+    localStorage.setItem('wiof_launch_ribbon_cut_2027', '1');
     localStorage.setItem('wiof_onboarding_seen', 'true');
     if (choice) localStorage.setItem('wiof_analytics_consent', choice);
   }, consent);

@@ -106,6 +106,7 @@ async function deleteAccountData(db, uid, email, deps) {
   for (const name of KEYED_BY_UID) {
     await db.collection(name).doc(uid).delete();
   }
+  await db.collection('email_sent').doc(`welcome_${uid}`).delete();
   return counts;
 }
 

@@ -4,6 +4,7 @@ import { takeUntil, catchError, first } from 'rxjs/operators';
 import { DocumentSnapshot } from '@angular/fire/compat/firestore';
 import { AngularFireStorage } from '@angular/fire/compat/storage';
 import { ViewWillEnter } from '@ionic/angular';
+import { UiUtilService } from 'src/app/util/UiUtilService';
 import { AuthService } from 'src/app/services/auth.service';
 import {
   SavedContentService,
@@ -41,7 +42,8 @@ export class MyLibraryPage implements OnInit, OnDestroy, ViewWillEnter {
   constructor(
     private authService: AuthService,
     private savedContentService: SavedContentService,
-    private storage: AngularFireStorage
+    private storage: AngularFireStorage,
+    private uiUtil: UiUtilService
   ) {}
 
   ngOnInit(): void {
@@ -119,6 +121,7 @@ export class MyLibraryPage implements OnInit, OnDestroy, ViewWillEnter {
         },
         error: err => {
           console.error('Failed to load more saved content:', err);
+          void this.uiUtil.presentToast("Couldn't load more just now. Please try again.", 'error');
           this.isLoadingMore = false;
         }
       });
@@ -194,6 +197,7 @@ export class MyLibraryPage implements OnInit, OnDestroy, ViewWillEnter {
       this.itemToRemove = null;
     } catch (err) {
       console.error('Failed to remove saved content:', err);
+      void this.uiUtil.presentToast("Couldn't remove it just now. Please try again.", 'error');
     } finally {
       this.isRemoving = false;
     }

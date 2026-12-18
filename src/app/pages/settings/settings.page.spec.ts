@@ -58,6 +58,20 @@ describe('SettingsPage - Avatar', () => {
     page.photoURL = 'https://example.com/old.jpg';
   });
 
+  it('lets a member with one name save, and refreshes the name in the header', async () => {
+    authServiceMock.updateAuthProfile = jasmine.createSpy('updateAuthProfile').and.returnValue(Promise.resolve());
+    page.profileForm.setValue({ firstName: ' Asha ', lastName: '', preferredElements: ['water'] });
+    expect(page.profileForm.valid).toBeTrue();
+    await page.onSave();
+    expect(userProfileServiceMock.updateProfile).toHaveBeenCalledWith('user1', { firstName: 'Asha', lastName: '', displayName: 'Asha' });
+    expect(authServiceMock.updateAuthProfile).toHaveBeenCalledWith({ displayName: 'Asha' });
+  });
+
+  it('lets a new member who has not chosen elements yet save their name', () => {
+    page.profileForm.setValue({ firstName: 'Asha', lastName: 'Rao', preferredElements: [] });
+    expect(page.profileForm.valid).toBeTrue();
+  });
+
   describe('WIOF Buddy as the picture', () => {
     it('is offered only to a member with a buddy, and saves the choice', async () => {
       expect(page.buddy).toBeNull();

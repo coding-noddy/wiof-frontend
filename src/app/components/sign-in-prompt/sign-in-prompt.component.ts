@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
+import { signInErrorMessage } from 'src/app/util/sign-in-error';
 
 /**
  * Tracks which features have been dismissed during the current session.
@@ -55,10 +56,11 @@ export class SignInPromptComponent implements OnInit {
     this.errorMessage = null;
 
     try {
-      await this.authService.signInWithGoogle();
+      await this.authService.signInWithGoogle({ quiet: true });
       this.visible = false;
     } catch (error) {
-      this.errorMessage = 'Sign-in failed. Please try again.';
+      // null when they only closed the Google window.
+      this.errorMessage = signInErrorMessage(error);
     } finally {
       this.signingIn = false;
     }

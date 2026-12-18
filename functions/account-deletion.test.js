@@ -50,6 +50,7 @@ const seed = () => {
     user_metrics: { u1: { blogsRead: 3 }, u2: { blogsRead: 1 } },
     passport_holders: { u1: { issuedAt: 1 } },
     admins: { a1: {} },
+    email_sent: { welcome_u1: { type: 'signup' }, welcome_u2: { type: 'signup' } },
     Subscriptions: { s1: { email: 'asha@example.com' }, s2: { email: 'ben@example.com' } },
     Polls: { p1: { email: 'asha@example.com', ip4: '1.2.3.4', answer: 'B' }, p2: { email: 'ben@example.com', answer: 'A' } }
   };
@@ -85,6 +86,7 @@ describe('deleteAccountData', () => {
     }
     assert.equal(db.data.users.has('u1'), false);
     assert.equal(db.data.users.has('u2'), true);
+    assert.deepEqual([...db.data.email_sent.keys()], ['welcome_u2']);
     assert.equal(db.data.user_metrics.has('u1'), false);
     assert.equal(db.data.passport_holders.has('u1'), false);
     assert.deepEqual([...db.data.Subscriptions.keys()], ['s2']);

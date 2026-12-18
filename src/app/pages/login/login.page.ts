@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { UserProfileService } from '../../services/user-profile.service';
+import { signInErrorMessage } from '../../util/sign-in-error';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -73,7 +74,7 @@ export class LoginPage implements OnInit, OnDestroy {
     this.isLoggingIn = true;
     this.signingInWithGoogle = true;
     try {
-      const res = await this.afService.signInWithGoogle();
+      const res = await this.afService.signInWithGoogle({ quiet: true });
       const user = (res as any)?.user;
       const role = user?.uid ? await this.userProfileService.getRole(user.uid) : 'public';
       if (role === 'admin') {
@@ -82,10 +83,8 @@ export class LoginPage implements OnInit, OnDestroy {
         this.error = `${user?.email || 'This Google account'} isn't an admin. You're signed in as a regular user.`;
       }
     } catch (err: any) {
-      // Closing the popup isn't an error worth showing.
-      if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') {
-        this.error = "Google sign-in didn't complete. Please try again.";
-      }
+      // '' when they only closed the Google window.
+      this.error = signInErrorMessage(err) || '';
     } finally {
       this.signingInWithGoogle = false;
       this.isLoggingIn = false;
@@ -115,6 +114,17 @@ export class LoginPage implements OnInit, OnDestroy {
       default:
         return "Sign-in didn't complete. Please try again.";
     }
+  }
+
+  /**
+   * Ionic keeps this page in memory after the visitor leaves. Without this,
+   * the email and password stayed in the form after signing out, for the
+   * next person on the same device.
+   */
+  ionViewDidLeave(): void {
+    this.email = '';
+    this.password = '';
+    this.error = '';
   }
 
   ngOnDestroy(): void {

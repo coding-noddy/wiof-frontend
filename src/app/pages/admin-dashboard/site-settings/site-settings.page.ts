@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AlertController } from '@ionic/angular';
 import { SiteSettingsService } from '../../../services/site-settings.service';
 import { BuddyService } from 'src/app/services/buddy.service';
-import { LaunchCeremonyService, LaunchCeremonySetting } from '../../../services/launch-ceremony.service';
+import { CEREMONY_ENABLED_KEY, LaunchCeremonyService, LaunchCeremonySetting, RIBBON_CUT_KEY } from '../../../services/launch-ceremony.service';
 import { firstValueFrom } from 'rxjs';
 import { EMAIL_TYPES, EmailSettings, EmailType, SMTP_PRESETS } from 'src/app/models/EmailSettings';
 
@@ -303,8 +303,8 @@ export class SiteSettingsPage implements OnInit {
    *  once per visitor). Opens the home page in a new tab. */
   previewOnThisBrowser(): void {
     try {
-      localStorage.removeItem('wiof_launch_ribbon_cut');
-      localStorage.setItem('wiof_launch_enabled', 'true');
+      localStorage.removeItem(RIBBON_CUT_KEY);
+      localStorage.setItem(CEREMONY_ENABLED_KEY, 'true');
     } catch {
       // ignore — preview just won't show if storage is blocked
     }

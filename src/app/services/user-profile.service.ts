@@ -263,14 +263,17 @@ export class UserProfileService {
    * counters excluded from the client-writable field set in firestore.rules.
    * The browser's local timezone is passed through so calendar-day
    * boundaries match what the user actually experiences.
+   * @returns false when the member has no profile yet (creating it failed
+   *   at first sign-in), so the caller can create it.
    */
-  async recordVisit(uid: string): Promise<void> {
+  async recordVisit(uid: string): Promise<boolean> {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const recordUserVisit = httpsCallable<{ timezone: string }, { ok: boolean }>(
+    const recordUserVisit = httpsCallable<{ timezone: string }, { ok: boolean; profileMissing?: boolean }>(
       getWiofFunctions(),
       'recordUserVisit'
     );
-    await recordUserVisit({ timezone });
+    const result = await recordUserVisit({ timezone });
+    return !result.data?.profileMissing;
   }
 
   /**

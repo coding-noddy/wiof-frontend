@@ -7,7 +7,8 @@ import { UiUtilService } from 'src/app/util/UiUtilService';
 import { UI_MESSAGES } from 'src/app/app.constants';
 import { SubscribePanelService } from 'src/app/services/subscribe-panel.service';
 import { BuddyService } from 'src/app/services/buddy.service';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { EMAIL_PATTERN } from 'src/app/util/email-pattern';
+import { filter, finalize, take, takeUntil } from 'rxjs/operators';
 
 @Component({
     selector: 'app-subscribe',
@@ -20,7 +21,7 @@ export class SubscribeComponent implements OnInit, OnDestroy {
   addSubscriberForm: FormGroup;
   subscribeButton: boolean;
   error: string;
-  loader;
+  submitting = false;
   destroy$: Subject<boolean> = new Subject();
 
   constructor(
@@ -34,10 +35,11 @@ export class SubscribeComponent implements OnInit, OnDestroy {
     this.subscribeButton = true;
     this.addSubscriberForm = new FormGroup({
       firstName: new FormControl('', [Validators.required]),
-      lastName: new FormControl('', [Validators.required]),
+      // Optional, as on the server: many people use one name.
+      lastName: new FormControl(''),
       email: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,4}$')
+        Validators.pattern(EMAIL_PATTERN)
       ])
     });
     this.openSubscriptionForm();
@@ -55,8 +57,9 @@ export class SubscribeComponent implements OnInit, OnDestroy {
   }
 
   async onSubmit() {
-    if (this.addSubscriberForm.valid) {
-      this.loader = await this.uiUtil.showLoader(
+    if (this.addSubscriberForm.valid && !this.submitting) {
+      this.submitting = true;
+      const loader = await this.uiUtil.showLoader(
         UI_MESSAGES.SAVE_IN_PROGRESS.replace(
           UI_MESSAGES.PLACEHOLDER,
           'subscription'
@@ -65,18 +68,22 @@ export class SubscribeComponent implements OnInit, OnDestroy {
       const subscriber = Subscriber.createByForm(this.addSubscriberForm);
       this.subscribeService
         .subscribe(subscriber)
-        .pipe(takeUntil(this.destroy$))
+        .pipe(
+          takeUntil(this.destroy$),
+          // Also when the visitor leaves the page first: the loader must never stay up.
+          finalize(() => {
+            this.submitting = false;
+            loader.dismiss();
+          })
+        )
         .subscribe(
           () => {
             this.subscribeButton = true;
             this.setSubscribedFlag();
-
-            this.loader.dismiss();
             this.addSubscriberForm.reset();
             this.uiUtil.presentToast(UI_MESSAGES.SUCCESS_SUBSCRIPTION, 'success');
           },
           () => {
-            this.loader.dismiss();
             this.uiUtil.presentToast(
               UI_MESSAGES.FAILURE_ADD_ITEM_DESC.replace(
                 UI_MESSAGES.PLACEHOLDER,

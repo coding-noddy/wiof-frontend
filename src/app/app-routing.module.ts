@@ -201,11 +201,10 @@ const routes: Routes = [
       import('./pages/sitemap/sitemap.module').then((m) => m.SitemapPageModule)
   },
   {
+    // Was an empty page; old links still land somewhere useful.
     path: 'copyright',
-    loadChildren: () =>
-      import('./pages/copyright/copyright.module').then(
-        (m) => m.CopyrightPageModule
-      )
+    redirectTo: 'privacy-policy',
+    pathMatch: 'full'
   },
   {
     path: 'our-team',

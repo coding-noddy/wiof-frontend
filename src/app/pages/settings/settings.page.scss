@@ -229,7 +229,7 @@ ion-content {
 .avatar-hint {
   margin: 0.4rem 0 0;
   font-size: 0.78rem;
-  color: var(--ion-color-medium, $body-color);
+  color: var(--wiof-ink-muted);
 }
 
 .pill-button {
@@ -610,4 +610,10 @@ ion-content {
   span { display: grid; gap: 0.1rem; }
   strong { font-size: 0.92rem; color: var(--wiof-ink); }
   small { font-size: 0.8rem; color: var(--wiof-ink-muted); }
+}
+
+// Ionic's grey for stacked labels is too light to read at this size.
+ion-item ion-label {
+  --color: var(--wiof-ink-muted);
+  color: var(--wiof-ink-muted) !important;
 }

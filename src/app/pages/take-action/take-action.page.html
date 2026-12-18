@@ -34,6 +34,13 @@
     </section>
   }
 
+  @if (loadFailed) {
+    <section class="hub-section hub-load-failed" role="alert">
+      <p>We couldn't load the actions. Check your connection and try again.</p>
+      <button type="button" class="wiof-primary-btn" (click)="loadActions()">Try again</button>
+    </section>
+  }
+
   <div class="hub-search" [hidden]="isLoading || !allActions.length">
     <app-search-box
       #searchBox

@@ -23,7 +23,10 @@
         @if (!locked) {
           Cut the ribbon to step inside.
         }
-        @if (locked) {
+        @if (!confirmed) {
+          One moment…
+        }
+        @if (confirmed && locked) {
           {{ opensAtLabel ? 'Opening today at ' + opensAtLabel + '.' : 'Opening shortly.' }}
           Stay on this page — you'll cut the ribbon in a moment.
         }
@@ -43,7 +46,7 @@
     </div>
     <button #cutBtn type="button" class="cut-btn" [class.cut-btn--locked]="locked" (click)="cutRibbon()" [disabled]="state !== 'closed' || locked">
       <ion-icon aria-hidden="true" [name]="locked ? 'time-outline' : 'cut-outline'"></ion-icon>
-      {{ locked ? 'Opening soon' : 'Cut the ribbon' }}
+      {{ !confirmed ? 'One moment' : locked ? 'Opening soon' : 'Cut the ribbon' }}
     </button>
     @if (confetti.length) {
       <div class="confetti" aria-hidden="true">
