@@ -8,12 +8,23 @@
 
 ## ⭐ Top Priority
 
-- **[TOP]** Your WIOF Buddy — every signed-in member gets an animal or bird unique to them, to take care of *(idea 2026-12-13; made the top priority feature 2026-12-13)*
-  - Catalogue of 1–2k+ animals and birds with credited, freely licensed pictures (Wikidata + Wikimedia Commons), grown in tiers so it always stays ahead of sign-ups
-  - **Decided:** only signed-in members get one, never guest visitors; one per member and unique (no two members share a species); when a member deletes their account, their species is freed and goes back into the pool
-  - Member researches their species (answers need a source link, admin review) and shares a card: "I'm the only one on WIOF with the Indian Pangolin"; `/animal/:slug` page + link previews
-  - Still open: whether member research is public, under-18 members (DPDP), launch pool size vs member count
-  - Proposal: `docs/SPECIES_PROPOSAL.md` (awaiting approval); then a 50-species dry run on staging
+- **[TOP]** Email 9.18.0, free basic version *(built 2026-12-18 on `feat/email-basic`, pushed, not deployed)*
+  - Waiting on you:
+    - Turn on 2-Step Verification for worldisonefamily1@gmail.com.
+    - Create an app password at myaccount.google.com/apppasswords.
+    - Store it as the secret for each project: `npx firebase functions:secrets:set MAIL_PASSWORD --project wiof-staging`, then the same with `--project wiof-production`.
+  - Then Claude:
+    - deploys to staging (`-Backend`);
+    - sends a test of each email from Admin → Site Settings → Emails;
+    - merges to master and deploys to prod, with your approval.
+  - Guide: docs/EMAIL.md
+- **[TOP]** Android app on Google Play *(9.16.0: the app is built and signed, and the website side is on prod since 2026-12-17)*
+  - The Play Console steps are yours: the developer account, the store listing (text and pictures in docs/play-store/), the content rating, the data-safety form, then upload and submit.
+  - Back up the Android signing key (`wiof-android-keys`) somewhere safe off this computer first.
+- **[NEXT]** WIOF Buddy: help visitors find members' stories *(agreed 2026-12-18; do after email ships)*
+  - On the `/buddy` introduction page, add "Stories by members" (published stories, newest first) and the Air, Water and Earth family strips.
+  - Published stories stay public; no page listing every species.
+  - Buddy is still **off** on prod. Turn it on in Site Settings on 1 Jan 2027, or earlier if you decide.
 
 ---
 
