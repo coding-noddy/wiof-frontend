@@ -11,7 +11,7 @@ const ELEMENT_NAMES: Record<string, string> = { air: 'Air', water: 'Water', eart
 export type PageGroup =
   | 'home' | 'element' | 'stories' | 'story' | 'videos' | 'video' | 'conversation' | 'take_action'
   | 'my_journey' | 'my_library' | 'my_feedback' | 'settings' | 'about' | 'legal'
-  | 'login' | 'admin' | 'passport' | 'voice' | 'not_found';
+  | 'login' | 'admin' | 'passport' | 'voice' | 'buddy' | 'certificate' | 'not_found';
 
 export interface PageInfo {
   group: PageGroup;
@@ -41,7 +41,10 @@ const SIMPLE: Record<string, [PageGroup, string]> = {
   'copyright': ['legal', 'Copyright'],
   'sitemap': ['legal', 'Sitemap'],
   'login': ['login', 'Sign in'],
-  'passport': ['passport', 'Planet Passport']
+  'passport': ['passport', 'Planet Passport'],
+  'my-certificates': ['certificate', 'My Certificates'],
+  'certificate': ['certificate', 'Check a certificate'],
+  'delete-account': ['legal', 'Delete your account']
 };
 
 /** "Admin · Manage blogs" from "/admin-dashboard/manage-blogs". */
@@ -68,6 +71,10 @@ export function pageInfo(url: string): PageInfo {
   const [first, second, third] = segments;
   // WIOF Voice (9.1.0): the list, or an item whose title arrives with the data.
   if (first === 'voice') return second ? info('voice', 'Voice', null, true) : info('voice', 'Voice');
+  // WIOF Buddy (9.15.0): about the idea, or one animal or bird, whose name arrives with the data.
+  if (first === 'buddy' || first === 'my-buddy') return second ? info('buddy', 'WIOF Buddy', null, true) : info('buddy', 'WIOF Buddy');
+  // One certificate (9.17.0): the page sets its own title once the certificate has loaded.
+  if (first === 'certificate' && second) return info('certificate', 'Certificate');
   if (SIMPLE[first]) return info(SIMPLE[first][0], SIMPLE[first][1]);
   if (first === 'admin-dashboard') return info('admin', adminTitle(segments));
 
