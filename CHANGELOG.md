@@ -13,6 +13,7 @@ Hosting only.
 
 ### Fixed
 - **Browser tab titles:** WIOF Buddy (now the animal's or bird's name), Check a certificate, My Certificates and Delete your account showed "Page not found" in the tab, because they were missing from the page-title table (`PageInfo.ts`). Analytics now counts them as their own pages too (groups `buddy` and `certificate`).
+- The admins' preview of "Together this month" on Take Action pointed to Admin → Analytics for the member minimum, which moved to Admin → Site Settings in 9.0.1.
 
 ## [9.17.1] - 2026-12-18
 
