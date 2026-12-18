@@ -166,6 +166,12 @@ const routes: Routes = [
       import('./pages/buddy/buddy.module').then((m) => m.BuddyPageModule)
   },
   {
+    // The link in newsletter emails (docs/EMAIL.md).
+    path: 'unsubscribe',
+    loadChildren: () =>
+      import('./pages/unsubscribe/unsubscribe.module').then((m) => m.UnsubscribePageModule)
+  },
+  {
     path: 'delete-account',
     loadChildren: () =>
       import('./pages/delete-account/delete-account.module').then((m) => m.DeleteAccountPageModule)

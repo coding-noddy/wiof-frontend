@@ -21,3 +21,14 @@
     opacity: 0.6;
   }
 }
+
+// Shared with the unsubscribe page (unsubscribe.page.ts).
+.error-text {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.small {
+  font-size: 0.875rem;
+  color: var(--wiof-text-muted, #6b645f);
+}

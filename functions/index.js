@@ -29,6 +29,20 @@ const { buddyDayVisitUpdate } = require('./buddy-days');
 const { AccountDeletionError, signedInRecently, deleteAccountData } = require('./account-deletion');
 const { CertificateError, issueCertificates, signUnsigned, updateCertificate } = require('./certificates');
 const { makeSigner } = require('./certificate-signing');
+const { makeMailer, siteUrl } = require('./emails');
+const emailFlows = require('./email-flows');
+
+/**
+ * Email (docs/EMAIL.md): sent from WIOF's Gmail account with an app password
+ * kept in Secret Manager as MAIL_APP_PASSWORD, given only to the functions
+ * that send. Without it, sending fails and is recorded; nothing else breaks.
+ */
+const MAIL_SECRETS = ['MAIL_APP_PASSWORD'];
+let mailSend = null;
+function mailer() {
+  if (!mailSend) mailSend = makeMailer({ password: (process.env.MAIL_APP_PASSWORD || '').trim() });
+  return mailSend;
+}
 
 /**
  * WIOF's certificate signing key (Ed25519, PKCS#8 PEM) lives in Secret
@@ -1145,13 +1159,21 @@ exports.reviewBuddyStory = functions
  */
 exports.issueCertificates = functions
   .region(REGION)
-  .runWith({ timeoutSeconds: 120, ...APP_CHECK, ...CERT_SECRETS })
+  .runWith({ timeoutSeconds: 300, ...APP_CHECK, secrets: [...CERT_SECRETS.secrets, ...MAIL_SECRETS] })
   .https.onCall(withErrorLogging('issueCertificates', async (data, context) => {
     await requireAdmin(context);
     const by = { uid: context.auth.uid, email: (context.auth.token && context.auth.token.email) || null };
     try {
       const result = await issueCertificates(db, by, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
-      console.log(JSON.stringify({ fn: 'issueCertificates', by: by.uid, programId: data && data.programId, issued: result.issued, exists: result.exists, invalid: result.invalid }));
+      // "Email each person their certificate" (ticked by default): only the newly issued ones.
+      if (data && data.sendEmail === true) {
+        const ids = result.results.filter((r) => r.status === 'issued').map((r) => r.certId);
+        const sent = await emailFlows.sendCertificateEmails(db, mailer(), ids, { FieldValue: admin.firestore.FieldValue, site: siteUrl() });
+        for (const r of result.results) if (sent[r.certId]) r.emailStatus = sent[r.certId];
+        result.emailed = Object.values(sent).filter((x) => x === 'sent').length;
+        result.emailFailed = Object.values(sent).filter((x) => x === 'failed').length;
+      }
+      console.log(JSON.stringify({ fn: 'issueCertificates', by: by.uid, programId: data && data.programId, issued: result.issued, exists: result.exists, invalid: result.invalid, emailed: result.emailed, emailFailed: result.emailFailed }));
       return result;
     } catch (error) {
       if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
@@ -1171,6 +1193,22 @@ exports.updateCertificate = functions
       if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
       throw error;
     }
+  }));
+
+/** Certificates: an admin emails one certificate (again) to its person. data: { certId }. */
+exports.resendCertificateEmail = functions
+  .region(REGION)
+  .runWith({ ...APP_CHECK, secrets: MAIL_SECRETS })
+  .https.onCall(withErrorLogging('resendCertificateEmail', async (data, context) => {
+    await requireAdmin(context);
+    const certId = String((data && data.certId) || '');
+    if (!/^(CE|WIOF)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/.test(certId)) throw new functions.https.HttpsError('invalid-argument', 'Not a certificate ID.');
+    const status = await emailFlows.sendCertificateEmail(db, mailer(), certId, { FieldValue: admin.firestore.FieldValue, site: siteUrl() });
+    console.log(JSON.stringify({ fn: 'resendCertificateEmail', by: context.auth.uid, certId, status }));
+    if (status === 'not-found') throw new functions.https.HttpsError('not-found', 'No certificate has that ID.');
+    if (status === 'revoked') throw new functions.https.HttpsError('failed-precondition', "That certificate is revoked, so it isn't emailed.");
+    if (status === 'failed') throw new functions.https.HttpsError('unavailable', "The email couldn't be sent. Please try again later.");
+    return { ok: true, status };
   }));
 
 /** Certificates: an admin signs the ones issued before signing existed (Admin → Certificates). */
@@ -1503,7 +1541,7 @@ function subscriptionTimestamp(date = new Date()) {
  */
 exports.subscribe = functions
   .region(REGION)
-  .runWith(APP_CHECK)
+  .runWith({ ...APP_CHECK, secrets: MAIL_SECRETS })
   .https.onCall(withErrorLogging('subscribe', async (data) => {
     const clean = (value, max) => (typeof value === 'string' ? value.trim() : '').substring(0, max);
     const firstName = clean(data && data.firstName, 100);
@@ -1514,21 +1552,28 @@ exports.subscribe = functions
       throw new functions.https.HttpsError('invalid-argument', 'Enter your name and a valid email address.');
     }
 
-    const existing = await db.collection('Subscriptions')
-      .where('email', '==', email)
-      .limit(1)
-      .get();
-
-    if (existing.empty) {
-      await db.collection('Subscriptions').add({
-        firstName,
-        lastName,
-        email,
-        datetime: subscriptionTimestamp()
-      });
-    }
+    // New (or returning after unsubscribing): saved, then a welcome email with an unsubscribe link (email-flows.js).
+    await emailFlows.subscribe(db, mailer(), { firstName, lastName, email }, {
+      FieldValue: admin.firestore.FieldValue, datetime: subscriptionTimestamp(), site: siteUrl()
+    });
 
     return { ok: true };
+  }));
+
+/**
+ * The unsubscribe link in newsletter emails (/unsubscribe?s=…&t=…): no
+ * sign-in needed, only the subscriber's own token. data: { s, t }.
+ */
+exports.unsubscribeNewsletter = functions
+  .region(REGION)
+  .runWith(APP_CHECK)
+  .https.onCall(withErrorLogging('unsubscribeNewsletter', async (data) => {
+    try {
+      return await emailFlows.unsubscribe(db, data || {}, { FieldValue: admin.firestore.FieldValue });
+    } catch (error) {
+      if (error.code === 'not-found') throw new functions.https.HttpsError('not-found', "This unsubscribe link isn't valid.");
+      throw error;
+    }
   }));
 
 /**

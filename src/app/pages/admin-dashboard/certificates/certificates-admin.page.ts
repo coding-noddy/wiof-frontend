@@ -52,6 +52,10 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
   pasted = '';
   checked: ParsedRecipientLine[] | null = null;
   issuing = false;
+  /** "Email each person their certificate": ticked by default (user's decision, 2026-12-18). */
+  sendEmail = true;
+  /** Certificate IDs whose email is being (re)sent. */
+  resending = new Set<string>();
   lastResult: IssueResult | null = null;
 
   issued: Certificate[] = [];
@@ -168,7 +172,7 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     if (!w?.id || !people.length || this.issuing) return;
     this.issuing = true;
     this.certificates
-      .issue('workshop', w.id, this.kind, people.map((p) => ({ name: p.name, email: p.email })))
+      .issue('workshop', w.id, this.kind, people.map((p) => ({ name: p.name, email: p.email })), this.sendEmail)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
@@ -176,7 +180,8 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
           this.lastResult = res;
           this.checked = null;
           if (!res.invalid) this.pasted = '';
-          void this.uiUtil.presentToast(`${res.issued} certificate${res.issued === 1 ? '' : 's'} issued`, 'success');
+          const emailed = res.emailed !== undefined ? `, ${res.emailed} emailed` : '';
+          void this.uiUtil.presentToast(`${res.issued} certificate${res.issued === 1 ? '' : 's'} issued${emailed}`, res.emailFailed ? 'warning' : 'success');
           this.loadIssued();
         },
         error: (e) => {
@@ -194,6 +199,30 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     return this.issued.filter(
       (c) => c.recipientName.toLowerCase().includes(q) || c.recipientEmail.includes(q) || c.certId.toLowerCase().includes(q)
     );
+  }
+
+  /** "Sent 18 Dec" / "Not sent" for the Email column. */
+  emailLabel(c: Certificate): string {
+    const at = c.emailedAt?.toDate?.() as Date | undefined;
+    if (at) return `Sent ${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${(c.emailCount || 0) > 1 ? ` (${c.emailCount}×)` : ''}`;
+    return c.emailError ? 'Failed' : 'Not sent';
+  }
+
+  resendEmail(c: Certificate): void {
+    if (this.resending.has(c.certId)) return;
+    this.resending.add(c.certId);
+    this.certificates.resendEmail(c.certId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.resending.delete(c.certId);
+        void this.uiUtil.presentToast(`Emailed to ${c.recipientEmail}`, 'success');
+        this.loadIssued();
+      },
+      error: (e) => {
+        this.resending.delete(c.certId);
+        void this.uiUtil.presentToast(e?.message || "Couldn't send the email. Please try again.", 'error', 6000);
+        this.loadIssued();
+      }
+    });
   }
 
   /** Issued before signing existed: no seal, no signature. */

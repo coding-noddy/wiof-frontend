@@ -87,9 +87,15 @@ export class CertificateService {
   }
 
   /** Admin: issues certificates for a programme that has ended. */
-  issue(programType: CertificateProgramType, programId: string, kind: CertificateKind, recipients: CertificateRecipient[]): Observable<IssueResult> {
+  issue(programType: CertificateProgramType, programId: string, kind: CertificateKind, recipients: CertificateRecipient[], sendEmail = false): Observable<IssueResult> {
     const call = httpsCallable<unknown, IssueResult>(getWiofFunctions(), 'issueCertificates');
-    return from(call({ programType, programId, kind, recipients }).then((r) => r.data));
+    return from(call({ programType, programId, kind, recipients, sendEmail }).then((r) => r.data));
+  }
+
+  /** Admin: emails one certificate (again) to its person. */
+  resendEmail(certId: string): Observable<{ ok: boolean }> {
+    const call = httpsCallable<unknown, { ok: boolean }>(getWiofFunctions(), 'resendCertificateEmail');
+    return from(call({ certId }).then((r) => r.data));
   }
 
   /** Admin: fixes the name on one, revokes it, or restores it. */

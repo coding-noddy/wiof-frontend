@@ -7,6 +7,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.18.0] - 2026-12-18
+
+Hosting and Cloud Functions (new `resendCertificateEmail` and `unsubscribeNewsletter`; `issueCertificates` and `subscribe` now send email). Needs `-Backend`, and **first** the `MAIL_APP_PASSWORD` secret in each project (docs/EMAIL.md, "Setting it up"). New dependency in functions: `nodemailer` (MIT-0).
+
+### Added
+- **Email, the free basic version** (docs/EMAIL.md): sent from worldisonefamily1@gmail.com through Gmail, with an app password in Secret Manager. About 500 emails a day.
+  - **Certificate emails:** Admin → Certificates has "Email each person their certificate" (ticked by default) when issuing, an **Emailed** column (sent date, or "Failed" with the reason), and an envelope button to email one again. Sent in ClimatEnlighten's name, with the certificate link and ID. Revoked certificates are never emailed.
+  - **Welcome email** for new newsletter subscribers, with an unsubscribe link and a `List-Unsubscribe` header.
+  - **`/unsubscribe`**: one click unsubscribes; Admin → Subscribers shows Subscribed / Unsubscribed. Subscribing again puts someone back on the list.
+- Staging emails have "[STAGING]" in the subject.
+
+### Changed
+- The Subscribers Excel export has only name, email, date and status columns (no internal fields such as unsubscribe tokens).
+- Privacy policy (18 December 2026): certificate and welcome emails, Gmail as the sending service, and the unsubscribe link.
+
 ## [9.17.2] - 2026-12-18
 
 Hosting only.

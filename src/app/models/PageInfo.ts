@@ -44,7 +44,8 @@ const SIMPLE: Record<string, [PageGroup, string]> = {
   'passport': ['passport', 'Planet Passport'],
   'my-certificates': ['certificate', 'My Certificates'],
   'certificate': ['certificate', 'Check a certificate'],
-  'delete-account': ['legal', 'Delete your account']
+  'delete-account': ['legal', 'Delete your account'],
+  'unsubscribe': ['legal', 'Unsubscribe']
 };
 
 /** "Admin · Manage blogs" from "/admin-dashboard/manage-blogs". */

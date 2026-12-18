@@ -69,6 +69,10 @@ export interface Certificate extends PublicCertificate {
   issuedBy?: string;
   issuedByEmail?: string | null;
   revokeReason?: string | null;
+  /** The certificate email (functions/email-flows.js): when it last went, how often, or why it failed. */
+  emailedAt?: any;
+  emailCount?: number;
+  emailError?: string | null;
 }
 
 export interface CertificateRecipient {
@@ -88,7 +92,16 @@ export interface IssueResult {
   issued: number;
   exists: number;
   invalid: number;
-  results: Array<CertificateRecipient & { status: 'issued' | 'exists' | 'invalid'; certId?: string; reason?: string }>;
+  results: Array<CertificateRecipient & {
+    status: 'issued' | 'exists' | 'invalid';
+    certId?: string;
+    reason?: string;
+    /** When "Email each person" was ticked: what happened to this person's email. */
+    emailStatus?: 'sent' | 'failed' | 'revoked' | 'not-found';
+  }>;
+  /** When "Email each person" was ticked: how many emails went, and how many failed. */
+  emailed?: number;
+  emailFailed?: number;
 }
 
 /** CE-… for ClimatEnlighten (9.17.1 on); WIOF-… for the first ones (9.17.0), which still work. */

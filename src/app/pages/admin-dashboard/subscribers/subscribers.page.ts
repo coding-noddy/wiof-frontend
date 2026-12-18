@@ -13,7 +13,7 @@ export class SubscribersPage implements OnInit {
   subscribersJson: Subscriber[] = [];
   sortColumn = 'firstName';
   sortDirection: 'asc' | 'desc' = 'asc';
-  summary = { total: 0 };
+  summary = { total: 0, active: 0, unsubscribed: 0 };
 
   constructor(
     private _excelGenerator: ExcelGeneratorService,
@@ -25,7 +25,15 @@ export class SubscribersPage implements OnInit {
   }
 
   generateExcel() {
-    this._excelGenerator.exportAsExcelFile(this.subscribersJson, 'wiof_subscribers');
+    // Only these columns: never the private unsubscribe tokens.
+    const rows = this.subscribersJson.map((s) => ({
+      firstName: s.firstName,
+      lastName: s.lastName,
+      email: s.email,
+      subscribed: s.datetime || '',
+      status: s.unsubscribed ? 'Unsubscribed' : 'Subscribed'
+    }));
+    this._excelGenerator.exportAsExcelFile(rows, 'wiof_subscribers');
   }
 
   getSubscribers() {
@@ -39,6 +47,8 @@ export class SubscribersPage implements OnInit {
       });
       this.subscribersJson = this.sortData(subscribers);
       this.summary.total = this.subscribersJson.length;
+      this.summary.unsubscribed = this.subscribersJson.filter((s) => s.unsubscribed).length;
+      this.summary.active = this.summary.total - this.summary.unsubscribed;
     });
   }
 

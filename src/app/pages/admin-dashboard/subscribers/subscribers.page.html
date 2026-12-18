@@ -18,7 +18,7 @@
     <div class="admin-page-header">
       <div>
         <h1>Newsletter Subscribers</h1>
-        <p class="header-meta">{{ summary.total }} unique subscribers</p>
+        <p class="header-meta">{{ summary.active }} subscribed{{ summary.unsubscribed ? ' · ' + summary.unsubscribed + ' unsubscribed' : '' }}</p>
       </div>
       <div class="header-actions">
         <button class="btn-primary" (click)="generateExcel()">
@@ -32,8 +32,8 @@
       <div class="summary-card">
         <div class="summary-icon accent-teal"><ion-icon aria-hidden="true" name="mail-outline"></ion-icon></div>
         <div class="summary-info">
-          <span class="summary-value">{{ summary.total }}</span>
-          <span class="summary-label">Total Subscribers</span>
+          <span class="summary-value">{{ summary.active }}</span>
+          <span class="summary-label">Subscribed</span>
         </div>
       </div>
     </div>
@@ -57,6 +57,7 @@
               <th (click)="sortBy('datetime')" [class.sorted]="sortColumn === 'datetime'">
                 <span class="sort-header">Subscribed <ion-icon aria-hidden="true" class="sort-icon" [name]="sortColumn === 'datetime' && sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'"></ion-icon></span>
               </th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -67,6 +68,11 @@
                 <td>{{ sub.lastName | titlecase }}</td>
                 <td>{{ sub.email }}</td>
                 <td><span class="cell-date">{{ sub.datetime || '—' }}</span></td>
+                <td>
+                  <span class="status-badge" [class.published]="!sub.unsubscribed" [class.inactive]="sub.unsubscribed">
+                    {{ sub.unsubscribed ? 'Unsubscribed' : 'Subscribed' }}
+                  </span>
+                </td>
               </tr>
             }
           </tbody>

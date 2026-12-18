@@ -40,6 +40,15 @@ export class SubscriptionService {
    * duplicates server-side. It answers the same whether or not the email was
    * already subscribed, so the form can't be used to test email addresses.
    */
+  /**
+   * The unsubscribe link from a newsletter email (/unsubscribe?s=…&t=…):
+   * works without signing in, with the subscriber's own token.
+   */
+  unsubscribe(s: string, t: string): Observable<void> {
+    const fn = httpsCallable<{ s: string; t: string }, { ok: boolean }>(getWiofFunctions(), 'unsubscribeNewsletter');
+    return from(fn({ s, t }).then(() => undefined));
+  }
+
   subscribe(subscriber: Pick<Subscriber, 'firstName' | 'lastName' | 'email'>): Observable<void> {
     const subscribeFn = httpsCallable<{ firstName: string; lastName: string; email: string }, { ok: boolean }>(
       getWiofFunctions(),

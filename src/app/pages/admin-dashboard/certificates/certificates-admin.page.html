@@ -75,6 +75,10 @@
                 <ion-icon aria-hidden="true" name="list-outline"></ion-icon> Check the list
               </button>
               @if (checked) {
+                <label class="email-toggle">
+                  <input type="checkbox" [(ngModel)]="sendEmail" name="sendEmail" />
+                  Email each person their certificate
+                </label>
                 <button class="btn-primary" (click)="issue()" [disabled]="!ready.length || issuing">
                   <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
                   {{ issuing ? 'Issuing…' : 'Issue ' + ready.length + ' certificate' + (ready.length === 1 ? '' : 's') }}
@@ -128,6 +132,10 @@
             <strong>Done:</strong> {{ lastResult.issued }} issued
             @if (lastResult.exists) { · {{ lastResult.exists }} already had one }
             @if (lastResult.invalid) { · {{ lastResult.invalid }} not issued }
+            @if (lastResult.emailed !== undefined) { · {{ lastResult.emailed }} emailed }
+            @if (lastResult.emailFailed) {
+              <div class="row-problem">{{ lastResult.emailFailed }} email{{ lastResult.emailFailed === 1 ? '' : 's' }} couldn't be sent. Use the envelope button below to try again.</div>
+            }
             @for (r of lastResult.results; track $index) {
               @if (r.status === 'invalid') {
                 <div class="row-problem">{{ r.name || r.email }}: {{ r.reason }}</div>
@@ -151,8 +159,8 @@
           </div>
         </div>
         <p class="field-hint">
-          "Copy list with links" gives a Name / Email / ID / Link table to paste into a spreadsheet or mail merge,
-          to email people their certificates.
+          The envelope button emails a certificate to its person (again). "Copy list with links" gives a
+          Name / Email / ID / Link table to paste into a spreadsheet.
         </p>
 
         @if (unsignedCount) {
@@ -178,7 +186,7 @@
         } @else {
           <div class="admin-table-card">
             <table class="admin-table">
-              <thead><tr><th>Name</th><th>Email</th><th>Certificate</th><th>Status</th><th></th></tr></thead>
+              <thead><tr><th>Name</th><th>Email</th><th>Certificate</th><th>Status</th><th>Emailed</th><th></th></tr></thead>
               <tbody>
                 @for (c of shown; track c.certId) {
                   <tr [class.is-revoked]="c.status === 'revoked'">
@@ -195,10 +203,19 @@
                       </span>
                     </td>
                     <td>
+                      <span class="cell-date" [class.email-failed]="!c.emailedAt && c.emailError" [attr.title]="c.emailError || null">{{ emailLabel(c) }}</span>
+                    </td>
+                    <td>
                       <div class="action-buttons">
                         <button class="action-btn view" (click)="copy(url(c), 'Link copied')" title="Copy link" [attr.aria-label]="'Copy link for ' + c.recipientName">
                           <ion-icon aria-hidden="true" name="link-outline"></ion-icon>
                         </button>
+                        @if (c.status === 'valid') {
+                          <button class="action-btn view" (click)="resendEmail(c)" [disabled]="resending.has(c.certId)"
+                            [title]="c.emailedAt ? 'Email it again' : 'Email it'" [attr.aria-label]="'Email the certificate to ' + c.recipientName">
+                            <ion-icon aria-hidden="true" [name]="resending.has(c.certId) ? 'hourglass-outline' : 'mail-outline'"></ion-icon>
+                          </button>
+                        }
                         <button class="action-btn view" (click)="rename(c)" title="Fix the name" [attr.aria-label]="'Fix the name for ' + c.recipientName">
                           <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
                         </button>

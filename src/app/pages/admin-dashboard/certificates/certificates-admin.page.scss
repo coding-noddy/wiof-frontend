@@ -175,3 +175,24 @@ tr.is-revoked td {
   font-size: 0.88rem;
   line-height: 1.8;
 }
+
+// "Email each person their certificate" (ticked by default)
+.email-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--wiof-text, #2b2420);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: #1a7a7f;
+  }
+}
+
+.email-failed {
+  color: #b3261e;
+  font-weight: 600;
+}

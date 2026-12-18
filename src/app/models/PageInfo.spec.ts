@@ -32,6 +32,7 @@ describe('Page info (titles and GA page groups)', () => {
       ['/certificate', 'certificate', null, 'Check a certificate'],
       ['/certificate/CE-7KQ3-M9XD', 'certificate', null, 'Certificate'],
       ['/delete-account', 'legal', null, 'Delete your account'],
+      ['/unsubscribe?s=a&t=b', 'legal', null, 'Unsubscribe'],
       ['/element/fire', 'not_found', null, 'Page not found'],
       ['/nope', 'not_found', null, 'Page not found']
     ];

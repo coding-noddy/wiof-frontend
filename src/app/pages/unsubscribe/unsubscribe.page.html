@@ -1,0 +1,32 @@
+<app-header></app-header>
+<ion-content>
+  <div class="privacy-page">
+    @switch (state) {
+      @case ('done') {
+        <h1 class="privacy-title">You're unsubscribed</h1>
+        <p>We won't send you newsletter emails any more. If you change your mind, you can subscribe again at the bottom of any page.</p>
+        <p><a routerLink="/home">Back to World Is One Family</a></p>
+      }
+      @case ('invalid') {
+        <h1 class="privacy-title">This link isn't valid</h1>
+        <p>
+          It may be incomplete. Please use the unsubscribe link in the email again, or email
+          <a href="mailto:worldisonefamily1@gmail.com?subject=Unsubscribe">worldisonefamily1&#64;gmail.com</a> with the subject "Unsubscribe".
+        </p>
+      }
+      @default {
+        <h1 class="privacy-title">Unsubscribe from WIOF emails</h1>
+        <p>Stop receiving World Is One Family newsletter emails at this address?</p>
+        @if (state === 'error') {
+          <p class="error-text" role="alert">Something went wrong. Please try again.</p>
+        }
+        <div class="delete-cta">
+          <button type="button" class="delete-btn" (click)="confirm()" [disabled]="state === 'working'">
+            {{ state === 'working' ? 'Unsubscribing…' : 'Unsubscribe' }}
+          </button>
+        </div>
+        <p class="small">Certificate emails for workshops you took part in are not affected.</p>
+      }
+    }
+  </div>
+</ion-content>

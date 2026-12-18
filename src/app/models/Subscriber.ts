@@ -18,6 +18,10 @@ export class Subscriber {
   firstName: string;
   lastName: string;
   email: string;
+  /** Set by the unsubscribe link in newsletter emails (docs/EMAIL.md). */
+  unsubscribed?: boolean;
+  /** Private: the token in this subscriber's unsubscribe link. Never exported. */
+  unsubscribeToken?: string;
   constructor(firstName, lastName, email) {
     this.firstName = firstName;
     this.lastName = lastName;
