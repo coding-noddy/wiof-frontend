@@ -12,6 +12,7 @@ import {
   parseRecipients
 } from 'src/app/models/Certificate';
 import { Workshop } from 'src/app/models/Workshop';
+import { SiteSettingsService } from 'src/app/services/site-settings.service';
 import { CertificateService } from 'src/app/services/certificate.service';
 import { WorkshopService } from 'src/app/services/workshop.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
@@ -54,6 +55,8 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
   issuing = false;
   /** "Email each person their certificate": ticked by default (user's decision, 2026-12-18). */
   sendEmail = true;
+  /** Site Settings → Emails → Certificates. */
+  certificateEmailsOn = true;
   /** Certificate IDs whose email is being (re)sent. */
   resending = new Set<string>();
   lastResult: IssueResult | null = null;
@@ -71,10 +74,13 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     private uiUtil: UiUtilService,
     private alerts: AlertController,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private siteSettings: SiteSettingsService
   ) {}
 
   ngOnInit(): void {
+    // Certificate emails can be switched off in Site Settings → Emails.
+    this.siteSettings.emailSettings().then((s) => (this.certificateEmailsOn = s.types.certificate), () => undefined);
     this.workshopService.getAllWorkshops().pipe(takeUntil(this.destroy$)).subscribe({
       next: (list) => {
         this.workshops = list;
@@ -172,7 +178,7 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     if (!w?.id || !people.length || this.issuing) return;
     this.issuing = true;
     this.certificates
-      .issue('workshop', w.id, this.kind, people.map((p) => ({ name: p.name, email: p.email })), this.sendEmail)
+      .issue('workshop', w.id, this.kind, people.map((p) => ({ name: p.name, email: p.email })), this.sendEmail && this.certificateEmailsOn)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {

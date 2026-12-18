@@ -5,7 +5,10 @@
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { certificateEmail, longDate, makeMailer, siteUrl, tokensMatch, unsubscribeUrl, welcomeEmail } = require('./emails');
+const { certificateEmail, longDate, makeMailer, signupEmail, siteUrl, tokensMatch, unsubscribeUrl, unsubscribedEmail, welcomeEmail } = require('./emails');
+const { DEFAULT_EMAIL_SETTINGS, EMAIL_TYPES, makeSettingsLoader, normaliseEmailSettings } = require('./email-settings');
+const { createProvider } = require('./mail-providers');
+const { createSmtpProvider } = require('./mail-providers/smtp');
 const flows = require('./email-flows');
 
 const SITE = 'https://worldisonefamily.com';
@@ -90,19 +93,68 @@ describe('email templates', () => {
 });
 
 describe('makeMailer', () => {
-  it('sends from the WIOF Gmail address under the sender name, marking staging emails', async () => {
+  const settings = normaliseEmailSettings({ fromAddress: 'hello@example.org', replyTo: 'reply@example.org' });
+  it('sends from the settings address under the sender name, marking staging emails', async () => {
     const mails = [];
-    const transport = { sendMail: async (m) => mails.push(m) };
-    await makeMailer({ transport, project: 'wiof-staging' })({ to: 'a@example.com', fromName: 'ClimatEnlighten', subject: 'Hi', text: 't', html: 'h' });
-    await makeMailer({ transport, project: 'wiof-production' })({ to: 'a@example.com', subject: 'Hi', text: 't', html: 'h' });
-    assert.deepEqual(mails[0].from, { name: 'ClimatEnlighten', address: 'worldisonefamily1@gmail.com' });
+    const provider = { send: async (m) => mails.push(m) };
+    await makeMailer({ settings, provider, project: 'wiof-staging' })({ to: 'a@example.com', fromName: 'ClimatEnlighten', subject: 'Hi', text: 't', html: 'h' });
+    await makeMailer({ settings, provider, project: 'wiof-production' })({ to: 'a@example.com', subject: 'Hi', text: 't', html: 'h' });
+    assert.deepEqual(mails[0].from, { name: 'ClimatEnlighten', address: 'hello@example.org' });
+    assert.equal(mails[0].replyTo, 'reply@example.org');
     assert.equal(mails[0].subject, '[STAGING] Hi');
     assert.equal(mails[1].subject, 'Hi');
     assert.equal(mails[1].from.name, 'World Is One Family');
   });
 
-  it('fails to send, clearly, until the app password is set', async () => {
-    await assert.rejects(makeMailer({ password: '' })({ to: 'a@example.com', subject: 'x' }), /MAIL_APP_PASSWORD/);
+  it('fails to send, clearly, until the password is set or with an unknown service', async () => {
+    await assert.rejects(makeMailer({ settings, password: '' })({ to: 'a@example.com', subject: 'x' }), /MAIL_PASSWORD/);
+    assert.throws(() => createProvider({ ...settings, provider: 'pigeon' }, 'pw'), /Unknown email provider "pigeon"/);
+  });
+
+  it('the SMTP provider passes the server settings and the message to nodemailer', async () => {
+    let options; const sent = [];
+    const fakeNodemailer = { createTransport: (o) => { options = o; return { sendMail: async (m) => sent.push(m) }; } };
+    const p = createSmtpProvider({ host: 'smtp-relay.brevo.com', port: 587, secure: false, user: 'u', password: 'ab cd ef' }, fakeNodemailer);
+    await p.send({ from: { name: 'X', address: 'x@example.org' }, replyTo: 'r@example.org', to: 't@example.com', subject: 'S', text: 'T', html: 'H' });
+    assert.equal(options.host, 'smtp-relay.brevo.com');
+    assert.equal(options.port, 587);
+    assert.equal(options.secure, false);
+    assert.deepEqual(options.auth, { user: 'u', pass: 'abcdef' });
+    assert.equal(sent[0].to, 't@example.com');
+    assert.equal(sent[0].replyTo, 'r@example.org');
+  });
+});
+
+describe('email settings', () => {
+  it('fills in the defaults: Gmail, certificates and newsletter on, sign-up off', () => {
+    const s = normaliseEmailSettings(null);
+    assert.deepEqual(s.types, { signup: false, newsletter: true, certificate: true });
+    assert.equal(s.provider, 'smtp');
+    assert.deepEqual(s.smtp, { host: 'smtp.gmail.com', port: 465, secure: true, user: 'worldisonefamily1@gmail.com' });
+    assert.equal(s.fromAddress, 'worldisonefamily1@gmail.com');
+    assert.deepEqual(EMAIL_TYPES, ['signup', 'newsletter', 'certificate']);
+    assert.equal(DEFAULT_EMAIL_SETTINGS.types.signup, false);
+  });
+
+  it('keeps valid admin choices and ignores malformed ones', () => {
+    const s = normaliseEmailSettings({
+      types: { signup: true, certificate: 'yes' },
+      smtp: { host: ' smtp-relay.brevo.com ', port: 587, user: 'me@example.org' },
+      fromAddress: 'hello@example.org'
+    });
+    assert.deepEqual(s.types, { signup: true, newsletter: true, certificate: true });
+    assert.deepEqual(s.smtp, { host: 'smtp-relay.brevo.com', port: 587, secure: false, user: 'me@example.org' });
+    assert.equal(s.replyTo, 'hello@example.org', 'replies go to the from address unless set');
+    assert.equal(normaliseEmailSettings({ smtp: { port: 99999 } }).smtp.port, 465);
+  });
+
+  it('reads site_settings/email once a minute', async () => {
+    let reads = 0;
+    const db = { collection: () => ({ doc: () => ({ get: async () => { reads++; return { exists: true, data: () => ({ types: { signup: true } }) }; } }) }) };
+    const load = makeSettingsLoader(db);
+    assert.equal((await load()).types.signup, true);
+    await load();
+    assert.equal(reads, 1);
   });
 });
 
@@ -166,9 +218,77 @@ describe('newsletter sign-up and unsubscribe', () => {
     assert.equal(sent.length, 2);
   });
 
+  it('confirms an unsubscribe by email once, only when a sender is given', async () => {
+    const db = fakeDb();
+    const { sent, send } = recorder();
+    await flows.subscribe(db, send, who, deps);
+    const [[id, doc]] = [...db.data.Subscriptions.entries()];
+    await flows.unsubscribe(db, { s: id, t: doc.unsubscribeToken }, { FieldValue, send, site: SITE });
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1].subject, "You're unsubscribed");
+    assert.equal(sent[1].to, 'ravi@example.com');
+    await flows.unsubscribe(db, { s: id, t: doc.unsubscribeToken }, { FieldValue, send, site: SITE });
+    assert.equal(sent.length, 2, 'no second confirmation');
+    // Newsletter emails off: no welcome, but the link still works.
+    const db2 = fakeDb();
+    assert.deepEqual(await flows.subscribe(db2, null, who, deps), { welcomed: false });
+    const [[id2, doc2]] = [...db2.data.Subscriptions.entries()];
+    assert.deepEqual(await flows.unsubscribe(db2, { s: id2, t: doc2.unsubscribeToken }, { FieldValue, send: null, site: SITE }), { ok: true });
+  });
+
   it("keeps the sign-up when the welcome email can't be sent", async () => {
     const db = fakeDb();
     assert.deepEqual(await flows.subscribe(db, recorder(true).send, who, deps), { welcomed: false });
     assert.equal(db.data.Subscriptions.size, 1);
+  });
+});
+
+describe('sign-up welcome', () => {
+  /** A db with just email_sent, whose create() fails when the doc exists, like Firestore's. */
+  const markerDb = () => {
+    const docs = new Map();
+    return {
+      docs,
+      collection: () => ({
+        doc: (id) => ({
+          create: async (v) => { if (docs.has(id)) throw Object.assign(new Error('Document already exists'), { code: 6 }); docs.set(id, v); },
+          delete: async () => { docs.delete(id); }
+        })
+      })
+    };
+  };
+  const BUDDY = { slug: 'aardvark', commonName: 'Aardvark', scientificName: 'Orycteropus afer', region: 'Africa', iucn: { label: 'Least Concern' }, photo: { og: 'https://x/og.jpg', author: 'Kelly Abram', licence: 'CC BY 4.0' } };
+  const deps = { site: SITE, FieldValue, now: new Date('2027-01-01T10:00:00Z') };
+
+  it('welcomes a new member once, with their buddy when they have one', async () => {
+    const db = markerDb();
+    const { sent, send } = recorder();
+    const who = { uid: 'u1', email: 'ravi@example.com', displayName: 'Ravi Kumar', createdAt: new Date('2027-01-01T09:00:00Z'), buddy: BUDDY };
+    assert.equal(await flows.welcomeNewMember(db, send, who, deps), 'sent');
+    assert.equal(sent[0].subject, 'Welcome to World Is One Family, and meet your Aardvark');
+    assert.match(sent[0].text, /^Hi Ravi,/);
+    assert.match(sent[0].text, /Meet your WIOF Buddy: the Aardvark \(Orycteropus afer\), Africa · Least Concern\./);
+    assert.match(sent[0].text, /https:\/\/worldisonefamily\.com\/buddy\/aardvark/);
+    assert.match(sent[0].text, /Photo: Kelly Abram, CC BY 4\.0/);
+    assert.match(sent[0].html, /<img src="https:\/\/x\/og\.jpg"/);
+    assert.equal(db.docs.get('welcome_u1').withBuddy, true);
+    assert.equal(await flows.welcomeNewMember(db, send, who, deps), 'already');
+    assert.equal(sent.length, 1);
+  });
+
+  it('without a buddy; never to long-time members or accounts without an email; retries after a failure', async () => {
+    const db = markerDb();
+    const { sent, send } = recorder();
+    assert.equal(await flows.welcomeNewMember(db, send, { uid: 'u2', email: 'a@example.com', displayName: '' }, deps), 'sent');
+    assert.equal(sent[0].subject, 'Welcome to World Is One Family');
+    assert.match(sent[0].text, /^Hi there,/);
+    assert.doesNotMatch(sent[0].text, /Buddy/);
+    assert.equal(await flows.welcomeNewMember(db, send, { uid: 'u3', email: 'b@example.com', createdAt: new Date('2026-10-01') }, deps), 'too-old');
+    assert.equal(await flows.welcomeNewMember(db, send, { uid: 'u4', email: null }, deps), 'skipped');
+    assert.equal(await flows.welcomeNewMember(db, recorder(true).send, { uid: 'u5', email: 'c@example.com' }, deps), 'failed');
+    assert.equal(db.docs.has('welcome_u5'), false, 'the marker goes, so a later try can send');
+    assert.equal(await flows.welcomeNewMember(db, send, { uid: 'u5', email: 'c@example.com' }, deps), 'sent');
+    assert.match(unsubscribedEmail({ firstName: 'Asha' }, SITE).text, /^Hi Asha,/);
+    assert.match(signupEmail({ name: 'Ravi <K>' }, SITE).html, /Welcome, Ravi/);
   });
 });

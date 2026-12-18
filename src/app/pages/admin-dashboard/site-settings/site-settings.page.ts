@@ -4,6 +4,7 @@ import { SiteSettingsService } from '../../../services/site-settings.service';
 import { BuddyService } from 'src/app/services/buddy.service';
 import { LaunchCeremonyService, LaunchCeremonySetting } from '../../../services/launch-ceremony.service';
 import { firstValueFrom } from 'rxjs';
+import { EMAIL_TYPES, EmailSettings, EmailType, SMTP_PRESETS } from 'src/app/models/EmailSettings';
 
 const SAVE_ERROR = "Couldn't save. Check you're signed in as an admin and try again.";
 
@@ -36,6 +37,19 @@ export class SiteSettingsPage implements OnInit {
   buddyError = '';
   buddyPool: { total: number; claimed: number; inactive: number } | null = null;
 
+  /** Emails (docs/EMAIL.md): which go, and through which service. */
+  readonly emailTypes = EMAIL_TYPES;
+  readonly smtpPresets = SMTP_PRESETS;
+  email: EmailSettings | null = null;
+  /** The service form, edited separately and saved with "Save service". */
+  service: { host: string; port: number; secure: boolean; user: string; fromAddress: string; replyTo: string } | null = null;
+  savingEmailType: EmailType | null = null;
+  savingService = false;
+  emailMessage = '';
+  emailError = '';
+  testType: EmailType = 'certificate';
+  sendingTest = false;
+
   minMembers: number | null = null;
   savingMembers = false;
   membersMessage = '';
@@ -62,6 +76,8 @@ export class SiteSettingsPage implements OnInit {
         this.settings.communityMinMembers(),
         this.settings.voiceMenuEnabled()
       ]);
+      this.email = await this.settings.emailSettings();
+      this.resetService();
       this.buddyOpen = await this.buddies.isOpenNow();
       this.buddyPool = await this.buddies.poolCounts().catch(() => null);
     } catch {
@@ -115,6 +131,81 @@ export class SiteSettingsPage implements OnInit {
       this.voiceError = SAVE_ERROR;
     } finally {
       this.savingVoice = false;
+    }
+  }
+
+  // ── Emails ─────────────────────────────────────────────────────────
+
+  resetService(): void {
+    const e = this.email;
+    this.service = e ? { ...e.smtp, fromAddress: e.fromAddress, replyTo: e.replyTo } : null;
+  }
+
+  /** Switches one kind of email on or off, saved straight away. */
+  async toggleEmailType(type: EmailType): Promise<void> {
+    if (!this.email || this.savingEmailType) return;
+    const next: EmailSettings = { ...this.email, types: { ...this.email.types, [type]: !this.email.types[type] } };
+    this.savingEmailType = type;
+    this.emailError = this.emailMessage = '';
+    try {
+      await this.settings.setEmailSettings(next);
+      this.email = next;
+    } catch {
+      this.emailError = SAVE_ERROR;
+    } finally {
+      this.savingEmailType = null;
+    }
+  }
+
+  usePreset(name: string): void {
+    const p = this.smtpPresets.find((x) => x.name === name);
+    if (p && this.service) this.service = { ...this.service, host: p.host, port: p.port, secure: p.secure };
+  }
+
+  get presetNote(): string {
+    return this.smtpPresets.find((p) => p.host === this.service?.host)?.note || '';
+  }
+
+  /** Saves the sending service. Its password is set separately (docs/EMAIL.md). */
+  async saveService(): Promise<void> {
+    if (!this.email || !this.service || this.savingService) return;
+    const f = this.service;
+    const emailOk = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((v || '').trim());
+    const port = Number(f.port);
+    if (!f.host.trim() || !f.user.trim() || !Number.isInteger(port) || port < 1 || port > 65535 || !emailOk(f.fromAddress) || (f.replyTo.trim() && !emailOk(f.replyTo))) {
+      this.emailError = 'Fill in the server, a port from 1 to 65535, the username, and valid email addresses.';
+      return;
+    }
+    const next: EmailSettings = {
+      ...this.email,
+      smtp: { host: f.host.trim(), port, secure: !!f.secure, user: f.user.trim() },
+      fromAddress: f.fromAddress.trim(),
+      replyTo: (f.replyTo || f.fromAddress).trim()
+    };
+    this.savingService = true;
+    this.emailError = this.emailMessage = '';
+    try {
+      await this.settings.setEmailSettings(next);
+      this.email = next;
+      this.emailMessage = 'Saved. It takes effect within a minute. Send yourself a test to check it.';
+    } catch {
+      this.emailError = SAVE_ERROR;
+    } finally {
+      this.savingService = false;
+    }
+  }
+
+  async sendTest(): Promise<void> {
+    if (this.sendingTest) return;
+    this.sendingTest = true;
+    this.emailError = this.emailMessage = '';
+    try {
+      const to = await this.settings.sendTestEmail(this.testType);
+      this.emailMessage = `Test email sent to ${to}. It can take a minute to arrive; check the spam folder too.`;
+    } catch (e: any) {
+      this.emailError = e?.message || "Couldn't send the test email.";
+    } finally {
+      this.sendingTest = false;
     }
   }
 

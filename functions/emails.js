@@ -1,26 +1,27 @@
 /**
- * Email (docs/EMAIL.md): the few emails WIOF sends, and how they're sent.
- * ======================================================================
+ * Email (docs/EMAIL.md): the emails WIOF sends, and the sender.
+ * =============================================================
  *
- * Sent from WIOF's Gmail account through Gmail's own mail server, with an
- * app password kept in Secret Manager (MAIL_APP_PASSWORD), so nothing is
- * stored in the code. Gmail allows about 500 emails a day: enough for
- * certificates and welcome emails, not for a large newsletter (that needs a
- * service such as Brevo; see docs/WEEKLY_EMAIL_PLAN.md).
+ * Which emails go, and through which service, are admin settings
+ * (email-settings.js; Admin → Site Settings → Emails). The service is
+ * pluggable (mail-providers/): any SMTP service today, such as Gmail with an
+ * app password; its password is the MAIL_PASSWORD secret.
  *
- * Two emails for now (user's decision, 2026-12-18):
- * - a certificate: "your certificate is ready", with its link, when an
- *   admin issues it with "Email each person" ticked, or presses Resend;
- * - a welcome, when someone subscribes to the newsletter, with a link to
- *   unsubscribe.
+ * The emails (user's decisions, 2026-12-18):
+ * - signup: a welcome when someone first signs in;
+ * - newsletter: a welcome when someone subscribes (with an unsubscribe
+ *   link), and a short confirmation when they unsubscribe;
+ * - certificate: "your certificate is ready", with its link.
  *
  * The templates are plain functions, so the tests check them without
  * sending anything.
  */
 
 const crypto = require('crypto');
+const { createProvider } = require('./mail-providers');
 
-const MAIL_FROM = 'worldisonefamily1@gmail.com';
+/** WIOF's contact address, for mailto: links. */
+const CONTACT = 'worldisonefamily1@gmail.com';
 
 /** Where links in emails point: the site the function runs for. */
 function siteUrl(project = process.env.GCLOUD_PROJECT) {
@@ -41,7 +42,7 @@ function longDate(ymd) {
  * The shared look: ivory page, a white card, teal button, small grey footer.
  * Inline styles only, which is what email programs understand.
  */
-function layout({ heading, paragraphs, button, footer }) {
+function layout({ heading, paragraphs, button, footer, before = '' }) {
   const p = (html) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#2b2420;">${html}</p>`;
   const buttonHtml = button
     ? `<p style="margin:22px 0;"><a href="${escapeHtml(button.url)}" style="display:inline-block;padding:12px 22px;background:#1a7a7f;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:15px;">${escapeHtml(button.label)}</a></p>`
@@ -53,7 +54,9 @@ function layout({ heading, paragraphs, button, footer }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #efe6d8;border-radius:12px;">
 <tr><td style="padding:28px 28px 8px;">
 <h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:22px;color:#1a7a7f;">${escapeHtml(heading)}</h1>
-${paragraphs.map(p).join('\n')}
+${paragraphs.slice(0, 1).map(p).join('\n')}
+${before}
+${paragraphs.slice(1).map(p).join('\n')}
 ${buttonHtml}
 </td></tr>
 <tr><td style="padding:0 28px 24px;font-size:12px;line-height:1.5;color:#6b645f;">${footer}</td></tr>
@@ -104,8 +107,8 @@ function certificateEmail(cert, site = siteUrl()) {
   return { fromName: issuer, subject, text, html };
 }
 
-/** "Welcome to World Is One Family", with the unsubscribe link. */
-function welcomeEmail({ firstName, unsubscribeUrl }, site = siteUrl()) {
+/** Newsletter: "Welcome to World Is One Family", with the unsubscribe link. */
+function welcomeEmail({ firstName, unsubscribeUrl, contact = CONTACT }, site = siteUrl()) {
   const name = String(firstName || '').trim() || 'there';
   const subject = 'Welcome to World Is One Family';
   const text = [
@@ -134,7 +137,106 @@ function welcomeEmail({ firstName, unsubscribeUrl }, site = siteUrl()) {
     subject,
     text,
     html,
-    headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>, <mailto:${MAIL_FROM}?subject=Unsubscribe>` }
+    headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>, <mailto:${contact}?subject=Unsubscribe>` }
+  };
+}
+
+/** Newsletter: the confirmation after unsubscribing. */
+function unsubscribedEmail({ firstName }, site = siteUrl()) {
+  const name = String(firstName || '').trim() || 'there';
+  const text = [
+    `Hi ${name},`,
+    '',
+    "You're unsubscribed from World Is One Family newsletter emails, and we won't send you any more.",
+    `If you change your mind, you can subscribe again at the bottom of any page on ${site}`,
+    '',
+    'World Is One Family'
+  ].join('\n');
+  return {
+    fromName: 'World Is One Family',
+    subject: "You're unsubscribed",
+    text,
+    html: layout({
+      heading: "You're unsubscribed",
+      paragraphs: [
+        `Hi ${escapeHtml(name)},`,
+        "You're unsubscribed from World Is One Family newsletter emails, and we won't send you any more.",
+        `If you change your mind, you can subscribe again at the bottom of any page on <a href="${escapeHtml(site)}" style="color:#1a7a7f;">${escapeHtml(site.replace(/^https:\/\//, ''))}</a>.`
+      ],
+      footer: 'World Is One Family'
+    })
+  };
+}
+
+/**
+ * Sign up: a welcome when someone first signs in. A one-off, not marketing.
+ * With their WIOF Buddy when they have one (user's request, 2026-12-18):
+ * buddy = the buddy_species record (commonName, scientificName, region,
+ * iucn, photo, slug). The photo is the JPEG one (og), which every email
+ * program shows, with its required credit.
+ */
+function signupEmail({ name, buddy = null }, site = siteUrl()) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const link = (path, label) => `<a href="${escapeHtml(site + path)}" style="color:#1a7a7f;font-weight:bold;">${label}</a>`;
+  const b = buddy && buddy.slug && buddy.commonName ? buddy : null;
+  const buddyUrl = b ? `${site}/buddy/${b.slug}` : '';
+  const facts = b ? [b.region, b.iucn && b.iucn.label].filter(Boolean).join(' · ') : '';
+  const credit = b && b.photo && b.photo.author
+    ? `Photo: ${b.photo.author}${b.photo.licence ? `, ${b.photo.licence}` : ''}`
+    : '';
+
+  const text = [
+    `Hi ${first},`,
+    '',
+    "Welcome to World Is One Family. We're glad you're here.",
+    ...(b ? [
+      '',
+      `Meet your WIOF Buddy: the ${b.commonName} (${b.scientificName})${facts ? `, ${facts}` : ''}.`,
+      'It is yours alone on WIOF: no one else has the same one.',
+      `See your buddy: ${buddyUrl}`
+    ] : []),
+    '',
+    'A few places to start:',
+    `- Take Action: simple things to do for the planet, and mark them done: ${site}/take-action`,
+    `- My Journey: what you've read and done so far: ${site}/my-journey`,
+    `- Planet Passport: stamps for what you learn and do: ${site}/passport`,
+    '',
+    'With warm wishes,',
+    'World Is One Family',
+    '',
+    ...(credit ? [credit, ''] : []),
+    "You're receiving this one-time email because you signed in to World Is One Family for the first time."
+  ].join('\n');
+
+  const buddyHtml = b ? `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;border:1px solid #efe6d8;border-radius:12px;background:#fffcf6;">
+<tr><td style="padding:16px;">
+<p style="margin:0 0 10px;font-size:13px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;color:#1a7a7f;">Meet your WIOF Buddy</p>
+${b.photo && b.photo.og ? `<a href="${escapeHtml(buddyUrl)}"><img src="${escapeHtml(b.photo.og)}" width="100%" alt="${escapeHtml(b.commonName)}" style="display:block;width:100%;max-width:500px;height:auto;border-radius:8px;border:0;"></a>` : ''}
+<p style="margin:12px 0 2px;font-family:Georgia,serif;font-size:20px;font-weight:bold;color:#2b2420;">${escapeHtml(b.commonName)}</p>
+<p style="margin:0 0 8px;font-size:14px;font-style:italic;color:#6b645f;">${escapeHtml(b.scientificName || '')}${facts ? ` · <span style="font-style:normal;">${escapeHtml(facts)}</span>` : ''}</p>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#2b2420;">It is yours alone on WIOF: no one else has the same one.</p>
+<a href="${escapeHtml(buddyUrl)}" style="color:#1a7a7f;font-weight:bold;font-size:15px;">See your buddy →</a>
+${credit ? `<p style="margin:10px 0 0;font-size:11px;color:#8a837d;">${escapeHtml(credit)}</p>` : ''}
+</td></tr></table>` : '';
+
+  return {
+    fromName: 'World Is One Family',
+    subject: b ? `Welcome to World Is One Family, and meet your ${b.commonName}` : 'Welcome to World Is One Family',
+    text,
+    html: layout({
+      heading: `Welcome, ${first}`,
+      paragraphs: [
+        "We're glad you're here.",
+        'A few places to start:',
+        `${link('/take-action', 'Take Action')}: simple things to do for the planet, and mark them done.`,
+        `${link('/my-journey', 'My Journey')}: what you've read and done so far.`,
+        `${link('/passport', 'Planet Passport')}: stamps for what you learn and do.`
+      ],
+      before: buddyHtml,
+      button: { label: 'Open World Is One Family', url: site },
+      footer: "With warm wishes,<br>World Is One Family<br><br>You're receiving this one-time email because you signed in to World Is One Family for the first time."
+    })
   };
 }
 
@@ -153,22 +255,19 @@ function unsubscribeUrl(subscriberId, token, site = siteUrl()) {
 }
 
 /**
- * A sender: send({ to, fromName, subject, text, html, headers }). On staging
- * the subject starts with [STAGING]. transport is nodemailer's (injected in
- * tests).
+ * A sender for the current settings (email-settings.js):
+ * send({ to, fromName, subject, text, html, headers }). From the settings'
+ * from address under fromName; replies to its reply-to address. On staging
+ * the subject starts with [STAGING]. provider is injected in tests.
  */
-function makeMailer({ password, transport, project = process.env.GCLOUD_PROJECT }) {
-  let t = transport;
+function makeMailer({ settings, password, provider, project = process.env.GCLOUD_PROJECT }) {
+  let p = provider;
   return async (mail) => {
-    if (!t) {
-      if (!password) throw new Error('Email is not set up yet (MAIL_APP_PASSWORD).');
-      const nodemailer = require('nodemailer');
-      t = nodemailer.createTransport({ service: 'gmail', pool: true, maxConnections: 2, auth: { user: MAIL_FROM, pass: password.replace(/\s+/g, '') } });
-    }
+    if (!p) p = createProvider(settings, password);
     const subject = project === 'wiof-staging' ? `[STAGING] ${mail.subject}` : mail.subject;
-    await t.sendMail({
-      from: { name: mail.fromName || 'World Is One Family', address: MAIL_FROM },
-      replyTo: MAIL_FROM,
+    await p.send({
+      from: { name: mail.fromName || 'World Is One Family', address: settings.fromAddress },
+      replyTo: settings.replyTo || settings.fromAddress,
       to: mail.to,
       subject,
       text: mail.text,
@@ -179,14 +278,16 @@ function makeMailer({ password, transport, project = process.env.GCLOUD_PROJECT 
 }
 
 module.exports = {
-  MAIL_FROM,
+  CONTACT,
   certificateEmail,
   escapeHtml,
   longDate,
   makeMailer,
   newUnsubscribeToken,
+  signupEmail,
   siteUrl,
   tokensMatch,
   unsubscribeUrl,
+  unsubscribedEmail,
   welcomeEmail
 };

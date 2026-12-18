@@ -75,10 +75,14 @@
                 <ion-icon aria-hidden="true" name="list-outline"></ion-icon> Check the list
               </button>
               @if (checked) {
-                <label class="email-toggle">
-                  <input type="checkbox" [(ngModel)]="sendEmail" name="sendEmail" />
-                  Email each person their certificate
-                </label>
+                @if (certificateEmailsOn) {
+                  <label class="email-toggle">
+                    <input type="checkbox" [(ngModel)]="sendEmail" name="sendEmail" />
+                    Email each person their certificate
+                  </label>
+                } @else {
+                  <span class="field-hint">Certificate emails are off (<a routerLink="/admin-dashboard/site-settings">Site Settings → Emails</a>).</span>
+                }
                 <button class="btn-primary" (click)="issue()" [disabled]="!ready.length || issuing">
                   <ion-icon aria-hidden="true" name="ribbon-outline"></ion-icon>
                   {{ issuing ? 'Issuing…' : 'Issue ' + ready.length + ' certificate' + (ready.length === 1 ? '' : 's') }}
@@ -210,7 +214,7 @@
                         <button class="action-btn view" (click)="copy(url(c), 'Link copied')" title="Copy link" [attr.aria-label]="'Copy link for ' + c.recipientName">
                           <ion-icon aria-hidden="true" name="link-outline"></ion-icon>
                         </button>
-                        @if (c.status === 'valid') {
+                        @if (c.status === 'valid' && certificateEmailsOn) {
                           <button class="action-btn view" (click)="resendEmail(c)" [disabled]="resending.has(c.certId)"
                             [title]="c.emailedAt ? 'Email it again' : 'Email it'" [attr.aria-label]="'Email the certificate to ' + c.recipientName">
                             <ion-icon aria-hidden="true" [name]="resending.has(c.certId) ? 'hourglass-outline' : 'mail-outline'"></ion-icon>

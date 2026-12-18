@@ -31,17 +31,30 @@ const { CertificateError, issueCertificates, signUnsigned, updateCertificate } =
 const { makeSigner } = require('./certificate-signing');
 const { makeMailer, siteUrl } = require('./emails');
 const emailFlows = require('./email-flows');
+const { EMAIL_TYPES, makeSettingsLoader } = require('./email-settings');
 
 /**
- * Email (docs/EMAIL.md): sent from WIOF's Gmail account with an app password
- * kept in Secret Manager as MAIL_APP_PASSWORD, given only to the functions
- * that send. Without it, sending fails and is recorded; nothing else breaks.
+ * Email (docs/EMAIL.md). Which emails go, and through which service, are
+ * admin settings (site_settings/email; Admin → Site Settings → Emails). The
+ * service's password is the MAIL_PASSWORD secret in Secret Manager, given
+ * only to the functions that send. Without it, sending fails and is
+ * recorded; nothing else breaks.
  */
-const MAIL_SECRETS = ['MAIL_APP_PASSWORD'];
-let mailSend = null;
-function mailer() {
-  if (!mailSend) mailSend = makeMailer({ password: (process.env.MAIL_APP_PASSWORD || '').trim() });
-  return mailSend;
+const MAIL_SECRETS = ['MAIL_PASSWORD'];
+let emailSettings = null;
+const loadEmailSettings = () => (emailSettings ||= makeSettingsLoader(db))();
+const mailers = new Map();
+/** A sender for the current settings (one per distinct settings, so a change in Site Settings takes effect within a minute). */
+async function currentMailer() {
+  const settings = await loadEmailSettings();
+  const key = JSON.stringify({ provider: settings.provider, smtp: settings.smtp, fromAddress: settings.fromAddress, replyTo: settings.replyTo });
+  if (!mailers.has(key)) mailers.set(key, makeMailer({ settings, password: (process.env.MAIL_PASSWORD || '').trim() }));
+  return { settings, send: mailers.get(key) };
+}
+/** The sender if emails of this type are switched on, else null. */
+async function mailerFor(type) {
+  const m = await currentMailer();
+  return m.settings.types[type] ? m.send : null;
 }
 
 /**
@@ -1166,9 +1179,11 @@ exports.issueCertificates = functions
     try {
       const result = await issueCertificates(db, by, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
       // "Email each person their certificate" (ticked by default): only the newly issued ones.
-      if (data && data.sendEmail === true) {
+      const send = data && data.sendEmail === true ? await mailerFor('certificate') : null;
+      if (data && data.sendEmail === true && !send) result.emailOff = true;
+      if (send) {
         const ids = result.results.filter((r) => r.status === 'issued').map((r) => r.certId);
-        const sent = await emailFlows.sendCertificateEmails(db, mailer(), ids, { FieldValue: admin.firestore.FieldValue, site: siteUrl() });
+        const sent = await emailFlows.sendCertificateEmails(db, send, ids, { FieldValue: admin.firestore.FieldValue, site: siteUrl() });
         for (const r of result.results) if (sent[r.certId]) r.emailStatus = sent[r.certId];
         result.emailed = Object.values(sent).filter((x) => x === 'sent').length;
         result.emailFailed = Object.values(sent).filter((x) => x === 'failed').length;
@@ -1203,7 +1218,9 @@ exports.resendCertificateEmail = functions
     await requireAdmin(context);
     const certId = String((data && data.certId) || '');
     if (!/^(CE|WIOF)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/.test(certId)) throw new functions.https.HttpsError('invalid-argument', 'Not a certificate ID.');
-    const status = await emailFlows.sendCertificateEmail(db, mailer(), certId, { FieldValue: admin.firestore.FieldValue, site: siteUrl() });
+    const send = await mailerFor('certificate');
+    if (!send) throw new functions.https.HttpsError('failed-precondition', 'Certificate emails are switched off in Admin → Site Settings → Emails.');
+    const status = await emailFlows.sendCertificateEmail(db, send, certId, { FieldValue: admin.firestore.FieldValue, site: siteUrl() });
     console.log(JSON.stringify({ fn: 'resendCertificateEmail', by: context.auth.uid, certId, status }));
     if (status === 'not-found') throw new functions.https.HttpsError('not-found', 'No certificate has that ID.');
     if (status === 'revoked') throw new functions.https.HttpsError('failed-precondition', "That certificate is revoked, so it isn't emailed.");
@@ -1553,8 +1570,9 @@ exports.subscribe = functions
     }
 
     // New (or returning after unsubscribing): saved, then a welcome email with an unsubscribe link (email-flows.js).
-    await emailFlows.subscribe(db, mailer(), { firstName, lastName, email }, {
-      FieldValue: admin.firestore.FieldValue, datetime: subscriptionTimestamp(), site: siteUrl()
+    const { settings } = await currentMailer();
+    await emailFlows.subscribe(db, await mailerFor('newsletter'), { firstName, lastName, email }, {
+      FieldValue: admin.firestore.FieldValue, datetime: subscriptionTimestamp(), site: siteUrl(), contact: settings.replyTo
     });
 
     return { ok: true };
@@ -1566,14 +1584,114 @@ exports.subscribe = functions
  */
 exports.unsubscribeNewsletter = functions
   .region(REGION)
-  .runWith(APP_CHECK)
+  .runWith({ ...APP_CHECK, secrets: MAIL_SECRETS })
   .https.onCall(withErrorLogging('unsubscribeNewsletter', async (data) => {
     try {
-      return await emailFlows.unsubscribe(db, data || {}, { FieldValue: admin.firestore.FieldValue });
+      // The "you're unsubscribed" confirmation goes only while newsletter emails are on.
+      const send = await mailerFor('newsletter').catch(() => null);
+      return await emailFlows.unsubscribe(db, data || {}, { FieldValue: admin.firestore.FieldValue, send, site: siteUrl() });
     } catch (error) {
       if (error.code === 'not-found') throw new functions.https.HttpsError('not-found', "This unsubscribe link isn't valid.");
       throw error;
     }
+  }));
+
+/**
+ * Sign up (docs/EMAIL.md): one welcome email per new member, while Site
+ * Settings → Emails → Sign up is on. It introduces their WIOF Buddy (user's
+ * request, 2026-12-18), so while Buddy is open it waits until they reveal
+ * theirs (welcomeWithBuddy below); while Buddy is closed it goes at sign-up,
+ * without one. email_sent/welcome_{uid} makes sure it goes only once.
+ */
+const buddyIsOpen = async () => {
+  const snap = await db.collection('site_settings').doc('buddy').get();
+  return snap.exists && snap.data().enabled === true;
+};
+
+exports.welcomeOnSignUp = functions
+  .region(REGION)
+  .runWith({ secrets: MAIL_SECRETS })
+  .auth.user()
+  .onCreate(async (user) => {
+    try {
+      const send = await mailerFor('signup');
+      if (!send || await buddyIsOpen()) return;
+      const status = await emailFlows.welcomeNewMember(db, send, { uid: user.uid, email: user.email, displayName: user.displayName }, {
+        site: siteUrl(), FieldValue: admin.firestore.FieldValue
+      });
+      console.log(JSON.stringify({ fn: 'welcomeOnSignUp', uid: user.uid, status }));
+    } catch (error) {
+      console.error('welcomeOnSignUp', user.uid, error.message);
+    }
+  });
+
+/** A member has just got their buddy (assignBuddy): the welcome email, with it, if they're new and haven't had one. */
+exports.welcomeWithBuddy = functions
+  .region(REGION)
+  .runWith({ secrets: MAIL_SECRETS })
+  .firestore.document('users/{uid}')
+  .onUpdate(async (change, context) => {
+    const before = (change.before.data() || {}).buddy;
+    const after = (change.after.data() || {}).buddy;
+    if (!after || !after.slug || (before && before.slug)) return;
+    const uid = context.params.uid;
+    try {
+      const send = await mailerFor('signup');
+      if (!send) return;
+      const [user, species] = await Promise.all([
+        admin.auth().getUser(uid),
+        db.collection('buddy_species').doc(after.slug).get()
+      ]);
+      const status = await emailFlows.welcomeNewMember(db, send, {
+        uid,
+        email: user.email,
+        displayName: user.displayName,
+        createdAt: new Date(user.metadata.creationTime),
+        buddy: species.exists ? { slug: after.slug, ...species.data() } : null
+      }, { site: siteUrl(), FieldValue: admin.firestore.FieldValue });
+      console.log(JSON.stringify({ fn: 'welcomeWithBuddy', uid, slug: after.slug, status }));
+    } catch (error) {
+      console.error('welcomeWithBuddy', uid, error.message);
+    }
+  });
+
+/**
+ * Admin → Site Settings → Emails → "Send me a test": one email of the
+ * chosen type to the admin's own address, through the current service,
+ * whether or not that type is switched on. data: { type }. Gives back the
+ * service's error message, to help set up a new service.
+ */
+exports.sendTestEmail = functions
+  .region(REGION)
+  .runWith({ ...APP_CHECK, secrets: MAIL_SECRETS })
+  .https.onCall(withErrorLogging('sendTestEmail', async (data, context) => {
+    await requireAdmin(context);
+    const type = String((data && data.type) || '');
+    if (!EMAIL_TYPES.includes(type)) throw new functions.https.HttpsError('invalid-argument', 'Choose a type of email.');
+    const to = context.auth.token && context.auth.token.email;
+    if (!to) throw new functions.https.HttpsError('failed-precondition', 'Your account has no email address.');
+    const { send } = await currentMailer();
+    const site = siteUrl();
+    // The sign-up sample shows a buddy, as a new member would see it.
+    const sampleSnap = type === 'signup' ? await db.collection('buddy_species').limit(1).get() : null;
+    const sampleBuddy = sampleSnap && !sampleSnap.empty ? { slug: sampleSnap.docs[0].id, ...sampleSnap.docs[0].data() } : null;
+    const { certificateEmail, signupEmail, unsubscribeUrl, welcomeEmail } = require('./emails');
+    const samples = {
+      signup: () => signupEmail({ name: context.auth.token.name || 'Admin', buddy: sampleBuddy }, site),
+      newsletter: () => welcomeEmail({ firstName: 'Admin', unsubscribeUrl: unsubscribeUrl('test', 'test', site) }, site),
+      certificate: () => certificateEmail({
+        certId: 'CE-TEST-TEST', kind: 'participation', programType: 'workshop', programTitle: 'Sample workshop',
+        programDate: new Date().toISOString().slice(0, 10), issuer: 'ClimatEnlighten', recipientName: context.auth.token.name || 'Admin'
+      }, site)
+    };
+    const mail = samples[type]();
+    try {
+      await send({ to, ...mail, subject: `[TEST] ${mail.subject}` });
+    } catch (error) {
+      throw new functions.https.HttpsError('unavailable', `Couldn't send: ${String(error.message || error).slice(0, 300)}`);
+    }
+    console.log(JSON.stringify({ fn: 'sendTestEmail', by: context.auth.uid, type }));
+    return { ok: true, to };
   }));
 
 /**

@@ -1055,6 +1055,44 @@ describe('voice_items/{itemId} (WIOF Voice posts and petitions)', () => {
   });
 });
 
+describe('Email settings (site_settings/email)', () => {
+  const asAdmin = async () => {
+    await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));
+    return testEnv.authenticatedContext('root').firestore();
+  };
+  const good = {
+    types: { signup: false, newsletter: true, certificate: true },
+    provider: 'smtp',
+    smtp: { host: 'smtp.gmail.com', port: 465, secure: true, user: 'worldisonefamily1@gmail.com' },
+    fromAddress: 'worldisonefamily1@gmail.com',
+    replyTo: 'worldisonefamily1@gmail.com'
+  };
+
+  it('lets an admin save valid settings, and only admins read them', async () => {
+    const db = await asAdmin();
+    await assertSucceeds(db.collection('site_settings').doc('email').set(good));
+    await assertSucceeds(db.collection('site_settings').doc('email').get());
+    await assertFails(testEnv.unauthenticatedContext().firestore().collection('site_settings').doc('email').get());
+    await assertFails(testEnv.authenticatedContext('alice').firestore().collection('site_settings').doc('email').get());
+    await assertFails(testEnv.authenticatedContext('alice').firestore().collection('site_settings').doc('email').set(good));
+    // Other settings stay public.
+    await assertSucceeds(testEnv.unauthenticatedContext().firestore().collection('site_settings').doc('voice').get());
+  });
+
+  it('refuses malformed settings, and never a password', async () => {
+    const db = await asAdmin();
+    const ref = db.collection('site_settings').doc('email');
+    await assertFails(ref.set({ ...good, smtp: { ...good.smtp, password: 'secret' } }));
+    await assertFails(ref.set({ ...good, password: 'secret' }));
+    await assertFails(ref.set({ ...good, provider: 'pigeon' }));
+    await assertFails(ref.set({ ...good, types: { ...good.types, spam: true } }));
+    await assertFails(ref.set({ ...good, types: { ...good.types, signup: 'yes' } }));
+    await assertFails(ref.set({ ...good, smtp: { ...good.smtp, port: 70000 } }));
+    await assertFails(ref.set({ ...good, fromAddress: 'not an email' }));
+    await assertFails(ref.set({ ...good, replyTo: 'nope' }));
+  });
+});
+
 describe('WIOF Buddy', () => {
   const asAdmin = async () => {
     await seed((db) => db.collection('admins').doc('root').set({ role: 'admin' }));

@@ -6,6 +6,7 @@ import { catchError, map, shareReplay } from 'rxjs/operators';
 import { FIREBASE_COLLECTION } from '../app.constants';
 import { getWiofFunctions } from '../util/cloud-functions.util';
 import { AdminWriteGuardService } from './admin-write-guard.service';
+import { EmailSettings, EmailType, withEmailDefaults } from '../models/EmailSettings';
 
 /** functions/community-impact.js MIN_MEMBERS: used until an admin sets another number. */
 export const DEFAULT_MIN_MEMBERS = 20;
@@ -68,6 +69,21 @@ export class SiteSettingsService {
   /** Rebuilds today's summary, and with it this month's community numbers (otherwise every 3 hours). */
   async refreshCommunity(): Promise<void> {
     await httpsCallable(getWiofFunctions(), 'refreshDailyStats')({ days: 1 });
+  }
+
+  /** Which emails go, and through which service (admins only can read it). */
+  async emailSettings(): Promise<EmailSettings> {
+    return withEmailDefaults(await this.read('email'));
+  }
+
+  async setEmailSettings(settings: EmailSettings): Promise<void> {
+    await this.write('email', settings);
+  }
+
+  /** Sends one email of this type to the signed-in admin, through the saved service. */
+  async sendTestEmail(type: EmailType): Promise<string> {
+    const res = await httpsCallable<{ type: EmailType }, { ok: boolean; to: string }>(getWiofFunctions(), 'sendTestEmail')({ type });
+    return res.data.to;
   }
 
   private async read(id: string): Promise<any> {

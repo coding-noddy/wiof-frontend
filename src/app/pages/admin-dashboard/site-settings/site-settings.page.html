@@ -39,6 +39,71 @@
     }
 
     @if (!isLoading && !loadError && setting) {
+      @if (email && service) {
+        <section class="ceremony-card" aria-labelledby="email-title">
+          <h2 class="setting-title" id="email-title">Emails</h2>
+          <p class="ceremony-hint">Which emails the site sends. Each switch takes effect within a minute.</p>
+
+          @for (t of emailTypes; track t.type) {
+            <div class="ceremony-status-row email-type-row">
+              <div>
+                <p class="ceremony-label">{{ t.label }}</p>
+                <p class="email-type-desc">{{ t.description }}</p>
+              </div>
+              <div class="email-type-switch">
+                <span class="status-badge" [ngClass]="email.types[t.type] ? 'published' : 'inactive'">{{ email.types[t.type] ? 'On' : 'Off' }}</span>
+                <button class="btn-primary ceremony-toggle" [class.ceremony-toggle--off]="email.types[t.type]" (click)="toggleEmailType(t.type)" [disabled]="!!savingEmailType">
+                  <ion-icon aria-hidden="true" name="power-outline"></ion-icon>
+                  {{ savingEmailType === t.type ? 'Saving…' : (email.types[t.type] ? 'Turn off' : 'Turn on') }}
+                </button>
+              </div>
+            </div>
+          }
+
+          <h3 class="email-subtitle">Sending service</h3>
+          <form class="email-service-form" (ngSubmit)="saveService()">
+            <label class="email-field">
+              <span>Fill in for</span>
+              <select name="preset" (change)="usePreset($any($event.target).value)">
+                <option value="">Choose a service…</option>
+                @for (p of smtpPresets; track p.name) { <option [value]="p.name">{{ p.name }}</option> }
+              </select>
+            </label>
+            <label class="email-field"><span>SMTP server</span><input name="host" [(ngModel)]="service.host" maxlength="253" required /></label>
+            <label class="email-field email-field--short"><span>Port</span><input name="port" type="number" min="1" max="65535" [(ngModel)]="service.port" required /></label>
+            <label class="email-check"><input name="secure" type="checkbox" [(ngModel)]="service.secure" /> Secure connection from the start (port 465)</label>
+            <label class="email-field"><span>Username</span><input name="user" [(ngModel)]="service.user" maxlength="254" autocomplete="off" required /></label>
+            <label class="email-field"><span>Send from (address)</span><input name="fromAddress" type="email" [(ngModel)]="service.fromAddress" maxlength="254" required /></label>
+            <label class="email-field"><span>Replies go to</span><input name="replyTo" type="email" [(ngModel)]="service.replyTo" maxlength="254" /></label>
+            @if (presetNote) { <p class="email-type-desc">{{ presetNote }}</p> }
+            <div class="email-actions">
+              <button type="submit" class="btn-secondary" [disabled]="savingService">{{ savingService ? 'Saving…' : 'Save service' }}</button>
+              <button type="button" class="btn-secondary" (click)="resetService()" [disabled]="savingService">Undo changes</button>
+            </div>
+          </form>
+
+          <div class="email-actions email-test">
+            <label class="email-field">
+              <span>Send me a test</span>
+              <select name="testType" [(ngModel)]="testType">
+                @for (t of emailTypes; track t.type) { <option [value]="t.type">{{ t.label }}</option> }
+              </select>
+            </label>
+            <button type="button" class="btn-primary" (click)="sendTest()" [disabled]="sendingTest">
+              <ion-icon aria-hidden="true" name="mail-outline"></ion-icon> {{ sendingTest ? 'Sending…' : 'Send test email' }}
+            </button>
+          </div>
+
+          @if (emailError) { <p class="ceremony-error" role="alert">{{ emailError }}</p> }
+          @if (emailMessage) { <p class="ceremony-updated" role="status">{{ emailMessage }}</p> }
+
+          <ul class="ceremony-notes">
+            <li>The service's <strong>password is not stored here</strong>. It's kept in Google Secret Manager as <code>MAIL_PASSWORD</code>. To change the service, save its settings here, set its password (docs/EMAIL.md), and ask for a backend redeploy.</li>
+            <li>A test goes to your own address and works even when that kind of email is switched off.</li>
+          </ul>
+        </section>
+      }
+
       <section class="ceremony-card" aria-labelledby="awards-title">
         <h2 class="setting-title" id="awards-title">Planet Passport awards</h2>
         <div class="ceremony-status-row">
