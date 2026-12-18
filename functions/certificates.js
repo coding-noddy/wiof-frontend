@@ -25,7 +25,8 @@ const { sealCode } = require('./certificate-signing');
 
 /** No 0/O or 1/I, so an ID read aloud or typed from paper comes out right. */
 const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-const ID_RE = /^WIOF-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+/** CE-… for ClimatEnlighten (9.17.1 on); WIOF-… for the first ones (9.17.0), which still work. */
+const ID_RE = /^(CE|WIOF)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const MAX_RECIPIENTS = 200;
 const MAX_NAME = 80;
@@ -46,6 +47,8 @@ const PROGRAMS = {
   workshop: {
     collection: 'workshops',
     issuer: 'ClimatEnlighten',
+    /** Certificate IDs look like CE-7KQ3-M9XD (user's decision, 2026-12-18). */
+    idPrefix: 'CE',
     signatories: [
       { name: 'Shivkumar Krishnamoorthy', title: 'Director, ClimatEnlighten' },
       { name: 'Devraj Soni', title: 'Director, ClimatEnlighten' }
@@ -64,11 +67,11 @@ class CertificateError extends Error {
   }
 }
 
-/** "WIOF-7KQ3-M9XD": 32^8 (about a trillion) possible IDs. */
-function newCertificateId(randomInt = crypto.randomInt) {
+/** "CE-7KQ3-M9XD": the issuer's prefix, then 32^8 (about a trillion) possible IDs. */
+function newCertificateId(prefix = 'CE', randomInt = crypto.randomInt) {
   let s = '';
   for (let i = 0; i < 8; i++) s += ID_ALPHABET[randomInt(ID_ALPHABET.length)];
-  return `WIOF-${s.slice(0, 4)}-${s.slice(4)}`;
+  return `${prefix}-${s.slice(0, 4)}-${s.slice(4)}`;
 }
 
 const isCertificateId = (id) => ID_RE.test(String(id || ''));
@@ -128,7 +131,7 @@ async function loadProgram(db, programType, programId, now) {
   if (!snap.exists) throw new CertificateError('not-found', 'That workshop no longer exists.');
   const d = snap.data();
   if (now < program.endsAt(d)) throw new CertificateError('failed-precondition', "That workshop hasn't happened yet. Issue certificates after it ends.");
-  return { title: String(program.title(d) || '').trim(), date: String(program.date(d) || ''), issuer: program.issuer, signatories: program.signatories };
+  return { title: String(program.title(d) || '').trim(), date: String(program.date(d) || ''), issuer: program.issuer, signatories: program.signatories, idPrefix: program.idPrefix };
 }
 
 /**
@@ -169,7 +172,7 @@ async function issueCertificates(db, admin, data, { FieldValue, sign, now = new 
       if (key.exists) return { status: 'exists', certId: key.data().certId };
       // A clash in a trillion IDs is very unlikely; try a few before giving up.
       for (let attempt = 0; attempt < 5; attempt++) {
-        const certId = newId();
+        const certId = newId(program.idPrefix);
         const certRef = db.collection('certificates').doc(certId);
         if ((await tx.get(certRef)).exists) continue;
         const cert = {

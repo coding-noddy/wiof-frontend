@@ -14,6 +14,7 @@ Hosting and Cloud Functions (`issueCertificates`, `signUnsignedCertificates`, `s
 ### Changed
 - **Certificates are ClimatEnlighten's, not WIOF's** (the founder's correction): the ClimatEnlighten logo alone at the top, a ClimatEnlighten seal, and "Issued by / Digitally signed by ClimatEnlighten" on the check page, link previews, LinkedIn and sharing. WIOF's site still hosts the records and the check page.
 - **Two signatories**, ClimatEnlighten's Directors: Shivkumar Krishnamoorthy (left) and Devraj Soni (right), with the seal between them. Both are part of the digital signature (format `WIOF-CERT-2`). The certificate ID and check address moved to the top left and the QR code to the top right.
+- **Certificate IDs start with "CE-"** (for example `CE-7KQ3-M9XD`), set per programme type (`idPrefix`). The check box takes 8 characters on their own as a CE- ID. The first IDs (`WIOF-…`) still open, check and show link previews.
 - Certificates issued with 9.17.0 keep their single signatory ("Founder, World Is One Family"), so their signatures still check.
 
 ## [9.17.0] - 2026-12-17

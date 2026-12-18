@@ -47,8 +47,11 @@ describe('Certificate helpers', () => {
 
   describe('normaliseCertificateId', () => {
     it('accepts what people type and rejects what cannot be an ID', () => {
+      expect(normaliseCertificateId(' ce-7kq3-m9xd ')).toBe('CE-7KQ3-M9XD');
+      expect(normaliseCertificateId('CE 7KQ3 M9XD')).toBe('CE-7KQ3-M9XD');
+      expect(normaliseCertificateId('7KQ3 M9XD')).toBe('CE-7KQ3-M9XD');
+      expect(normaliseCertificateId('CE-0KQ3-M9XD')).toBe('');
       expect(normaliseCertificateId(' wiof-7kq3-m9xd ')).toBe('WIOF-7KQ3-M9XD');
-      expect(normaliseCertificateId('7KQ3 M9XD')).toBe('WIOF-7KQ3-M9XD');
       expect(normaliseCertificateId('WIOF-7KQ3-M9X')).toBe('');
       expect(normaliseCertificateId('WIOF-0KQ3-M9XD')).toBe('');
       expect(normaliseCertificateId('')).toBe('');

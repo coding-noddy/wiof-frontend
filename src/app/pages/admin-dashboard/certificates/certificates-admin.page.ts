@@ -146,7 +146,7 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
     const first = this.ready[0];
     if (!w || !first) return null;
     return {
-      certId: 'WIOF-XXXX-XXXX',
+      certId: 'CE-XXXX-XXXX',
       kind: this.kind,
       programType: 'workshop',
       programTitle: w.title,

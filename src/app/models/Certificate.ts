@@ -91,16 +91,27 @@ export interface IssueResult {
   results: Array<CertificateRecipient & { status: 'issued' | 'exists' | 'invalid'; certId?: string; reason?: string }>;
 }
 
-export const CERTIFICATE_ID_PATTERN = /^WIOF-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+/** CE-… for ClimatEnlighten (9.17.1 on); WIOF-… for the first ones (9.17.0), which still work. */
+export const CERTIFICATE_ID_PATTERN = /^(CE|WIOF)-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const EMAIL_ANYWHERE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/;
 
-/** What someone typed, e.g. " wiof-7kq3 m9xd ", as a certificate ID, or ''. */
+/**
+ * What someone typed, e.g. " ce-7kq3 m9xd ", as a certificate ID, or ''.
+ * Eight characters on their own are taken as a CE- ID.
+ */
 export function normaliseCertificateId(input: string): string {
   const raw = (input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const body = raw.startsWith('WIOF') ? raw.slice(4) : raw;
+  let prefix = 'CE';
+  let body = raw;
+  if (raw.length === 12 && raw.startsWith('WIOF')) {
+    prefix = 'WIOF';
+    body = raw.slice(4);
+  } else if (raw.length === 10 && raw.startsWith('CE')) {
+    body = raw.slice(2);
+  }
   if (body.length !== 8) return '';
-  const id = `WIOF-${body.slice(0, 4)}-${body.slice(4)}`;
+  const id = `${prefix}-${body.slice(0, 4)}-${body.slice(4)}`;
   return CERTIFICATE_ID_PATTERN.test(id) ? id : '';
 }
 

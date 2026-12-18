@@ -147,7 +147,7 @@ export class CertificatePage implements OnInit, OnDestroy {
   check(): void {
     const id = normaliseCertificateId(this.typedId);
     if (!id) {
-      void this.uiUtil.presentToast('A certificate ID looks like WIOF-7KQ3-M9XD.', 'warning');
+      void this.uiUtil.presentToast('A certificate ID looks like CE-7KQ3-M9XD.', 'warning');
       return;
     }
     void this.router.navigate(['/certificate', id]);

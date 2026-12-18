@@ -27,7 +27,7 @@ A certificate is a **record, not an image**. It holds an ID, a name, an email, t
    - already has a certificate for this workshop.
 
    A preview shows the first person's certificate.
-5. **Issue.** The server gives each person a certificate ID such as `WIOF-7KQ3-M9XD`. Bad lines are left out and reported; the rest are issued.
+5. **Issue.** The server gives each person a certificate ID such as `CE-7KQ3-M9XD`. Bad lines are left out and reported; the rest are issued.
 6. **Tell people.** "Copy list with links" copies a Name / Email / ID / Link table. Paste it into a spreadsheet or mail merge to email everyone their link. The site doesn't send email itself.
 7. **Fix mistakes:**
    - **Fix the name:** keeps the same ID and link.
@@ -44,22 +44,22 @@ A certificate is a **record, not an image**. It holds an ID, a name, an email, t
 - **`/my-certificates`:** lists the certificates issued to the email they signed in with.
   - Signed out, the page explains which account to use and offers Google sign-in.
   - With no certificates, it says which email they're signed in as and how to switch accounts.
-- **Opening one** (`/certificate/WIOF-…`) shows the certificate with these buttons:
+- **Opening one** (`/certificate/CE-…`) shows the certificate with these buttons:
   - **Download PDF:** opens the print window with only the certificate, on one A4 landscape page. Choose "Save as PDF".
   - **Add to LinkedIn:** shown to the owner only. It uses LinkedIn's add-certification link, pre-filled with the name, month, year, link and ID.
   - **Share link.**
 
 ### For anyone checking a certificate (an employer, a school)
 
-- **`/certificate/WIOF-…`** shows the certificate with a banner:
+- **`/certificate/CE-…`** shows the certificate with a banner:
   - "Genuine certificate: issued by *issuer* (ClimatEnlighten for workshops) to *name* for *workshop*, *date*", or
   - "This certificate has been revoked".
-- **`/certificate`** has a box for typing an ID from a printed copy. Lower case, spaces or a missing "WIOF-" are tidied up.
+- **`/certificate`** has a box for typing an ID from a printed copy. Lower case, spaces or a missing "CE-" are tidied up.
 - **Link previews:** when the link is shared on WhatsApp or LinkedIn, the preview shows the person's name and the workshop, and never the email.
 
 ## Proving a certificate
 
-**Who issues it:** workshop certificates are issued by **ClimatEnlighten**, not WIOF (the founder's correction, 18 Dec 2026). The certificate shows the ClimatEnlighten logo, its signatories and a ClimatEnlighten seal. WIOF's site only hosts the records and the check page, which is why the ID starts with "WIOF-" and the check address is worldisonefamily.com.
+**Who issues it:** workshop certificates are issued by **ClimatEnlighten**, not WIOF (the founder's correction, 18 Dec 2026). The certificate shows the ClimatEnlighten logo, its signatories and a ClimatEnlighten seal. Its certificate IDs start with "CE-" (18 Dec 2026). WIOF's site only hosts the records and the check page, which is why the check address is worldisonefamily.com. The first certificates (9.17.0) have "WIOF-…" IDs; those still open and check.
 
 Every certificate carries these marks. Together they prove it is genuine and hasn't been changed:
 
@@ -113,7 +113,7 @@ The functions that sign refuse to issue until the key exists.
 
 - **Snapshot of the workshop:** the certificate copies the workshop's title and date when it is issued, so later edits to the workshop, or deleting it, don't change certificates already given.
 - **One per person per workshop:** `certificate_keys` stops a second certificate. Issuing the same list twice is harmless: people who already have one are reported as "already had one".
-- **IDs:** 8 characters from 32 letters and digits, with no 0/O or 1/I, which gives about a trillion possibilities. Certificates can't be listed publicly, so IDs can't be harvested.
+- **IDs:** the issuer's prefix (`CE-` for ClimatEnlighten), then 8 characters from 32 letters and digits, with no 0/O or 1/I, which gives about a trillion possibilities. Certificates can't be listed publicly, so IDs can't be harvested.
 
 ## Security
 

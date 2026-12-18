@@ -61,12 +61,20 @@ const seed = () => ({
 const AFTER = new Date('2026-12-17T10:00:00Z');
 
 describe('newCertificateId', () => {
-  it('makes IDs like WIOF-7KQ3-M9XD without 0, O, 1 or I', () => {
+  it('makes IDs like CE-7KQ3-M9XD without 0, O, 1 or I', () => {
     for (let i = 0; i < 200; i++) {
       const id = newCertificateId();
+      assert.match(id, /^CE-/);
       assert.ok(isCertificateId(id), id);
-      assert.doesNotMatch(id.slice(5), /[01OI]/);
+      assert.doesNotMatch(id.slice(3), /[01OI]/);
     }
+    assert.equal(isCertificateId('CE-0000-AAAA'), false);
+    assert.equal(isCertificateId('ce-7kq3-m9xd'), false);
+    assert.equal(isCertificateId('XX-7KQ3-M9XD'), false);
+  });
+
+  it('still accepts the first WIOF-… IDs', () => {
+    assert.equal(isCertificateId('WIOF-7KQ3-M9XD'), true);
     assert.equal(isCertificateId('WIOF-0000-AAAA'), false);
     assert.equal(isCertificateId('wiof-7kq3-m9xd'), false);
   });
@@ -89,6 +97,7 @@ describe('issueCertificates', () => {
     }, { FieldValue, sign, now: AFTER });
     assert.equal(res.issued, 2);
     const id = res.results[0].certId;
+    assert.match(id, /^CE-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
     assert.ok(isCertificateId(id));
     const cert = db.data.certificates.get(id);
     assert.equal(cert.recipientEmail, 'asha@example.com');

@@ -89,7 +89,7 @@
         <h1 class="privacy-title">Certificate not found</h1>
         <p>
           There's no certificate with the ID <strong>{{ lookedUp }}</strong>.
-          Check it against the certificate: IDs look like <strong>WIOF-7KQ3-M9XD</strong>.
+          Check it against the certificate: IDs look like <strong>CE-7KQ3-M9XD</strong>.
         </p>
       }
 
@@ -110,7 +110,7 @@
     @if (state === 'form' || state === 'not-found' || state === 'error') {
       <form class="verify-form" (ngSubmit)="check()">
         <label for="cert-id" class="sr-only">Certificate ID</label>
-        <input id="cert-id" name="certId" type="text" [(ngModel)]="typedId" placeholder="WIOF-XXXX-XXXX"
+        <input id="cert-id" name="certId" type="text" [(ngModel)]="typedId" placeholder="CE-XXXX-XXXX"
           autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" />
         <button type="submit" class="btn-fill">Check</button>
       </form>
