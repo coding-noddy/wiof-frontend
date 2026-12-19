@@ -7,6 +7,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.19.0] - 2026-12-19
+
+Hosting only. (9.18.0 is the email release, on its own branch.)
+
+### Added
+- **ClimaLens**, the founder's strategy game, at `/climatenlighten/climalens`: run a company for eight quarters and balance money, brand, planet and people. Opens from a "Play and learn" card on the ClimatEnlighten page. Works on phones and with a keyboard, and a reload doesn't lose the game.
+- The final scorecard points to the ClimatEnlighten topics for the player's lowest pillar.
+- What was corrected from the founder's file, and why: docs/CLIMALENS.md.
+
 ## [9.17.5] - 2026-12-19
 
 Hosting, Firestore rules and Cloud Functions (`updateCertificate`, `socialMetaTags`). Needs `-Backend`.

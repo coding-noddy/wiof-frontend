@@ -134,10 +134,25 @@
       </ng-template>
     </ion-modal>
 
+    <!-- ClimaLens, the strategy game: puts the reporting, risk and people topics below into practice. -->
+    <section class="game-section" aria-labelledby="climalens-heading">
+      <div class="game-card">
+        <img src="assets/climalens/scene.svg" alt="" width="420" height="250" loading="lazy" />
+        <div class="game-text">
+          <p class="section-eyebrow">Play and learn</p>
+          <h2 id="climalens-heading" class="section-title">ClimaLens, the strategy game</h2>
+          <p>
+            Be the CEO for eight quarters. Choose how to report, invest, market and look after your people,
+            and see whether profit and planet can move together.
+          </p>
+          <p class="game-meta">About 10 minutes. Free, no sign-in.</p>
+          <a routerLink="/climatenlighten/climalens" class="enquire-btn">Play ClimaLens</a>
+        </div>
+      </div>
+    </section>
+
     <section class="climate-container">
-      @if (hasWorkshops) {
-        <h2 class="section-title">Learning Phases</h2>
-      }
+      <h2 class="section-title">Learning Phases</h2>
       <div class="cards-grid">
         @for (card of cards; track card) {
           <div class="card">

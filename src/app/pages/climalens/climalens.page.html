@@ -1,0 +1,248 @@
+<app-header></app-header>
+<ion-content>
+  <div class="page-wrapper">
+    <app-page-hero crumb="ClimaLens" eyebrow="ClimatEnlighten strategy game">
+      <h1 class="page-hero-title">ClimaLens. <span class="page-hero-highlight">Run the company. Protect the planet.</span></h1>
+      <p class="page-hero-intro">
+        You are the CEO of a listed, mid-size manufacturer. You have eight quarters to grow the business,
+        earn trust, look after your people and cut your impact, all at the same time.
+      </p>
+    </app-page-hero>
+
+    <div class="game" #stage>
+      @if (!game) {
+        <div class="intro">
+          <div>
+            <h2 tabindex="-1" data-heading>How it works</h2>
+            <ol>
+              <li>Each quarter opens with an event, such as a higher carbon price or a recession.</li>
+              <li>You choose a reporting framework, marketing, investments, a people programme and funding.</li>
+              <li>Close the quarter and see what moved: profit, share price, trust, emissions, nature and engagement.</li>
+            </ol>
+            <h3>Good to know</h3>
+            <ul>
+              <li>The Board protects a 10% EBITDA margin. Each time it has to step in, you lose 3 points.</li>
+              <li>Bold green claims without proof are exposed as greenwashing.</li>
+              <li>Teams that aren't engaged get less out of every project.</li>
+            </ul>
+          </div>
+          <img class="scene" src="assets/climalens/scene.svg" alt="" width="420" height="250" />
+        </div>
+        <button type="button" class="go" (click)="start()">Start Quarter 1 <ion-icon aria-hidden="true" name="arrow-forward-outline"></ion-icon></button>
+        <p class="note">About 10 minutes. No sign-in needed, and your choices stay in this browser.</p>
+      } @else if (result) {
+        <h2 tabindex="-1" data-heading>Final scorecard</h2>
+        <section class="box">
+          <p class="grade">
+            <span class="sr-only">Grade</span> <span class="grade-letter">{{ result.grade }}</span>
+            <span><strong>{{ result.total | number: '1.0-0' }}</strong> out of 100</span>
+          </p>
+          <p>{{ gradeText[result.grade] }}</p>
+          <div class="bars">
+            @for (p of pillars; track p.id) {
+              <div>
+                <strong>{{ p.name }}</strong> {{ p.points | number: '1.0-0' }} / 25
+                <div class="bar" aria-hidden="true"><i [style.width.%]="p.points * 4"></i></div>
+              </div>
+            }
+          </div>
+          <p class="note">
+            @if (game.guardrails) {
+              The Board stepped in {{ game.guardrails === 1 ? 'once' : game.guardrails + ' times' }}: −{{ result.penalty }} points.
+            } @else {
+              The Board never had to step in.
+            }
+            Grades: A from {{ gradeFrom.A }}, B from {{ gradeFrom.B }}, C from {{ gradeFrom.C }}.
+          </p>
+        </section>
+
+        <section class="box next-step">
+          <h3>To work on: {{ learn[result.weakest].name }}</h3>
+          <p>{{ learn[result.weakest].tip }}</p>
+          <p>This was your lowest pillar. ClimatEnlighten covers it in:</p>
+          <ul>
+            @for (topic of learn[result.weakest].topics; track topic) {
+              <li>{{ topic }}</li>
+            }
+          </ul>
+          <a routerLink="/climatenlighten" class="link-btn">See the learning phases</a>
+        </section>
+
+        <h3 class="sub">Where you ended</h3>
+        <p class="note">Arrows show the change in the last quarter.</p>
+        <ng-container [ngTemplateOutlet]="numbers"></ng-container>
+        <button type="button" class="go" (click)="restart()">Play again</button>
+      } @else {
+        <div class="quarter-head">
+          <h2 tabindex="-1" data-heading>Quarter {{ game.quarter }} of {{ quarters }}</h2>
+          <p class="note">
+            Reporting credibility <strong>{{ credibility | number: '1.2-2' }}</strong> ·
+            Sustainability proof <strong>{{ proof | number: '1.0-0' }}</strong> / 100
+          </p>
+        </div>
+
+        @if (game.log.length) {
+          <section class="last">
+            <h3>Last quarter</h3>
+            @for (line of game.log; track $index) {
+              <p>{{ line }}</p>
+            }
+          </section>
+        }
+        <section class="event">
+          <h3>This quarter: {{ event.name }}</h3>
+          <p>{{ event.text }}</p>
+        </section>
+        <ng-container [ngTemplateOutlet]="numbers"></ng-container>
+
+        <fieldset class="choice">
+          <legend><span class="num">1</span> Reporting framework</legend>
+          <div class="chips">
+            @for (f of frameworks; track f.id) {
+              <button type="button" class="chip" [class.on]="decisions.framework === f.id" [attr.aria-pressed]="decisions.framework === f.id"
+                (click)="set('framework', f.id)">
+                <span class="chip-name">{{ f.name }} @if (f.cost) { <span class="cost">${{ f.cost }}M</span> }</span>
+                <span class="chip-text">{{ f.short }}</span>
+              </button>
+            }
+          </div>
+          @for (f of frameworks; track f.id) {
+            @if (f.id === decisions.framework) {
+              <p class="note about">{{ f.about }}</p>
+            }
+          }
+        </fieldset>
+
+        <fieldset class="choice">
+          <legend><span class="num">2</span> Marketing</legend>
+          <div class="chips">
+            @for (m of marketing; track m.id) {
+              <button type="button" class="chip" [class.on]="decisions.marketing === m.id" [attr.aria-pressed]="decisions.marketing === m.id"
+                (click)="set('marketing', m.id)">
+                <span class="chip-name">{{ m.name }} @if (m.cost) { <span class="cost">${{ m.cost }}M</span> }</span>
+                <span class="chip-text">{{ m.short }}</span>
+              </button>
+            }
+          </div>
+          @if (decisions.marketing === 'bold' && claimStrength < claimsNeed) {
+            <p class="warn" role="status">
+              Risky. Bold claims need {{ claimsNeed }} points of proof and reporting, and you have {{ claimStrength | number: '1.0-0' }}.
+              As things stand, this will be exposed as greenwashing.
+            </p>
+          }
+        </fieldset>
+
+        <fieldset class="choice">
+          <legend><span class="num">3</span> Technology and nature</legend>
+          <div class="chips">
+            @for (i of investments; track i.id) {
+              <button type="button" class="chip" [class.on]="chosen(i.id) || company.owned[i.id]" [attr.aria-pressed]="chosen(i.id) || !!company.owned[i.id]"
+                [disabled]="!chosen(i.id) && !available(i.id)" (click)="toggle(i.id)">
+                <span class="chip-name">{{ i.name }} <span class="cost">{{ company.owned[i.id] ? 'Owned' : '$' + i.cost + 'M' }}</span></span>
+                <span class="chip-text">{{ i.short }}</span>
+              </button>
+            }
+            <button type="button" class="chip" [class.on]="decisions.restoration" [attr.aria-pressed]="decisions.restoration"
+              (click)="set('restoration', !decisions.restoration)">
+              <span class="chip-name">Restore habitats this quarter <span class="cost">${{ restorationCost }}M</span></span>
+              <span class="chip-text">Biodiversity up by up to 4, or 6 with GIS mapping.</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="choice">
+          <legend><span class="num">4</span> People programme</legend>
+          <div class="chips">
+            @for (p of people; track p.cost) {
+              <button type="button" class="chip" [class.on]="decisions.people === p.cost" [attr.aria-pressed]="decisions.people === p.cost"
+                (click)="set('people', p.cost)">
+                <span class="chip-name">{{ p.name }} @if (p.cost) { <span class="cost">${{ p.cost }}M</span> }</span>
+                <span class="chip-text">{{ p.short }}</span>
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="choice">
+          <legend><span class="num">5</span> Funding</legend>
+          <div class="chips">
+            @for (f of funding; track f.id) {
+              <button type="button" class="chip" [class.on]="decisions.funding === f.id" [attr.aria-pressed]="decisions.funding === f.id"
+                (click)="set('funding', f.id)">
+                <span class="chip-name">{{ f.name }}</span>
+                <span class="chip-text">{{ f.short }}</span>
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <div class="box total">
+          <p>
+            Investments <strong>${{ investmentCost }}M</strong> ·
+            Reporting, marketing, people and nature <strong>${{ runningCost }}M</strong>
+          </p>
+          @if (overspends) {
+            <p class="warn" role="status">
+              Your investments cost more than your cash. Unless profit covers the gap, it goes on the emergency credit line,
+              which adds debt and costs you some trust.
+            </p>
+          }
+        </div>
+        <button type="button" class="go" (click)="close()">Close the quarter</button>
+        <p class="note">Your framework, marketing and people programme carry on into the next quarter until you change them.</p>
+      }
+
+      <details class="box about-game">
+        <summary>About this game</summary>
+        <p>
+          ClimaLens is a teaching model, not a forecast. The company, the money and the effects are invented and simplified.
+          Real companies often report under more than one framework, for example, and a real green bond must say which
+          green projects its money will pay for.
+        </p>
+        <p>
+          Reporting rules change. The official sources are
+          <a href="https://www.globalreporting.org/standards/" target="_blank" rel="noopener">GRI</a>,
+          <a href="https://www.ifrs.org/groups/international-sustainability-standards-board/" target="_blank" rel="noopener">ISSB</a>,
+          <a href="https://www.sebi.gov.in/" target="_blank" rel="noopener">SEBI (BRSR)</a> and the
+          <a href="https://finance.ec.europa.eu/financial-markets/company-reporting-and-auditing/company-reporting/corporate-sustainability-reporting_en" target="_blank" rel="noopener">European Commission (CSRD)</a>.
+        </p>
+      </details>
+    </div>
+
+    <ng-template #numbers>
+      <dl class="tiles" [class.six]="tiles.length === 6">
+        @for (t of tiles; track t.label) {
+          <div class="tile">
+            <dt>{{ t.label }}</dt>
+            <dd>
+              <strong>{{ t.value }}</strong>
+              @if (t.change) {
+                <span class="change" [class.good]="t.good">
+                  <span aria-hidden="true">{{ t.change > 0 ? '▲' : '▼' }}</span><span class="sr-only">{{ t.change > 0 ? 'up' : 'down' }}</span>
+                  {{ abs(t.change) }}
+                </span>
+              }
+            </dd>
+            @if (t.hint) {
+              <dd class="hint">{{ t.hint }}</dd>
+            }
+          </div>
+        }
+      </dl>
+      @if (game && game.priceHistory.length > 1) {
+        <div class="box chart">
+          <p class="note">Share price over time</p>
+          <svg viewBox="0 0 300 76" preserveAspectRatio="none" role="img" [attr.aria-label]="priceLabel"><polyline [attr.points]="pricePoints" /></svg>
+        </div>
+      }
+    </ng-template>
+
+    <dialog #receiptDialog class="receipt" aria-labelledby="climalens-receipt" (close)="onReceiptClosed()">
+      <ion-icon aria-hidden="true" name="checkmark-circle"></ion-icon>
+      <h2 id="climalens-receipt">{{ receipt.title }}</h2>
+      <p>{{ receipt.text }}</p>
+      <button type="button" class="go" autofocus (click)="receiptDialog.close()">{{ receipt.button }}</button>
+    </dialog>
+  </div>
+  <app-wiof-footer></app-wiof-footer>
+</ion-content>

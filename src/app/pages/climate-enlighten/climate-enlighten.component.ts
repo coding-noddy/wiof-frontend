@@ -41,10 +41,6 @@ export class ClimateEnlightenComponent implements OnInit {
     return this.cards.reduce((n, c) => n + c.topics.length, 0);
   }
 
-  get hasWorkshops(): boolean {
-    return this.upcoming.length > 0 || this.past.length > 0;
-  }
-
   eventDate(workshop: Workshop): Date {
     return WorkshopService.eventDateAsDate(workshop.eventDate);
   }

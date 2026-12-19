@@ -74,6 +74,8 @@ export function pageInfo(url: string): PageInfo {
   if (first === 'buddy' || first === 'my-buddy') return second ? info('buddy', 'WIOF Buddy', null, true) : info('buddy', 'WIOF Buddy');
   // One certificate (9.17.0): the page sets its own title once the certificate has loaded.
   if (first === 'certificate' && second) return info('certificate', 'Certificate');
+  // ClimaLens (9.19.0): ClimatEnlighten's strategy game.
+  if (first === 'climatenlighten' && second === 'climalens') return info('about', 'ClimaLens, the strategy game');
   if (SIMPLE[first]) return info(SIMPLE[first][0], SIMPLE[first][1]);
   if (first === 'admin-dashboard') return info('admin', adminTitle(segments));
 

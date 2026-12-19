@@ -531,3 +531,59 @@
   color: var(--wiof-teal-text);
   font-weight: 700;
 }
+
+/* ── ClimaLens, the strategy game ── */
+.game-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 0;
+}
+
+.game-card {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 2rem;
+  align-items: center;
+  padding: 1.5rem;
+  background: var(--wiof-warm-white);
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  border-radius: 18px;
+}
+
+.game-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.game-card .section-title {
+  margin-bottom: 0.6rem;
+}
+
+.game-text p:not(.section-eyebrow) {
+  margin: 0 0 0.6rem;
+  max-width: 62ch;
+  line-height: 1.55;
+  color: var(--wiof-ink);
+}
+
+.game-text .game-meta {
+  font-size: 0.9rem;
+}
+
+.game-card .enquire-btn {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding-inline: 28px;
+}
+
+@media (max-width: 760px) {
+  .game-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .game-card .enquire-btn {
+    display: block;
+  }
+}
