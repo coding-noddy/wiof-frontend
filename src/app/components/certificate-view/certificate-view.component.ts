@@ -7,6 +7,7 @@ import {
   certificateHeading,
   issuerName,
   signatoriesOf,
+  signatureImage,
   certificateVerb,
   programDateAsDate
 } from 'src/app/models/Certificate';
@@ -37,6 +38,7 @@ export class CertificateViewComponent implements OnChanges {
   /** The address printed at the foot and in the QR code, where anyone can check it. */
   @Input() verifyUrl = '';
 
+  readonly signatureImage = signatureImage;
   rings: SealRing[] = [];
   qrPath = '';
   qrSize = 0;

@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { combineLatest, Subject, throwError } from 'rxjs';
-import { catchError, first, map, takeUntil } from 'rxjs/operators';
+import { catchError, finalize, map, takeUntil } from 'rxjs/operators';
 import { PollQuestion } from 'src/app/models/PollQuestion';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 import { AppUtilService } from 'src/app/util/AppUtilService';
@@ -28,7 +28,7 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
   showPollResult: boolean = false;
   showForm: boolean = true;
   errorShow: boolean = false;
-  loader;
+  submitting = false;
   destroy$: Subject<boolean> = new Subject();
   wiofPollsForm: FormGroup;
   // result data
@@ -120,8 +120,12 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
    * Retries when poll data arrives via checkVoteStatus().
    */
   private checkVoteStatusWhenReady(): void {
-    if (this.pollQuestion && this.currentUser) {
+    if (!this.pollQuestion) return;
+    if (this.currentUser) {
       this.checkVoteStatus();
+    } else {
+      // resetVoteState() has just cleared it: a guest who voted here before must not get the form back.
+      this.checkLocalGuestVoteStatus();
     }
   }
 
@@ -225,10 +229,13 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
     return value;
   }
   async submit() {
+    if (this.submitting) return;
     if (!this.wiofPollsForm.valid) {
       this.showError();
       return;
     }
+    // Set before the email check below: a second tap while it runs would vote twice.
+    this.submitting = true;
 
     const selectedOptionKey = this.wiofPollsForm.get('option')?.value || '';
     const selectedOptionText = this.resolveOptionText(selectedOptionKey);
@@ -245,6 +252,7 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
           this.hasVoted = true;
           this.showForm = false;
           this.showPollResult = true;
+          this.submitting = false;
           this.uiUtil.presentToast('This email has already voted on this poll.', 'warning');
           return;
         }
@@ -267,7 +275,7 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
     } else {
       delete poll.email;
     }
-    this.loader = await this.uiUtil.showLoader(
+    const loader = await this.uiUtil.showLoader(
       UI_MESSAGES.SAVE_IN_PROGRESS.replace(
         UI_MESSAGES.PLACEHOLDER,
         'your vote'
@@ -282,11 +290,15 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
         }),
         catchError((err) => {
           return throwError(err);
+        }),
+        // Also when the visitor leaves the page first: the loader must never stay up.
+        finalize(() => {
+          this.submitting = false;
+          loader.dismiss();
         })
       )
       .subscribe(
         (subscribeRes) => {
-          this.loader.dismiss();
           this.uiUtil.presentToast(UI_MESSAGES.SUCCESS_POLL_VOTE_DESC, 'success');
 
           // Log poll vote activity for authenticated users (must be before form reset)
@@ -301,7 +313,6 @@ export class PollsWidgetComponent implements OnInit, OnDestroy {
           this.loadResults();
         },
         (error) => {
-          this.loader.dismiss();
           this.uiUtil.presentToast(
             UI_MESSAGES.FAILURE_ADD_ITEM_DESC.replace(
               UI_MESSAGES.PLACEHOLDER,

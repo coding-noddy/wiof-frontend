@@ -37,6 +37,15 @@
         ]
       },
       {
+        "regex": "^/(home/?)?$",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</assets/banners/home-hero.webp>; rel=preload; as=image; type=\"image/webp\"; fetchpriority=high"
+          }
+        ]
+      },
+      {
         "regex": "^/.+(\\.[0-9a-f]{16}|-[A-Z0-9]{8})\\.(js|css)$",
         "headers": [
           {

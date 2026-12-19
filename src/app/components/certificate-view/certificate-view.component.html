@@ -41,11 +41,15 @@
     <footer class="cert-foot">
       <!-- Signatories left and right of the seal; an older certificate has one, an unsigned one none. -->
       <div class="foot-signatory">
-        <span class="foot-line"></span>
         @if (signatories[0]; as first) {
+          @if (signatureImage(first); as src) {
+            <img [src]="src" [alt]="'Signature of ' + first.name" class="foot-signature" />
+          }
+          <span class="foot-line"></span>
           <span class="foot-label">{{ first.name }}</span>
           <span class="foot-sub">{{ first.title }}</span>
         } @else {
+          <span class="foot-line"></span>
           <span class="foot-label">{{ issuer }}</span>
           <span class="foot-sub">Issuer</span>
         }
@@ -78,6 +82,9 @@
 
       <div class="foot-signatory is-right">
         @if (signatories[1]; as second) {
+          @if (signatureImage(second); as src) {
+            <img [src]="src" [alt]="'Signature of ' + second.name" class="foot-signature" />
+          }
           <span class="foot-line"></span>
           <span class="foot-label">{{ second.name }}</span>
           <span class="foot-sub">{{ second.title }}</span>

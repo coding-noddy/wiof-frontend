@@ -29,9 +29,8 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#21999F" />
     <link rel="apple-touch-icon" href="/assets/app-icons/apple-touch-icon.png" />
-    <!-- The home hero is the page's largest paint but sits in a CSS background,
-         which the browser only finds once Angular has rendered: fetch it now. -->
-    <link rel="preload" as="image" type="image/webp" href="assets/banners/home-hero.webp" fetchpriority="high" />
+    <!-- The home hero is preloaded by a Link header on / and /home (firebase.json),
+         so other pages don't download a 160 kB picture they never show. -->
 
     <!-- add to homescreen for ios -->
     <meta name="apple-mobile-web-app-capable" content="yes" />

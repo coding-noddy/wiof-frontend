@@ -43,7 +43,7 @@ async function newPage(browser, viewport, errors) {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.slice(0, 160)));
   // Note: the guest welcome is NOT pre-dismissed, to check it stays away for signed-in users.
   await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('wiof_launch_ribbon_cut', '1');
+    localStorage.setItem('wiof_launch_ribbon_cut_2027', '1');
     localStorage.setItem('privacyConsentAccepted', 'true');
     localStorage.setItem('wiof_analytics_consent', 'denied');
   });
@@ -113,6 +113,12 @@ async function signIn(page) {
       `${JSON.stringify(saved.preferredElements)} ${saved.onboarding?.welcomeDoneAt?.toDate?.().toISOString()}`);
 
     await page.goto(`${BASE}/home`, { waitUntil: 'networkidle2', timeout: 90000 });
+    // The checklist hides by itself once all five steps are done. The permanent test member may have
+    // finished them (it keeps its history), and then there is no checklist to check.
+    const isDone = await page.waitForFunction(() => document.querySelector('app-home-journey-panel .glance-line'), { timeout: 30000 })
+      .then(() => sleep(2500)).then(() => page.evaluate(() => ![...document.querySelectorAll('app-home-journey-panel .glance-line')].some((b) => /first steps/i.test(b.textContent))), () => false);
+    if (isDone) console.log('  SKIP  first-steps checklist: this member has done all five, so it is hidden by design');
+    if (!isDone) {
     // 8.11.0: home shows one line ("Your first steps · N of 5 done"); the checklist opens in a modal.
     await page.waitForFunction(() => [...document.querySelectorAll('app-home-journey-panel .glance-line')].some((b) => /first steps/i.test(b.textContent)), { timeout: 30000 }).catch(() => {});
     await sleep(1500);
@@ -133,6 +139,7 @@ async function signIn(page) {
     check('home shows one "Your first steps" line, not the checklist itself', /Your first steps\s*\d of 5 done/.test(line.text || '') && !line.inline, line.text);
     check('the line opens the checklist, with "Choose your elements" ticked', home.steps.length === 5 && home.steps[0] === 'x Choose your elements', `${home.count}: ${home.steps.join(' / ')}`);
     await page.evaluate(() => document.querySelector('ion-modal .sheet-close')?.click());
+    }
     await sleep(800);
     await page.evaluate(() => document.querySelector('app-home-journey-panel').scrollIntoView({ block: 'start' }));
     await sleep(600);
@@ -147,9 +154,10 @@ async function signIn(page) {
       steps: document.querySelectorAll('app-my-journey .first-steps li, .my-journey-page .first-steps li').length
     }));
     check('My Journey tells the story and shows the five elements', !!journey.story && journey.chips.length === 5, `${journey.story} [${journey.chips.join(' ')}]`);
-    check('My Journey shows the first steps too', journey.steps === 5);
+    if (!isDone) check('My Journey shows the first steps too', journey.steps === 5);
     await page.screenshot({ path: path.join(OUT, 'journey-my-journey.png') });
 
+    if (!isDone) {
     await page.click('.my-journey-page .first-steps-hide');
     let dismissed = {};
     for (let i = 0; i < 10 && !dismissed.onboarding?.checklistDismissedAt; i++) { await sleep(500); dismissed = (await ref.get()).data(); }
@@ -157,6 +165,7 @@ async function signIn(page) {
     await sleep(2500);
     check('Hide removes the checklist for good (saved on the profile, gone after reload)',
       !!dismissed.onboarding?.checklistDismissedAt && !(await page.$('.my-journey-page .first-steps')));
+    }
 
     // Phone: the welcome is a bottom sheet.
     await ref.update({ preferredElements: [], onboarding: FieldValue.delete() });

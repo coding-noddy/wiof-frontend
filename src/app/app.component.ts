@@ -13,6 +13,8 @@ import { PageTrackingService } from './services/page-tracking.service';
 import { PullToRefreshService } from './services/pull-to-refresh.service';
 import { AnalyticsService } from './services/analytics.service';
 import { elementOfUrl } from './models/Journey';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
 
 @Component({
     selector: 'app-root',
@@ -71,7 +73,7 @@ export class AppComponent implements OnInit {
       filter(user => !!user),
       distinctUntilChanged((previous, current) => previous?.uid === current?.uid)
     ).subscribe(user => {
-      this.userProfileService.recordVisit(user!.uid).catch(err => {
+      this.recordVisitAndRepairProfile(user!).catch(err => {
         console.warn('Visit recording failed:', err);
       });
       // New daily visit activity log
@@ -95,6 +97,19 @@ export class AppComponent implements OnInit {
         this.activityService.logElementVisit(user.uid, element);
       }
     });
+  }
+
+  /**
+   * A member whose profile could not be created at first sign-in (a lost
+   * connection) had no working Journey, Settings or Buddy until they signed
+   * in again. The visit notices and creates it. First sign-in normally does
+   * that itself a moment later, so wait before stepping in.
+   */
+  private async recordVisitAndRepairProfile(user: firebase.User): Promise<void> {
+    if (await this.userProfileService.recordVisit(user.uid)) return;
+    await new Promise((resolve) => setTimeout(resolve, 8000));
+    if (firebase.auth().currentUser?.uid !== user.uid) return;
+    await this.userProfileService.createProfile(user);
   }
 
   addMetaTags() {

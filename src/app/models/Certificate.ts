@@ -48,6 +48,20 @@ export function signatoriesOf(c: Pick<PublicCertificate, 'signatories' | 'signat
   return c.signatoryName ? [{ name: c.signatoryName, title: c.signatoryTitle || '' }] : [];
 }
 
+/**
+ * The Directors' handwritten signatures, by the name and title printed under
+ * them, so a certificate they signed in another role keeps its plain line.
+ */
+const SIGNATURE_IMAGES: Record<string, string> = {
+  'Shivkumar Krishnamoorthy|Director, ClimatEnlighten': 'assets/brand/signatures/shivkumar-krishnamoorthy.png',
+  'Devraj Soni|Director, ClimatEnlighten': 'assets/brand/signatures/devraj-soni.png'
+};
+
+/** The signature to draw above a signatory's line, or '' when we have none. */
+export function signatureImage(s: CertificateSignatory): string {
+  return SIGNATURE_IMAGES[`${s.name}|${s.title}`] || '';
+}
+
 /** Who gives the certificate: ClimatEnlighten for workshops (not WIOF, which only hosts the check page). */
 export function issuerName(c: Pick<PublicCertificate, 'issuer'>): string {
   return (c.issuer || '').trim() || 'World Is One Family';

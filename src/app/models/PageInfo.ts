@@ -38,7 +38,6 @@ const SIMPLE: Record<string, [PageGroup, string]> = {
   'discover-more': ['about', 'Discover More'],
   'climatenlighten': ['about', 'ClimatEnlighten'],
   'privacy-policy': ['legal', 'Privacy Policy'],
-  'copyright': ['legal', 'Copyright'],
   'sitemap': ['legal', 'Sitemap'],
   'login': ['login', 'Sign in'],
   'passport': ['passport', 'Planet Passport'],

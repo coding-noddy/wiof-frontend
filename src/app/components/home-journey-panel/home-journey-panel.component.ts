@@ -18,6 +18,7 @@ import { toCalendarDay } from 'src/app/services/activity.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
 import { PassportService } from 'src/app/services/passport.service';
 import { buildStamps, PassportGlance, passportGlance, Stamp } from 'src/app/models/Passport';
+import { signInErrorMessage } from 'src/app/util/sign-in-error';
 
 /** The guest invite's two decorative stamps (9.3.1): what signing in starts collecting. */
 const GUEST_STAMPS: Stamp[] = [
@@ -54,7 +55,7 @@ export class HomeJourneyPanelComponent implements OnInit, OnDestroy {
   isLoading = true;
   readonly guestStamps = GUEST_STAMPS;
   signingIn = false;
-  signInError = false;
+  signInError: string | null = null;
 
   lastActivity: LastActivity | null = null;
   lastEqScore: number | null = null;
@@ -284,11 +285,12 @@ export class HomeJourneyPanelComponent implements OnInit, OnDestroy {
 
   async signIn(): Promise<void> {
     this.signingIn = true;
-    this.signInError = false;
+    this.signInError = null;
     try {
-      await this.authService.signInWithGoogle();
+      await this.authService.signInWithGoogle({ quiet: true });
     } catch (error) {
-      this.signInError = true;
+      // null when they only closed the Google window.
+      this.signInError = signInErrorMessage(error);
     } finally {
       this.signingIn = false;
     }

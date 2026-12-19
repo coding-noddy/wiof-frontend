@@ -1,5 +1,8 @@
-<div
+<button
+  type="button"
   class="wiof-subscribe-button"
+  aria-label="Subscribe to the newsletter"
+  [attr.aria-expanded]="!subscribeButton"
   (click)="onSubscribeButtonClick()"
   [ngClass]="{
     inactive: !subscribeButton,
@@ -11,9 +14,9 @@
     energy: page == 'energy'
   }"
 >
-  <p class="subscribe-text">Subscribe</p>
+  <span class="subscribe-text">Subscribe</span>
   <ion-icon aria-hidden="true" class="mail" name="mail-outline"></ion-icon>
-</div>
+</button>
 
 <div
   class="wiof-subscribe"
@@ -28,7 +31,7 @@
   }"
 >
   <h4 class="subscribe-heading">Subscribe to Newsletter</h4>
-  <button class="close-button" title="Close" (click)="onBack()">
+  <button type="button" class="close-button" title="Close" aria-label="Close" (click)="onBack()">
     <ion-icon aria-hidden="true" name="close-outline"></ion-icon>
   </button>
 
@@ -42,6 +45,9 @@
         type="text"
         formControlName="firstName"
         placeholder="First Name"
+        aria-label="First name"
+        autocomplete="given-name"
+        maxlength="50"
         class="subscribe-input"
       />
     </div>
@@ -49,7 +55,10 @@
       <input
         type="text"
         formControlName="lastName"
-        placeholder="Last Name"
+        placeholder="Last Name (optional)"
+        aria-label="Last name (optional)"
+        autocomplete="family-name"
+        maxlength="50"
         class="subscribe-input"
       />
     </div>
@@ -58,11 +67,15 @@
         type="email"
         formControlName="email"
         placeholder="Email address"
+        aria-label="Email address"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
         class="subscribe-input"
       />
     </div>
     <button
-      [disabled]="!addSubscriberForm.valid"
+      [disabled]="!addSubscriberForm.valid || submitting"
       class="subscribe-submit-btn"
       type="submit"
     >

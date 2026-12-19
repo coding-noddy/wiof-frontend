@@ -9,6 +9,8 @@
   border-top-left-radius: 14px;
   border-bottom-left-radius: 14px;
   cursor: pointer;
+  padding: 0;
+  border: 0;
   top: 9rem;
   right: 0;
   z-index: 100;
@@ -20,6 +22,8 @@
   &.inactive {
     right: -38px;
     opacity: 0;
+    // Off screen: not reachable with the keyboard either.
+    visibility: hidden;
   }
 
   // Same per-element scheme as the in-focus/video widget headers: text-safe

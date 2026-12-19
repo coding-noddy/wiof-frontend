@@ -51,7 +51,7 @@ async function newPage(browser, viewport, errors) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 160)));
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.slice(0, 160)));
   await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('wiof_launch_ribbon_cut', '1');
+    localStorage.setItem('wiof_launch_ribbon_cut_2027', '1');
     localStorage.setItem('privacyConsentAccepted', 'true');
     localStorage.setItem('wiof_analytics_consent', 'denied');
     localStorage.setItem('wiof_today_hidden', new Date().toISOString().slice(0, 10));

@@ -50,7 +50,8 @@ export class FeedbackDialogComponent implements OnInit {
     category: new FormControl<FeedbackCategory>('issue', [Validators.required]),
     message: new FormControl('', [
       Validators.required,
-      Validators.minLength(FEEDBACK_LIMITS.MESSAGE_MIN),
+      // Counted without the spaces at the ends, as it is saved (and as the rules count it).
+      (control) => ((control.value || '').trim().length < FEEDBACK_LIMITS.MESSAGE_MIN ? { minlength: true } : null),
       Validators.maxLength(FEEDBACK_LIMITS.MESSAGE_MAX)
     ]),
     name: new FormControl('', [Validators.maxLength(FEEDBACK_LIMITS.NAME_MAX)]),
@@ -77,7 +78,7 @@ export class FeedbackDialogComponent implements OnInit {
   }
 
   get messageLength(): number {
-    return (this.feedbackForm.value.message || '').length;
+    return (this.feedbackForm.value.message || '').trim().length;
   }
 
   selectCategory(category: FeedbackCategory) {
