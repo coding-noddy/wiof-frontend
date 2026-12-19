@@ -212,6 +212,10 @@ const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'climatenlighten/climalens',
+    loadChildren: () => import('./pages/climalens/climalens.module').then((m) => m.ClimalensPageModule)
+  },
+  {
     path: 'climatenlighten',
     loadChildren: () => 
       import('./pages/climate-enlighten/climate-enlighten.module').then(

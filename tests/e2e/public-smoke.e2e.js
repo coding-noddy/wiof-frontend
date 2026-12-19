@@ -13,6 +13,7 @@ const PAGES = [
   ['home', '/home', '.wiof-header'],
   ['earth', '/element/earth', 'app-blog-card'],
   ['climatenlighten', '/climatenlighten', '.cards-grid .card'],
+  ['climalens', '/climatenlighten/climalens', '.game .go'],
   ['take-action', '/take-action', 'app-header'],
   ['blog-post', '/element/earth/blog/easy-vegan-recipes-vegan-choco-banana-ice-cream', '.blog-article'],
   ['explore-next', '/element/earth/blog/decoding-the-science-behind-veganism', 'app-explore-next app-take-action-card']

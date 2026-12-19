@@ -1,0 +1,455 @@
+.page-wrapper {
+  min-height: 100%;
+  background: var(--wiof-ivory);
+}
+
+.game {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+  color: var(--wiof-ink);
+
+  h2,
+  h3 {
+    margin: 0;
+    font-family: 'Aleo', serif;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--wiof-teal-shade-40);
+
+    &:focus {
+      outline: none; // focused by script, so a screen reader starts here
+    }
+  }
+
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0.4rem 0 0;
+    line-height: 1.55;
+  }
+}
+
+.game .note {
+  font-size: 0.88rem;
+  color: var(--wiof-ink-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.box {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--wiof-warm-white);
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  border-radius: 16px;
+}
+
+// ── Introduction ──
+.intro {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+
+  h3 {
+    margin-top: 1.2rem;
+  }
+
+  ol,
+  ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+    line-height: 1.6;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// The one Marigold action on the page.
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wiof-marigold);
+  color: var(--wiof-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wiof-marigold-tint-20);
+  }
+}
+
+.go:focus-visible,
+.chip:focus-visible,
+.link-btn:focus-visible {
+  outline: 3px solid var(--wiof-teal-shade-40);
+  outline-offset: 2px;
+}
+
+// ── A quarter ──
+.quarter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.last,
+.event {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 16px;
+
+  p {
+    font-size: 0.94rem;
+  }
+}
+
+.last {
+  background: rgba(33, 153, 159, 0.12);
+}
+
+.event {
+  background: rgba(255, 194, 111, 0.28);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+
+  &.six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  padding: 0.7rem 0.8rem;
+  background: var(--wiof-warm-white);
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  border-radius: 12px;
+
+  dt {
+    font-size: 0.82rem;
+    color: var(--wiof-ink-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  strong {
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--wiof-ink-muted);
+  }
+}
+
+.change {
+  margin-left: 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #b3261e;
+
+  &.good {
+    color: var(--wiof-teal-text);
+  }
+}
+
+.chart {
+  margin-top: 0.6rem;
+
+  p {
+    margin: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 110px;
+  }
+
+  polyline {
+    fill: none;
+    stroke: var(--wiof-teal);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke; // the chart stretches to its box; the line doesn't
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+}
+
+.choice {
+  min-width: 0;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+    padding: 0;
+    font-family: 'Aleo', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--wiof-teal-shade-40);
+  }
+}
+
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--wiof-teal-fill);
+  color: var(--wiof-warm-white);
+  font-size: 0.95rem;
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 0.6rem;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  border: 1.5px solid var(--wiof-brown-tint-40);
+  border-radius: 12px;
+  background: var(--wiof-warm-white);
+  color: var(--wiof-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--wiof-teal);
+  }
+
+  &.on {
+    border-color: var(--wiof-teal-shade-40);
+    background: rgba(33, 153, 159, 0.12);
+    box-shadow: inset 0 0 0 1px var(--wiof-teal-shade-40);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+
+    &:not(.on) {
+      border-style: dashed;
+    }
+  }
+}
+
+.chip-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cost {
+  flex: none;
+  color: var(--wiof-teal-shade-40);
+}
+
+.chip-text {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--wiof-ink-muted);
+}
+
+.game .about {
+  margin-top: 0.7rem;
+}
+
+.game .warn {
+  margin-top: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #8c1d18;
+  font-size: 0.92rem;
+}
+
+.total p:first-child {
+  margin: 0;
+}
+
+// ── Scorecard ──
+.grade {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.1rem;
+
+  strong {
+    font-size: 1.6rem;
+  }
+}
+
+.grade-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: var(--wiof-teal-fill);
+  color: var(--wiof-warm-white);
+  font-family: 'Aleo', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1.5rem;
+  margin: 1.1rem 0 0.8rem;
+}
+
+.bar {
+  height: 10px;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: var(--wiof-border);
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--wiof-teal);
+  }
+}
+
+.next-step ul {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 1.3rem;
+  border: 1.5px solid var(--wiof-teal-fill);
+  border-radius: 999px;
+  color: var(--wiof-teal-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.game .sub {
+  margin-top: 1.75rem;
+}
+
+.about-game {
+  margin-top: 2rem;
+
+  summary {
+    font-weight: 700;
+    color: var(--wiof-teal-text);
+    cursor: pointer;
+  }
+
+  a {
+    color: var(--wiof-teal-text);
+    font-weight: 700;
+  }
+}
+
+.receipt {
+  width: min(400px, 92vw);
+  padding: 1.75rem 1.4rem;
+  border: 0;
+  border-radius: 18px;
+  background: var(--wiof-warm-white);
+  color: var(--wiof-ink);
+  text-align: center;
+
+  &::backdrop {
+    background: rgba(43, 36, 32, 0.6);
+  }
+
+  > ion-icon {
+    font-size: 3rem;
+    color: var(--wiof-teal);
+  }
+
+  h2 {
+    margin: 0.4rem 0;
+    font-family: 'Aleo', serif;
+    color: var(--wiof-teal-shade-40);
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.55;
+  }
+}
+
+@media (max-width: 760px) {
+  .intro,
+  .bars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tiles,
+  .tiles.six {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .go {
+    width: 100%;
+  }
+}

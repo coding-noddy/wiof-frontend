@@ -6,6 +6,7 @@ import { catchError, map, shareReplay, switchMap } from 'rxjs/operators';
 import { FIREBASE_COLLECTION } from '../app.constants';
 import {
   Certificate,
+  CertificateChange,
   CertificateKind,
   CertificateProgramType,
   CertificateRecipient,
@@ -96,6 +97,16 @@ export class CertificateService {
   update(certId: string, action: 'rename' | 'revoke' | 'restore', extra: { name?: string; reason?: string } = {}): Observable<{ status: string; recipientName: string }> {
     const call = httpsCallable<unknown, { status: string; recipientName: string }>(getWiofFunctions(), 'updateCertificate');
     return from(call({ certId, action, ...extra }).then((r) => r.data));
+  }
+
+  /** Admin: every change made to one certificate, newest first. */
+  history(certId: string): Observable<CertificateChange[]> {
+    return this.db
+      .collection(FIREBASE_COLLECTION.CERTIFICATES)
+      .doc(certId)
+      .collection<CertificateChange>('history', (ref) => ref.orderBy('at', 'desc'))
+      .get()
+      .pipe(map((snap) => snap.docs.map((d) => d.data())));
   }
 
   /** Admin: signs every certificate issued before signing existed. */

@@ -83,6 +83,12 @@ Every certificate carries these marks. Together they prove it is genuine and has
 
 Fixing a name signs the certificate again, so it gets a new seal while its ID and link stay the same. Revoking doesn't change the signature; the check page shows the status from WIOF's records.
 
+**Privacy and checks (9.17.5):**
+
+- The check page says "Genuine certificate" only after the signature passes in the visitor's browser.
+- Search engines are told not to list certificate pages (`X-Robots-Tag: noindex`, in `firebase.json` and `socialMetaTags`).
+- Every name fix, revoke and restore is kept in `certificates/{certId}/history` (who, when, the old name, the reason). Only admins can read it: the clock button in Admin → Certificates. Changes made before 9.17.5 aren't there.
+
 **Certificates issued before signing existed** have no seal or signatories. Admin → Certificates offers "Sign them now", which calls `signUnsignedCertificates`.
 
 ### Setting up signing (once per Firebase project)

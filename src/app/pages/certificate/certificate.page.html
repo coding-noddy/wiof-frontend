@@ -28,26 +28,36 @@
                 <span>Don't rely on this certificate. Please email worldisonefamily1&#64;gmail.com with its ID, {{ cert.certId }}.</span>
               </div>
             </div>
-          } @else if (cert.status === 'valid') {
+          } @else if (cert.status === 'valid' && signatureCheck === 'valid') {
             <div class="verify-banner is-valid" role="status">
               <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
               <div>
                 <strong>Genuine certificate</strong>
                 <span>Issued by {{ issuer }} to {{ cert.recipientName }} for "{{ cert.programTitle }}", {{ date | date: 'd MMMM y' }}.</span>
-                @switch (signatureCheck) {
-                  @case ('valid') {
-                    <span class="sig-line">
-                      <ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>
-                      Digitally signed by {{ issuer }}: checked in your browser just now.
-                      Seal code <strong class="code">{{ cert.sealCode }}</strong> must match the seal on any printed copy.
-                    </span>
-                  }
-                  @case ('unsupported') {
-                    <span class="sig-line muted">This browser can't check the digital signature. The details above come from the official certificate records.</span>
-                  }
-                  @case (null) {
-                    <span class="sig-line muted">Checking the digital signature…</span>
-                  }
+                <span class="sig-line">
+                  <ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>
+                  Digitally signed by {{ issuer }}: checked in your browser just now.
+                  Seal code <strong class="code">{{ cert.sealCode }}</strong> must match the seal on any printed copy.
+                </span>
+              </div>
+            </div>
+          } @else if (cert.status === 'valid' && signatureCheck === null) {
+            <div class="verify-banner" role="status">
+              <ion-icon name="hourglass-outline" aria-hidden="true"></ion-icon>
+              <div>
+                <strong>Checking this certificate…</strong>
+              </div>
+            </div>
+          } @else if (cert.status === 'valid') {
+            <div class="verify-banner" role="status">
+              <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+              <div>
+                <strong>Found in the official records, but its digital signature isn't checked</strong>
+                <span>Issued by {{ issuer }} to {{ cert.recipientName }} for "{{ cert.programTitle }}", {{ date | date: 'd MMMM y' }}.</span>
+                @if (signatureCheck === 'unsupported') {
+                  <span class="sig-line muted">This browser can't check digital signatures. Open this page in an up-to-date Chrome, Edge, Firefox or Safari to check it fully.</span>
+                } @else {
+                  <span class="sig-line muted">It has no digital signature this site can check. If you need to be sure, please email worldisonefamily1&#64;gmail.com with its ID.</span>
                 }
               </div>
             </div>

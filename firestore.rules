@@ -428,6 +428,12 @@ service cloud.firestore {
             && request.auth.token.email_verified == true
             && resource.data.recipientEmail == request.auth.token.email.lower());
       allow write: if false;
+
+      // Who changed what (names fixed, revokes and their reasons): admins only.
+      match /history/{entryId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
     }
 
     // What anyone with a certificate ID may see (name, programme, date,

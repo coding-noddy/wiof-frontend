@@ -24,6 +24,8 @@ describe('Page info (titles and GA page groups)', () => {
       ['/passport?demo=1', 'passport', null, 'Planet Passport'],
       ['/my-feedback/123', 'my_feedback', null, 'My Feedback'],
       ['/privacy-policy', 'legal', null, 'Privacy Policy'],
+      ['/climatenlighten', 'about', null, 'ClimatEnlighten'],
+      ['/climatenlighten/climalens', 'about', null, 'ClimaLens, the strategy game'],
       ['/our-team', 'about', null, 'Our Team'],
       ['/admin-dashboard/manage-blogs', 'admin', null, 'Admin · Manage blogs'],
       ['/buddy', 'buddy', null, 'WIOF Buddy'],

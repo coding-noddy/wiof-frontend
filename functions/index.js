@@ -1151,7 +1151,7 @@ exports.updateCertificate = functions
   .https.onCall(withErrorLogging('updateCertificate', async (data, context) => {
     await requireAdmin(context);
     try {
-      return await updateCertificate(db, { uid: context.auth.uid }, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
+      return await updateCertificate(db, { uid: context.auth.uid, email: context.auth.token.email || null }, data, { FieldValue: admin.firestore.FieldValue, sign: certificateSigner() });
     } catch (error) {
       if (error instanceof CertificateError) throw new functions.https.HttpsError(error.code, error.message);
       throw error;
@@ -1556,6 +1556,10 @@ exports.socialMetaTags = functions
   .https.onRequest(async (req, res) => {
   const userAgent = req.headers['user-agent'] || '';
   const originalUrl = `https://${req.hostname}${req.originalUrl}`;
+
+  // A certificate carries a person's name: whoever has the link can open it,
+  // but search engines must not list it.
+  if (/^\/certificate\/./.test(req.path)) res.set('X-Robots-Tag', 'noindex, nofollow');
 
   // Only intercept crawler requests — real users get the SPA index.html
   if (!isCrawler(userAgent)) {

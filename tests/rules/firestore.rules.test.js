@@ -1955,6 +1955,14 @@ describe('certificates (docs/CERTIFICATES.md)', () => {
     await assertFails(db.collection('certificate_keys').doc('k').get());
   });
 
+  it("shows a certificate's history to admins only, and lets nobody write it", async () => {
+    const history = (db) => db.collection('certificates').doc(cert.certId).collection('history');
+    await assertSucceeds(history(await asAdmin()).get());
+    await assertFails(history(asha()).get());
+    await assertFails(history(testEnv.unauthenticatedContext().firestore()).get());
+    await assertFails(history(await asAdmin()).doc('h1').set({ action: 'revoke' }));
+  });
+
   it('lets anyone open one public certificate by ID, but not list them', async () => {
     const guest = testEnv.unauthenticatedContext().firestore();
     await assertSucceeds(guest.collection('certificate_public').doc(cert.certId).get());
