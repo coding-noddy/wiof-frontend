@@ -1,4 +1,5 @@
 import {
+  signatureImage,
   certificateHeading,
   certificateVerb,
   issuerName,
@@ -162,5 +163,17 @@ describe('Certificate signatures', () => {
     expect(a.length).toBe(4);
     expect(a[0].d).not.toBe(b[0].d);
     expect(sealRings(signedCert.signature!.value)[0].d).toBe(a[0].d);
+  });
+});
+
+describe('signatureImage', () => {
+  it('gives each ClimatEnlighten Director their own signature', () => {
+    expect(signatureImage({ name: 'Shivkumar Krishnamoorthy', title: 'Director, ClimatEnlighten' })).toContain('shivkumar-krishnamoorthy.png');
+    expect(signatureImage({ name: 'Devraj Soni', title: 'Director, ClimatEnlighten' })).toContain('devraj-soni.png');
+  });
+
+  it('draws none for another name or role', () => {
+    expect(signatureImage({ name: 'Shivkumar Krishnamoorthy', title: 'Founder, World Is One Family' })).toBe('');
+    expect(signatureImage({ name: 'Someone Else', title: 'Director, ClimatEnlighten' })).toBe('');
   });
 });
