@@ -34,7 +34,7 @@ export class SiteSettingsPage implements OnInit {
   buddyOpen = false;
   savingBuddy = false;
   buddyError = '';
-  buddyPool: { total: number; claimed: number; inactive: number } | null = null;
+  buddyPool: { total: number; claimed: number; inactive: number; kept: number } | null = null;
 
   minMembers: number | null = null;
   savingMembers = false;

@@ -103,6 +103,15 @@ async function releaseBuddy(db, uid) {
 }
 
 /**
+ * Whether a species' page is shown: switching one off only stops it going to
+ * new members. Whoever already has it keeps it (the website does the same:
+ * isShown in src/app/models/Buddy.ts).
+ */
+function buddyShown(species) {
+  return species.isActive === true || species.claimed === true;
+}
+
+/**
  * The link-preview fields for /buddy/:slug. Says nothing about who holds it.
  */
 function buddyMeta(species, fallbackImage) {
@@ -117,4 +126,4 @@ function buddyMeta(species, fallbackImage) {
   };
 }
 
-module.exports = { assignBuddy, releaseBuddy, buddyMeta, candidates, PoolEmptyError, SLUG };
+module.exports = { assignBuddy, releaseBuddy, buddyMeta, buddyShown, candidates, PoolEmptyError, SLUG };

@@ -4,7 +4,7 @@
  */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
+const { assignBuddy, releaseBuddy, buddyMeta, buddyShown, PoolEmptyError } = require('./buddy');
 
 const FieldValue = { serverTimestamp: () => 'now' };
 
@@ -128,6 +128,20 @@ describe('releaseBuddy', () => {
     await assignBuddy(db, 'u1', { FieldValue });
     assert.equal(await releaseBuddy(db, 'u1'), 1);
     assert.equal(await releaseBuddy(db, 'u1'), 0);
+  });
+});
+
+describe('a species switched off after someone got it', () => {
+  it('stays shown and theirs, and goes to nobody else once they leave', async () => {
+    const db = fakeDb({ buddy_species: species(1), users: users('u1', 'u2') });
+    const { slug } = await assignBuddy(db, 'u1', { FieldValue });
+    const s = db.data.buddy_species.get(slug);
+    db.data.buddy_species.set(slug, { ...s, isActive: false });
+    assert.equal(buddyShown(db.data.buddy_species.get(slug)), true);
+    assert.deepEqual(await assignBuddy(db, 'u1', { FieldValue }), { slug, isNew: false });
+    assert.equal(await releaseBuddy(db, 'u1'), 1);
+    assert.equal(buddyShown(db.data.buddy_species.get(slug)), false);
+    await assert.rejects(assignBuddy(db, 'u2', { FieldValue }), PoolEmptyError);
   });
 });
 

@@ -17,7 +17,7 @@ describe('Admin → Site Settings', () => {
     const alerts: any = { create: async () => ({ present: async () => undefined, onDidDismiss: async () => ({ role }) }) };
     buddies = jasmine.createSpyObj('BuddyService', {
       isOpenNow: Promise.resolve(false), setOpen: Promise.resolve(),
-      poolCounts: Promise.resolve({ total: 498, claimed: 5, inactive: 2 })
+      poolCounts: Promise.resolve({ total: 498, claimed: 5, inactive: 2, kept: 1 })
     });
     page = new SiteSettingsPage({ getSetting: () => of({ enabled: false, ribbonLocked: false }) } as any, settings, alerts, buddies);
     await page.loadData();

@@ -60,7 +60,7 @@ export class BuddyFamilyComponent implements OnChanges {
           .collection<BuddySpecies>(FIREBASE_COLLECTION.BUDDY_SPECIES, (ref) => ref.where('claimed', '==', true).where('element', '==', el))
           .valueChanges({ idField: 'slug' })
           .pipe(
-            map((list) => list.filter((s) => s.isActive !== false && s.photo?.avatar)),
+            map((list) => list.filter((s) => s.photo?.avatar)),
             catchError(() => of([] as BuddySpecies[]))
           );
       })

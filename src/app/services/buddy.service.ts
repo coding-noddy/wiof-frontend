@@ -4,7 +4,7 @@ import { httpsCallable } from 'firebase/functions';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom, from, of } from 'rxjs';
 import { catchError, distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs/operators';
 import { FIREBASE_COLLECTION } from '../app.constants';
-import { BuddyAssignment, BuddySpecies, BuddyStoryDraft, BuddyStoryPublic, StoryAnswers } from '../models/Buddy';
+import { BuddyAssignment, BuddySpecies, BuddyStoryDraft, BuddyStoryPublic, StoryAnswers, isShown } from '../models/Buddy';
 import { getWiofFunctions } from '../util/cloud-functions.util';
 import { AdminWriteGuardService } from './admin-write-guard.service';
 import { AuthService } from './auth.service';
@@ -91,12 +91,12 @@ export class BuddyService {
     return this.state.pipe(map((s) => !!s?.available), distinctUntilChanged());
   }
 
-  /** One species, live (null if missing or switched off). */
+  /** One species, live (null if missing, or switched off before anyone got it). */
   species(slug: string): Observable<BuddySpecies | null> {
     let s = this.speciesCache.get(slug);
     if (!s) {
       s = this.firestore.collection(FIREBASE_COLLECTION.BUDDY_SPECIES).doc<BuddySpecies>(slug).valueChanges().pipe(
-        map((d) => (d && d.isActive !== false ? { ...d, slug } : null)),
+        map((d) => (d && isShown(d) ? { ...d, slug } : null)),
         catchError(() => of(null)),
         shareReplay({ bufferSize: 1, refCount: true })
       );
@@ -170,8 +170,11 @@ export class BuddyService {
     return (await call({})).data;
   }
 
-  /** Admin → Site Settings: how full the pool is. */
-  async poolCounts(): Promise<{ total: number; claimed: number; inactive: number }> {
+  /**
+   * Admin → Site Settings: how full the pool is. `inactive`: switched off and
+   * free, so nobody will get them; `kept`: switched off, but a member has them.
+   */
+  async poolCounts(): Promise<{ total: number; claimed: number; inactive: number; kept: number }> {
     await this.adminWriteGuard.assertAdmin();
     const ref = this.firestore.collection(FIREBASE_COLLECTION.BUDDY_SPECIES).ref;
     const [all, claimed, inactive] = await Promise.all([
@@ -179,7 +182,8 @@ export class BuddyService {
       ref.where('claimed', '==', true).get(),
       ref.where('isActive', '==', false).get()
     ]);
-    return { total: all.size, claimed: claimed.size, inactive: inactive.size };
+    const kept = inactive.docs.filter((d) => (d.data() as BuddySpecies).claimed === true).length;
+    return { total: all.size, claimed: claimed.size, inactive: inactive.size - kept, kept };
   }
 
   async setOpen(enabled: boolean): Promise<void> {
