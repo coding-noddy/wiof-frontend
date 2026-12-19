@@ -42,6 +42,15 @@ export interface BuddySpecies {
   claimed: boolean;
 }
 
+/**
+ * Whether a species is shown on the site. Switching one off (isActive false)
+ * only stops it going to new members: whoever already has it keeps it.
+ * functions/buddy.js buddyShown is the same rule.
+ */
+export function isShown(species: Pick<BuddySpecies, 'isActive' | 'claimed'>): boolean {
+  return species.isActive !== false || species.claimed === true;
+}
+
 export interface BuddyStory {
   /** Plain text; paragraphs separated by a blank line. */
   text: string;

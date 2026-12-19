@@ -48,6 +48,12 @@ describe('BuddyFamilyComponent', () => {
     stories = new Set<string>();
   });
 
+  it('keeps a species that was switched off after a member got it', async () => {
+    list[0].isActive = false;
+    const view = await firstValueFrom(make('air').view$);
+    expect(view!.members.map((s) => s.slug)).toContain('kea');
+  });
+
   it('puts buddies with a published story next, after your own', async () => {
     stories = new Set(['white-tailed-eagle']);
     const view = await firstValueFrom(make('air').view$);

@@ -96,12 +96,13 @@
         @if (buddyPool) {
           <p class="buddy-pool" [class.buddy-pool--low]="buddyPool.total > 0 && buddiesLeft < buddyPool.total * 0.2">
             <strong>{{ buddiesLeft }}</strong> buddies left for new members ·
-            {{ buddyPool.claimed }} given · {{ buddyPool.total }} species{{ buddyPool.inactive ? ' (' + buddyPool.inactive + ' switched off)' : '' }}
+            {{ buddyPool.claimed }} given · {{ buddyPool.total }} species{{ buddyPool.inactive ? ' (' + buddyPool.inactive + ' switched off)' : '' }}{{ buddyPool.kept ? ' · ' + buddyPool.kept + ' switched off but kept by their members' : '' }}
           </p>
         }
         <ul class="ceremony-notes">
           <li>While closed, admins can still reveal a buddy on the home page, to try it before launch.</li>
           <li>Each species goes to one member only. When fewer than 20% are left, add more with <code>scripts/add-buddy-species.js</code>.</li>
+          <li>A species switched off in the Firebase console goes to no new members. A member who already has it keeps it.</li>
           <li>When a member's account is deleted, their buddy goes back into the pool.</li>
         </ul>
       </section>

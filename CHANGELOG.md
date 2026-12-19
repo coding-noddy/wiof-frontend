@@ -7,6 +7,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.17.4] - 2026-12-19
+
+Hosting and Cloud Functions (`socialMetaTags`). Needs `-Backend`.
+
+### Fixed
+- **WIOF Buddy:** switching off a species that a member already has no longer takes it away from them. It stays their buddy, with its page, its place in the Buddy family and its link preview; it just goes to no new members. Admin → Site Settings counts these separately.
+
 ## [9.17.3] - 2026-12-19
 
 Hosting and Cloud Functions. Needs `-Backend`.

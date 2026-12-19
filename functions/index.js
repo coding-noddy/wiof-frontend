@@ -24,7 +24,7 @@ const { visitTimezones } = require('./visit-timezone');
 const { visitOutcome } = require('./visit-streak');
 const { auditSnapshot, cleanInput, loadDefinitions, planChange, resetDefinitionsCache } = require('./passport-definitions');
 const { recordChallengeEvent } = require('./passport-challenges');
-const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
+const { assignBuddy, releaseBuddy, buddyMeta, buddyShown, PoolEmptyError } = require('./buddy');
 const { saveStory, reviewStory, deleteStoriesOf, StoryError } = require('./buddy-stories');
 const { buddyDayVisitUpdate } = require('./buddy-days');
 const { AccountDeletionError, signedInRecently, deleteAccountData } = require('./account-deletion');
@@ -1642,7 +1642,7 @@ exports.socialMetaTags = functions
   if (buddyMatch) {
     try {
       const snap = await db.collection('buddy_species').doc(buddyMatch[1]).get();
-      if (!snap.exists || snap.data().isActive !== true) {
+      if (!snap.exists || !buddyShown(snap.data())) {
         res.status(404).send('Not found');
         return;
       }
