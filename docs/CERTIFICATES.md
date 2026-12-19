@@ -67,6 +67,7 @@ Every certificate carries these marks. Together they prove it is genuine and has
   - They're copied into each certificate (`signatories`) when it's issued, so changing them later doesn't alter certificates already given.
   - They're set per programme type in `PROGRAMS` in `functions/certificates.js` (and, for the admin preview, in `certificates-admin.page.ts`).
   - Certificates issued on 17 Dec 2026 (9.17.0) have one signatory, "Shivkumar Krishnamoorthy, Founder, World Is One Family" (`signatoryName`/`signatoryTitle`, signature format 1). They still check and keep that signatory.
+  - Their handwritten signatures are drawn above their names (19 Dec 2026), from `src/assets/brand/signatures/`. `SIGNATURE_IMAGES` in `src/app/models/Certificate.ts` matches them by name and title, so the 9.17.0 certificates ("Founder, World Is One Family") keep a plain line. They're decoration: the proof is the digital signature below.
 - **Digital signature:**
   - WIOF signs each certificate's public details with an Ed25519 private key. The details signed are: ID, type, programme, date, issuer, name and the signatories (format `WIOF-CERT-2`; format 1 for single-signatory certificates).
   - Only the Cloud Functions can read that key. It's kept in Google Secret Manager as `CERT_SIGNING_KEY`.
