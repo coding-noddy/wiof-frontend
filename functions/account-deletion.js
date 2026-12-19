@@ -25,6 +25,7 @@ const OWNED_BY_USER_ID = [
   'passport_challenge_progress',
   'poll_vote_guards',
   'voice_likes',
+  'game_scores',
   'Feedback'
 ];
 

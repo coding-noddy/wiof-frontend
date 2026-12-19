@@ -1915,6 +1915,40 @@ describe('poll_vote_guards/{guardId} (8.16.0)', () => {
   });
 });
 
+describe('ClimaLens scores (docs/CLIMALENS.md)', () => {
+  const asha = () => testEnv.authenticatedContext('asha', { email: 'asha@example.com' }).firestore();
+  const score = (over = {}) => ({
+    userId: 'asha', email: 'asha@example.com', name: 'Asha', game: 'climalens', grade: 'B', total: 61.2,
+    economics: 15, marketing: 14.2, sustainability: 12, people: 20, guardrails: 0,
+    playedAt: new Date(), savedAt: firebase.firestore.FieldValue.serverTimestamp(), ...over
+  });
+  const ref = (db, id = 'asha_abc12345') => db.collection('game_scores').doc(id);
+
+  it('lets a player save their own score once, and not change or delete it', async () => {
+    await assertSucceeds(ref(asha()).set(score()));
+    await assertFails(ref(asha()).set(score({ total: 99 })));
+    await assertFails(ref(asha()).delete());
+  });
+
+  it('refuses another email, account, range, field or a visitor', async () => {
+    await assertFails(ref(asha()).set(score({ email: 'ben@example.com' })));
+    await assertFails(ref(asha()).set(score({ userId: 'ben' })));
+    await assertFails(ref(asha(), 'ben_abc12345').set(score()));
+    await assertFails(ref(asha()).set(score({ total: 101 })));
+    await assertFails(ref(asha()).set(score({ extra: 1 })));
+    await assertFails(ref(testEnv.unauthenticatedContext().firestore()).set(score()));
+  });
+
+  it('lets only admins read scores', async () => {
+    await seed(async (db) => {
+      await db.collection('admins').doc('root').set({ role: 'admin' });
+      await ref(db).set({ userId: 'asha', total: 61 });
+    });
+    await assertFails(ref(asha()).get());
+    await assertSucceeds(testEnv.authenticatedContext('root').firestore().collection('game_scores').orderBy('savedAt', 'desc').limit(5).get());
+  });
+});
+
 describe('certificates (docs/CERTIFICATES.md)', () => {
   const cert = { certId: 'WIOF-AAAA-BBBB', recipientEmail: 'asha@example.com', recipientName: 'Asha', programId: 'w1', status: 'valid' };
   const asha = (verified = true, email = 'Asha@Example.com') =>

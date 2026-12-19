@@ -214,7 +214,9 @@ export const FIREBASE_COLLECTION = {
   BUDDY_STORY_PUBLIC: 'buddy_story_public',
   // Certificates: written only by Cloud Functions (functions/certificates.js).
   CERTIFICATES: 'certificates',
-  CERTIFICATE_PUBLIC: 'certificate_public'
+  CERTIFICATE_PUBLIC: 'certificate_public',
+  // ClimaLens scorecards (9.20.0): written once by the player, read by admins.
+  GAME_SCORES: 'game_scores'
 };
 
 export const ACTION_TYPE = {

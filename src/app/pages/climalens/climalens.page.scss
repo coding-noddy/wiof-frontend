@@ -324,6 +324,18 @@
 }
 
 // ── Scorecard ──
+.save-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.5rem;
+
+  p {
+    flex: 1 1 280px;
+    margin: 0;
+  }
+}
+
 .grade {
   display: flex;
   align-items: center;
@@ -384,9 +396,12 @@
   padding: 0.4rem 1.3rem;
   border: 1.5px solid var(--wiof-teal-fill);
   border-radius: 999px;
+  background: transparent;
   color: var(--wiof-teal-text);
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .game .sub {

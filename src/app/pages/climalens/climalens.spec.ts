@@ -1,5 +1,8 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BehaviorSubject } from 'rxjs';
+import { AuthService } from 'src/app/services/auth.service';
+import { GameScoresService } from 'src/app/services/game-scores.service';
 import { ClimateEnlightenComponent } from '../climate-enlighten/climate-enlighten.component';
 import { EVENTS, Game, closeQuarter, newGame, scorecard, toggleInvestment } from './climalens-engine';
 import { ClimalensPage, LEARN, SAVE_KEY } from './climalens.page';
@@ -88,6 +91,9 @@ describe('ClimaLens rules', () => {
 
 describe('ClimalensPage', () => {
   let fixture: ComponentFixture<ClimalensPage>;
+  let user$: BehaviorSubject<any>;
+  let lastSaved$: BehaviorSubject<string | null>;
+  let record: jasmine.Spy;
   const open = () => {
     fixture = TestBed.createComponent(ClimalensPage);
     document.body.appendChild(fixture.nativeElement);
@@ -103,7 +109,17 @@ describe('ClimalensPage', () => {
 
   beforeEach(async () => {
     sessionStorage.removeItem(SAVE_KEY);
-    await TestBed.configureTestingModule({ declarations: [ClimalensPage], schemas: [CUSTOM_ELEMENTS_SCHEMA] }).compileComponents();
+    user$ = new BehaviorSubject(null);
+    lastSaved$ = new BehaviorSubject<string | null>(null);
+    record = jasmine.createSpy('record').and.returnValue('g1');
+    await TestBed.configureTestingModule({
+      declarations: [ClimalensPage],
+      providers: [
+        { provide: AuthService, useValue: { currentUser$: user$ } },
+        { provide: GameScoresService, useValue: { lastSaved$, record } }
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    }).compileComponents();
   });
   afterEach(() => {
     fixture.nativeElement.remove();
@@ -122,6 +138,13 @@ describe('ClimalensPage', () => {
       expect(dialog.open).toBeFalse();
     }
     expect(fixture.nativeElement.textContent).toContain('Final scorecard');
+    expect(record).toHaveBeenCalledOnceWith(jasmine.objectContaining({ grade: 'D' }), null);
+    expect(button('Sign in with Google')).toBeTruthy();
+    user$.next({ uid: 'u1' });
+    lastSaved$.next('g1');
+    fixture.detectChanges();
+    expect(button('Sign in with Google')).toBeUndefined();
+    expect(fixture.nativeElement.textContent).toContain('Your score is saved');
     click('Play again');
     expect(button('Start Quarter 1')).toBeTruthy();
   });

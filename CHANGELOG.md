@@ -7,6 +7,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.20.0] - 2026-12-19
+
+Hosting, Firestore rules and Cloud Functions (`deleteMyAccount`). Needs `-Backend`.
+
+### Added
+- **ClimaLens scores:** a signed-in player's scorecard is saved with their name and email. Admins see them under Admin → ClimaLens scores, with an Excel export.
+- A game finished signed out waits in the browser for up to 30 days, and is saved to the next account that signs in there. The scorecard offers "Sign in with Google".
+- Scores are deleted with the member's account. The Privacy Policy, the delete-account page and the game's first screen say what is saved.
+
 ## [9.19.0] - 2026-12-19
 
 Hosting only. (9.18.0 is the email release, on its own branch.)

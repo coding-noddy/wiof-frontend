@@ -110,6 +110,13 @@ export class AdminDashboardPage implements OnInit, OnDestroy {
       description: 'Issue workshop certificates; fix, revoke, copy links'
     },
     {
+      name: 'ClimaLens scores',
+      route: 'climalens-scores',
+      icon: 'trophy-outline',
+      color: AdminDashboardPage.GRADIENT_BROWN_TINT,
+      description: 'Who played the strategy game, and their scorecards'
+    },
+    {
       name: 'Voice',
       route: 'voice',
       icon: 'megaphone-outline',

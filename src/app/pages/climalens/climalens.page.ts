@@ -1,5 +1,8 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { IonContent } from '@ionic/angular';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AuthService } from 'src/app/services/auth.service';
+import { GameScoresService } from 'src/app/services/game-scores.service';
 import {
   CLAIMS_NEED,
   Company,
@@ -107,6 +110,14 @@ export class ClimalensPage implements OnInit {
   /** The message after a quarter closes. */
   receipt = { title: '', text: '', button: '' };
 
+  private readonly auth = inject(AuthService);
+  private readonly scores = inject(GameScoresService);
+  readonly user = toSignal(this.auth.currentUser$, { initialValue: null });
+  readonly lastSaved = toSignal(this.scores.lastSaved$, { initialValue: null });
+  /** The score of the game just finished; null on a scorecard reopened by a reload. */
+  scoreId: string | null = null;
+  signingIn = false;
+
   @ViewChild(IonContent) content?: IonContent;
   @ViewChild('receiptDialog') receiptDialog?: ElementRef<HTMLDialogElement>;
   @ViewChild('stage') stage?: ElementRef<HTMLElement>;
@@ -196,7 +207,34 @@ export class ClimalensPage implements OnInit {
       button: next.over ? 'See the scorecard' : `Go to Quarter ${next.quarter}`
     };
     this.show(next);
+    if (this.result) this.recordScore(this.result, next.guardrails);
     this.receiptDialog?.nativeElement.showModal();
+  }
+
+  private recordScore({ total, grade, pillars }: Scorecard, guardrails: number): void {
+    const points = (n: number) => Math.round(n * 10) / 10;
+    this.scoreId = this.scores.record({
+      total: points(total),
+      grade,
+      economics: points(pillars.economics),
+      marketing: points(pillars.marketing),
+      sustainability: points(pillars.sustainability),
+      people: points(pillars.people),
+      guardrails
+    }, this.user());
+  }
+
+  /** Signing in saves the score by itself (GameScoresService). */
+  async signIn(): Promise<void> {
+    if (this.signingIn) return;
+    this.signingIn = true;
+    try {
+      await this.auth.signInWithGoogle();
+    } catch {
+      // Closed the Google window, or told why it failed: stay here.
+    } finally {
+      this.signingIn = false;
+    }
   }
 
   /** Runs for the button and for Escape alike. */

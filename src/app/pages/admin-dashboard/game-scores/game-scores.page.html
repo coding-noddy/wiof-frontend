@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>ClimaLens scores</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="admin-page">
+    <nav class="breadcrumb">
+      <a routerLink="/admin-dashboard">Dashboard</a>
+      <span class="separator">/</span>
+      <span class="current">ClimaLens scores</span>
+    </nav>
+
+    <div class="admin-page-header">
+      <div>
+        <h1>ClimaLens scores</h1>
+        <p class="header-meta">
+          Finished games by signed-in players. A game played signed out appears here once that person signs in on the same
+          device within 30 days.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-primary" (click)="export()" [disabled]="!scores.length">
+          <ion-icon aria-hidden="true" name="download-outline"></ion-icon> Export Excel
+        </button>
+      </div>
+    </div>
+
+    @if (state === 'loading') {
+      <p role="status">Loading…</p>
+    } @else if (state === 'error') {
+      <p role="alert">The scores couldn't be loaded. <button type="button" class="btn-secondary" (click)="load()">Try again</button></p>
+    } @else if (!scores.length) {
+      <div class="empty-state"><p>No finished games yet.</p></div>
+    } @else {
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="summary-info"><span class="summary-value">{{ players }}</span><span class="summary-label">Players</span></div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-info"><span class="summary-value">{{ scores.length }}</span><span class="summary-label">Games</span></div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-info"><span class="summary-value">{{ average | number: '1.0-0' }}</span><span class="summary-label">Average score</span></div>
+        </div>
+      </div>
+
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Played</th>
+              <th>Grade</th>
+              <th>Score</th>
+              <th>Economics</th>
+              <th>Marketing</th>
+              <th>Sustainability</th>
+              <th>People</th>
+              <th>Board stepped in</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of scores; track $index) {
+              <tr>
+                <td><span class="cell-title">{{ s.name || 'No name' }}</span><br />{{ s.email }}</td>
+                <td><span class="cell-date">{{ s.playedAt.toDate() | date: 'd MMM y, h:mm a' }}</span></td>
+                <td><strong>{{ s.grade }}</strong></td>
+                <td>{{ s.total }}</td>
+                <td>{{ s.economics }}</td>
+                <td>{{ s.marketing }}</td>
+                <td>{{ s.sustainability }}</td>
+                <td>{{ s.people }}</td>
+                <td>{{ s.guardrails }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (scores.length === limit) {
+        <p class="header-meta">Showing the latest {{ limit }} games.</p>
+      }
+    }
+  </div>
+</ion-content>

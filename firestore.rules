@@ -449,6 +449,37 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ClimaLens scorecards (9.20.0, docs/CLIMALENS.md): {uid}_{id}, written
+    // once by the player with their own sign-in email, and read by admins.
+    // The game runs in the browser, so a score is the player's word: never
+    // award anything from it.
+    match /game_scores/{scoreId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && isValidGameScore(scoreId, request.resource.data);
+      allow update, delete: if false;
+
+      function isPoints(value, max) {
+        return value is number && value >= 0 && value <= max;
+      }
+
+      function isValidGameScore(id, d) {
+        return id.matches(request.auth.uid + '_[a-z0-9]{8,40}')
+          && d.keys().hasOnly(['userId', 'email', 'name', 'game', 'playedAt', 'savedAt', 'total', 'grade',
+            'economics', 'marketing', 'sustainability', 'people', 'guardrails'])
+          && d.userId == request.auth.uid
+          && d.email == request.auth.token.get('email', '')
+          && d.name is string && d.name.size() <= 200
+          && d.game == 'climalens'
+          && d.playedAt is timestamp
+          && d.savedAt == request.time
+          && d.grade in ['A', 'B', 'C', 'D']
+          && isPoints(d.total, 100)
+          && isPoints(d.economics, 25) && isPoints(d.marketing, 25)
+          && isPoints(d.sustainability, 25) && isPoints(d.people, 25)
+          && d.guardrails is int && isPoints(d.guardrails, 8);
+      }
+    }
+
     // WIOF Voice (9.1.0, docs/VOICE_PROPOSAL.md): posts and petitions written
     // by admins. The public reads published items only, so a public list
     // query must filter on published == true. A petition only links out (a

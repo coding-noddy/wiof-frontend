@@ -11,6 +11,7 @@ import { SingleVideoPlaybackService } from './services/single-video-playback.ser
 import { ChunkLoadRecoveryService } from './services/chunk-load-recovery.service';
 import { PageTrackingService } from './services/page-tracking.service';
 import { PullToRefreshService } from './services/pull-to-refresh.service';
+import { GameScoresService } from './services/game-scores.service';
 import { AnalyticsService } from './services/analytics.service';
 import { elementOfUrl } from './models/Journey';
 import firebase from 'firebase/compat/app';
@@ -34,6 +35,7 @@ export class AppComponent implements OnInit {
     private pageTracking: PageTrackingService,
     private pullToRefresh: PullToRefreshService,
     private analyticsService: AnalyticsService,
+    private gameScores: GameScoresService,
     private router: Router
   ) {
     // this.addMetaTags();
@@ -54,6 +56,9 @@ export class AppComponent implements OnInit {
 
     // Pull down from the top of a page to reload it (touch screens).
     this.pullToRefresh.start();
+
+    // ClimaLens games finished while signed out are saved at sign-in.
+    this.gameScores.start();
 
     // GA user type, so reports can leave out the team's own visits.
     this.authService.currentUser$.pipe(

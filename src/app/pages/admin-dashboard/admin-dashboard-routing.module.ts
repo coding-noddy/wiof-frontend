@@ -247,6 +247,10 @@ const routes: Routes = [
       )
   },
   {
+    path: 'climalens-scores',
+    loadChildren: () => import('./game-scores/game-scores.module').then((m) => m.GameScoresPageModule)
+  },
+  {
     path: 'buddy-stories',
     loadChildren: () =>
       import('./buddy-stories/buddy-stories.module').then(
