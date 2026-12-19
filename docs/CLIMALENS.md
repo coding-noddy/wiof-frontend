@@ -14,7 +14,19 @@ site because the site's security policy (CSP) blocks scripts written inside an H
 | `src/app/pages/climalens/climalens.spec.ts` | Tests of both. |
 | `src/assets/climalens/scene.svg` | The founder's illustration. |
 
-A game in progress is kept in the tab (`sessionStorage`), so a reload doesn't lose it. Nothing is sent to the server.
+A game in progress is kept in the tab (`sessionStorage`), so a reload doesn't lose it.
+
+## Scores (9.20.0)
+
+Only finished games are recorded, in `game_scores/{uid}_{id}` (`game-scores.service.ts`): name, email, score, grade,
+points per pillar, when it was played. Admins see them in Admin → ClimaLens scores.
+
+- **Signed in:** saved at once. If the connection fails, it's tried again at the next visit, for that account only.
+- **Signed out:** kept in that browser for 30 days (`localStorage`, the last 20 games) and saved to the next account that
+  signs in there. On a shared device that may be someone else. Games of people who never sign in stay unknown.
+- The game runs in the browser, so a determined person could send a made-up score. Good for seeing who plays; before
+  giving prizes, the score would have to be worked out on the server.
+- Deleted with the account (`functions/account-deletion.js`).
 
 ## Same as the original
 

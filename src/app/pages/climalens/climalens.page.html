@@ -29,7 +29,7 @@
           <img class="scene" src="assets/climalens/scene.svg" alt="" width="420" height="250" />
         </div>
         <button type="button" class="go" (click)="start()">Start Quarter 1 <ion-icon aria-hidden="true" name="arrow-forward-outline"></ion-icon></button>
-        <p class="note">About 10 minutes. No sign-in needed, and your choices stay in this browser.</p>
+        <p class="note">About 10 minutes. No sign-in needed. If you're signed in, your final score is saved to your account, where the WIOF team can see it.</p>
       } @else if (result) {
         <h2 tabindex="-1" data-heading>Final scorecard</h2>
         <section class="box">
@@ -55,6 +55,18 @@
             Grades: A from {{ gradeFrom.A }}, B from {{ gradeFrom.B }}, C from {{ gradeFrom.C }}.
           </p>
         </section>
+
+        @if (scoreId && scoreId === lastSaved()) {
+          <p class="note saved" role="status">Your score is saved to your account. The WIOF team can see it.</p>
+        } @else if (!user()) {
+          <section class="box save-score">
+            <p>
+              <strong>Save your score.</strong> Sign in, and the games you finished on this device in the last 30 days are
+              saved to your account, where the WIOF team can see them.
+            </p>
+            <button type="button" class="link-btn" (click)="signIn()" [disabled]="signingIn">{{ signingIn ? 'Signing in…' : 'Sign in with Google' }}</button>
+          </section>
+        }
 
         <section class="box next-step">
           <h3>To work on: {{ learn[result.weakest].name }}</h3>
