@@ -7,6 +7,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.17.3] - 2026-12-19
+
+Hosting and Cloud Functions. Needs `-Backend`.
+
+### Added
+- **Certificates:** the two Directors' handwritten signatures above their names, also on certificates already issued.
+
+### Fixed
+- **Pre-launch QA:** 30 defects found by testing the whole site, listed in `docs/QA_REPORT_2026-12-18.md`. Among them: streaks that didn't count, a missing profile after sign-up, capital letters in newsletter emails, sign-in buttons that failed silently, Settings that couldn't be saved, and the picture in WhatsApp previews.
+- Dependencies updated for known security warnings (`npm audit fix`).
+
+### Changed
+- **Automatic sign-out:** members after 1 hour without activity (was 10 minutes); admins still after 10 minutes. A playing video counts as activity.
+- **Ribbon cutting on 1 January 2027:** everyone sees it, including people who cut the October ribbon. Turn it on and off in Admin → Site Settings.
+
 ## [9.17.2] - 2026-12-18
 
 Hosting only.

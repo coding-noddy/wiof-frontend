@@ -9,7 +9,7 @@ import { FOLLOW_UP_LATER_KEY } from 'src/app/models/FollowUp';
 import { AuthService } from 'src/app/services/auth.service';
 import { UserProfileService, validateAvatarFile } from 'src/app/services/user-profile.service';
 import { UiUtilService } from 'src/app/util/UiUtilService';
-import { noWhitespaceOnlyValidator, minArrayLength, maxArrayLength } from './settings.validators';
+import { noWhitespaceOnlyValidator, maxArrayLength } from './settings.validators';
 import { ELEMENTS } from 'src/app/app.constants';
 
 /**
@@ -75,16 +75,11 @@ export class SettingsPage implements OnDestroy {
       Validators.maxLength(50),
       noWhitespaceOnlyValidator
     ]),
-    lastName: new FormControl('', [
-      Validators.required,
-      Validators.maxLength(50),
-      noWhitespaceOnlyValidator
-    ]),
-    preferredElements: new FormControl([], [
-      Validators.required,
-      minArrayLength(1),
-      maxArrayLength(5)
-    ])
+    // Optional: people with one name must be able to save the rest too.
+    lastName: new FormControl('', [Validators.maxLength(50)]),
+    // None chosen yet is fine: a new member must still be able to save their name.
+    // (Once chosen, the last one can't be taken off: toggleElement.)
+    preferredElements: new FormControl([], [maxArrayLength(5)])
   });
 
   // State properties
@@ -295,7 +290,7 @@ export class SettingsPage implements OnDestroy {
 
     try {
       const trimmedFirstName = (this.profileForm.get('firstName')!.value as string).trim();
-      const trimmedLastName = (this.profileForm.get('lastName')!.value as string).trim();
+      const trimmedLastName = ((this.profileForm.get('lastName')!.value as string) || '').trim();
       const displayName = `${trimmedFirstName} ${trimmedLastName}`.trim();
       const selectedElements = this.profileForm.get('preferredElements')!.value as string[];
 
@@ -307,6 +302,8 @@ export class SettingsPage implements OnDestroy {
 
       await this.userProfileService.updateProfile(this.lastUid!, sanitizedPayload);
       await this.userProfileService.updatePreferredElements(this.lastUid!, selectedElements);
+      // The header and greetings read the name from the sign-in account; the save itself is already done.
+      await this.authService.updateAuthProfile({ displayName }).catch((err) => console.warn('Name refresh failed:', err));
 
       await this.uiUtil.presentToast('Settings saved successfully', 'success');
     } catch (error) {
@@ -327,6 +324,8 @@ export class SettingsPage implements OnDestroy {
       this.router.navigate(['/home']);
     } catch (error) {
       await this.uiUtil.presentToast('Sign-out failed. Please try again.', 'error', 5000);
+    } finally {
+      // Also after success: Ionic can keep this page for the next sign-in.
       this.isSigningOut = false;
     }
   }

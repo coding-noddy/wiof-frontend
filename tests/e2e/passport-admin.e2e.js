@@ -174,7 +174,7 @@ const ist = (d = new Date()) => new Date(d.getTime() + 5.5 * 3600 * 1000).toISOS
     const page = await browser.newPage();
     await page.setViewport({ width: 1366, height: 900 });
     await page.evaluateOnNewDocument(() => {
-      for (const [k, v] of [['wiof_launch_ribbon_cut', '1'], ['wiof_onboarding_seen', 'true'], ['privacyConsentAccepted', 'true'], ['wiof_analytics_consent', 'denied'], ['subscribed', 'true']]) localStorage.setItem(k, v);
+      for (const [k, v] of [['wiof_launch_ribbon_cut_2027', '1'], ['wiof_onboarding_seen', 'true'], ['privacyConsentAccepted', 'true'], ['wiof_analytics_consent', 'denied'], ['subscribed', 'true']]) localStorage.setItem(k, v);
     });
     await page.goto(`${BASE}/login`, { waitUntil: 'load', timeout: 90000 });
     await page.waitForSelector('input[name=email]');

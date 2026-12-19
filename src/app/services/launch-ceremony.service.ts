@@ -19,6 +19,17 @@ export interface LaunchCeremonySetting {
   updatedBy?: string;
 }
 
+/**
+ * Set once a visitor has cut (or skipped) the ribbon, so they don't see it
+ * again. Named after the ceremony: a new one needs a new name, or everyone
+ * who cut the last ribbon would miss it (October 2026 was
+ * 'wiof_launch_ribbon_cut').
+ */
+export const RIBBON_CUT_KEY = 'wiof_launch_ribbon_cut_2027';
+/** Last known "enabled" value, so a visitor who reloads before cutting gets
+ *  the curtain straight away instead of a flash of the site first. */
+export const CEREMONY_ENABLED_KEY = 'wiof_launch_enabled';
+
 const DOC_ID = 'launch_ceremony';
 const OFF: LaunchCeremonySetting = { enabled: false, ribbonLocked: false };
 

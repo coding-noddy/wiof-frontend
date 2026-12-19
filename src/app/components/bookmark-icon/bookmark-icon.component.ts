@@ -35,6 +35,7 @@ export class BookmarkIconComponent implements OnInit, OnDestroy {
   private promptDismissedThisSession = false;
 
   private subscriptions: Subscription[] = [];
+  private savedSub?: Subscription;
 
   constructor(
     private authService: AuthService,
@@ -49,6 +50,8 @@ export class BookmarkIconComponent implements OnInit, OnDestroy {
       this.userId = user?.uid || null;
 
       // When authenticated, check if content is already saved
+      // (and stop listening for the account that was here before).
+      this.savedSub?.unsubscribe();
       if (this.isAuthenticated && this.userId && this.contentId) {
         this.subscribeToSavedState();
       } else {
@@ -59,6 +62,7 @@ export class BookmarkIconComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.savedSub?.unsubscribe();
     this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 
@@ -66,15 +70,18 @@ export class BookmarkIconComponent implements OnInit, OnDestroy {
    * Subscribe to real-time saved state from Firestore.
    */
   private subscribeToSavedState(): void {
-    const savedSub = this.savedContentService
+    this.savedSub = this.savedContentService
       .isContentSaved(this.userId!, this.contentId)
-      .subscribe(saved => {
-        // Only update if not currently in a loading/optimistic state
-        if (!this.isLoading) {
-          this.isSaved = saved;
-        }
+      .subscribe({
+        next: saved => {
+          // Only update if not currently in a loading/optimistic state
+          if (!this.isLoading) {
+            this.isSaved = saved;
+          }
+        },
+        // Signing out ends the listener with "permission denied": nothing to show.
+        error: () => (this.isSaved = false)
       });
-    this.subscriptions.push(savedSub);
   }
 
   /**

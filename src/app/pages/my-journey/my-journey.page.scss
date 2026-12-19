@@ -165,7 +165,7 @@ $streak-color: var(--wiof-marigold);
     .metric-best {
       display: block;
       font-size: 0.7rem;
-      color: $body-color-light;
+      color: var(--wiof-ink-muted);
       margin-top: 0.15rem;
     }
   }

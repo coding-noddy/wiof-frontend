@@ -21,6 +21,7 @@ const { rebuildRelatedContent } = require('./related-content');
 const { ladderAfter, progressFor } = require('./passport');
 const { awardStamps, shouldEvaluateMetricsWrite, shouldEvaluateProfileWrite } = require('./passport-awards');
 const { visitTimezones } = require('./visit-timezone');
+const { visitOutcome } = require('./visit-streak');
 const { auditSnapshot, cleanInput, loadDefinitions, planChange, resetDefinitionsCache } = require('./passport-definitions');
 const { recordChallengeEvent } = require('./passport-challenges');
 const { assignBuddy, releaseBuddy, buddyMeta, PoolEmptyError } = require('./buddy');
@@ -51,7 +52,11 @@ admin.initializeApp();
 const db = admin.firestore();
 const storage = admin.storage();
 
-// List of known social media / search crawler user agents
+// Link-preview crawlers: they read meta tags and don't run JavaScript.
+// Not search engines (Googlebot, bingbot, Applebot): the preview page sends
+// readers on with an instant refresh to the same address, which Google treats
+// as a permanent redirect to itself, so the page could not be indexed. They
+// run JavaScript and get the real app.
 const CRAWLER_AGENTS = [
   'facebookexternalhit',
   'Facebot',
@@ -60,10 +65,7 @@ const CRAWLER_AGENTS = [
   'LinkedInBot',
   'Slackbot',
   'Discordbot',
-  'TelegramBot',
-  'Googlebot',
-  'bingbot',
-  'Applebot'
+  'TelegramBot'
 ];
 
 /**
@@ -75,8 +77,9 @@ function isCrawler(userAgent) {
 }
 
 // Default share image for this project's own hosting site — never another
-// project's (production must not point crawlers at the staging site).
-const FALLBACK_IMAGE_URL = `https://${process.env.GCLOUD_PROJECT || 'wiof-production'}.web.app/assets/banners/home_banner.jpg`;
+// project's (production must not point crawlers at the staging site). The file
+// is copied to the site root by angular.json; keep it there.
+const FALLBACK_IMAGE_URL = `https://${process.env.GCLOUD_PROJECT || 'wiof-production'}.web.app/wiof_message.jpg`;
 
 /**
  * Get the download URL for a blog image from Firebase Storage
@@ -231,27 +234,6 @@ function withTriggerErrorLogging(functionName, handler) {
  * rules) are the only way any of these fields change.
  */
 
-/** Mirrors user-profile.service.ts's toCalendarDay() — kept in sync manually since this runs in a separate Node runtime. */
-function toCalendarDay(date, timezone) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(date);
-  const year = parts.find(p => p.type === 'year').value;
-  const month = parts.find(p => p.type === 'month').value;
-  const day = parts.find(p => p.type === 'day').value;
-  return `${year}-${month}-${day}`;
-}
-
-/** Mirrors user-profile.service.ts's diffCalendarDays(). */
-function diffCalendarDays(today, lastDay) {
-  const todayDate = new Date(today + 'T00:00:00Z');
-  const lastDate = new Date(lastDay + 'T00:00:00Z');
-  return Math.round((todayDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
-}
-
 /**
  * Creates the caller's own `users/{uid}` profile document from their verified
  * ID token claims (not client-supplied data) if it doesn't already exist.
@@ -269,12 +251,7 @@ exports.createUserProfile = functions
     const token = context.auth.token || {};
     const userRef = db.collection('users').doc(uid);
 
-    const existing = await userRef.get();
-    if (existing.exists) {
-      return { created: false };
-    }
-
-    await userRef.set({
+    const profile = {
       uid,
       displayName: String(token.name || '').substring(0, 100),
       email: token.email || '',
@@ -283,13 +260,22 @@ exports.createUserProfile = functions
       joinedDate: admin.firestore.FieldValue.serverTimestamp(),
       preferredElements: [],
       lastLogin: admin.firestore.FieldValue.serverTimestamp(),
+      lastVisitAt: admin.firestore.FieldValue.serverTimestamp(),
       loginCount: 1,
       daysVisited: 1,
       currentStreak: 1,
       longestStreak: 1,
       savedBlogsCount: 0
-    });
+    };
 
+    // create(), not set(): two calls at once (two tabs, or sign-in and the
+    // repair after recordUserVisit) can't overwrite each other.
+    try {
+      await userRef.create(profile);
+    } catch (error) {
+      if (error && (error.code === 6 || error.code === 'already-exists')) return { created: false };
+      throw error;
+    }
     return { created: true };
   }));
 
@@ -315,9 +301,11 @@ exports.recordLoginMetrics = functions
   }));
 
 /**
- * Records a visit with the same streak semantics user-profile.service.ts's
- * recordVisit() used to apply client-side: same calendar day -> lastLogin
- * only; consecutive day -> extend streak; gap -> reset to 1. Calendar-day
+ * Records a visit: same calendar day -> timestamps only; consecutive day ->
+ * extend streak; gap -> reset to 1 (visit-streak.js). Answers { ok: false,
+ * profileMissing: true } when the member has no profile yet, so the app can
+ * create it: a failed createUserProfile at first sign-in repairs itself on
+ * the next visit. Calendar-day
  * boundaries use the caller-supplied IANA timezone (their browser's local
  * zone) since the server has no other way to know it — a caller nudging
  * this by a few hours can only shift which day a visit counts toward, not
@@ -335,37 +323,30 @@ exports.recordUserVisit = functions
     const supplied = (data && data.timezone) ? String(data.timezone) : 'UTC';
     const userRef = db.collection('users').doc(context.auth.uid);
 
-    await db.runTransaction(async (tx) => {
+    const found = await db.runTransaction(async (tx) => {
       const snap = await tx.get(userRef);
       if (!snap.exists) {
-        return;
+        return false;
       }
 
       const profile = snap.data();
       const now = new Date();
-      const lastLoginDate = profile.lastLogin && profile.lastLogin.toDate
-        ? profile.lastLogin.toDate()
-        : new Date(profile.lastLogin || 0);
 
       // The stored zone decides the day; a new zone is adopted only on a new
       // day, so switching zones can't add a streak day (visit-timezone.js).
       const zones = visitTimezones(profile.visitTimezone, supplied);
-      const today = toCalendarDay(now, zones.countIn);
-      const lastDay = toCalendarDay(lastLoginDate, zones.countIn);
+      const visit = visitOutcome(profile, now, zones.countIn);
+      const today = visit.today;
 
-      const update = { lastLogin: admin.firestore.FieldValue.serverTimestamp() };
-      update.visitTimezone = today !== lastDay ? zones.storeIfNewDay : zones.storeIfSameDay;
-
-      if (today !== lastDay) {
-        const daysDiff = diffCalendarDays(today, lastDay);
-        // Computed as a plain number (not FieldValue.increment) because
-        // longestStreak needs the actual resulting value to compare against —
-        // safe here since we already hold `profile` from this same transaction's
-        // read, so there's no lost-update race to guard against.
-        const newStreak = daysDiff === 1 ? (profile.currentStreak || 0) + 1 : 1;
+      const update = {
+        lastLogin: admin.firestore.FieldValue.serverTimestamp(),
+        lastVisitAt: admin.firestore.FieldValue.serverTimestamp(),
+        visitTimezone: visit.newDay ? zones.storeIfNewDay : zones.storeIfSameDay
+      };
+      if (visit.newDay) {
         update.daysVisited = admin.firestore.FieldValue.increment(1);
-        update.currentStreak = newStreak;
-        update.longestStreak = Math.max(profile.longestStreak || 0, newStreak);
+        update.currentStreak = visit.currentStreak;
+        update.longestStreak = visit.longestStreak;
       }
 
       // WIOF Buddy special day (buddy-days.js): a visit on the buddy's day, once a day, in the member's own day.
@@ -376,9 +357,10 @@ exports.recordUserVisit = functions
       }
 
       tx.update(userRef, update);
+      return true;
     });
 
-    return { ok: true };
+    return found ? { ok: true } : { ok: false, profileMissing: true };
   }));
 
 /**
@@ -511,6 +493,8 @@ exports.resetEngagementData = functions
     let deletedStampCount = 0;
     if (includePassport) {
       deletedStampCount = await deleteAllOwnedBy('passport_stamps', uid);
+      // Challenge progress too, or a cleared challenge could never be earned again properly.
+      await deleteAllOwnedBy('passport_challenge_progress', uid);
       await db.collection('passport_holders').doc(uid).delete();
     }
     const deletedSavedContentCount = await deleteAllOwnedBy('user_saved_content', uid);
@@ -529,7 +513,8 @@ exports.resetEngagementData = functions
       currentStreak: 0,
       longestStreak: 0,
       savedBlogsCount: 0,
-      lastLogin: admin.firestore.FieldValue.serverTimestamp()
+      lastLogin: admin.firestore.FieldValue.serverTimestamp(),
+      lastVisitAt: admin.firestore.FieldValue.serverTimestamp()
     });
 
     // merge: keeps the Take Action counters (see above).
@@ -1701,7 +1686,7 @@ exports.socialMetaTags = functions
 
     const imageUrl = blog.imageName
       ? await getImageUrl(blog.imageName)
-      : `https://${req.hostname}/assets/banners/home_banner.jpg`;
+      : FALLBACK_IMAGE_URL;
 
     const html = generateMetaHtml(blog, imageUrl, originalUrl);
     res.set('Cache-Control', 'public, max-age=3600'); // Cache for 1 hour

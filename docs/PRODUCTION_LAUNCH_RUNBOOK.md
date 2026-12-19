@@ -204,7 +204,7 @@ The curtain reads `site_settings/launch_ceremony`, which needs the new Firestore
 - [ ] **At the opening time:** Admin → Site Settings → **Unlock ribbon**. Every open page switches to *Cut the ribbon* within seconds, no reload. Fallback from the launch machine: `node scripts/prod-launch.js launch-ceremony --on --unlocked --apply`.
 - [ ] To let everyone straight in instead (skipping the ceremony), **Turn off** the ceremony.
 - If a visitor's browser can't read the setting, the curtain releases them after 8 seconds (fail-safe), so a closed launch isn't watertight for someone on a broken network.
-- Until the end of **12 October 2026 (IST)** the curtain appears instantly and is then confirmed with Firestore; if the switch is off it disappears within a few seconds. After that date it only appears once Firestore confirms it's on (`OPTIMISTIC_UNTIL` in `launch-curtain.component.ts`). If the launch moves, update that date.
+- On **1 January 2027 (IST)** the curtain appears instantly and is then confirmed with Firestore; if the switch is off it disappears within a few seconds. On any other day it only appears once Firestore confirms it's on. For another ceremony, change the dates in `launch-curtain.component.ts` (`CEREMONY_STARTS`, `CEREMONY_ENDS`) and the name in `RIBBON_CUT_KEY` (`launch-ceremony.service.ts`), or people who cut the last ribbon won't see it.
 
 ---
 

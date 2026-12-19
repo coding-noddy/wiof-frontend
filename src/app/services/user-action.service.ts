@@ -3,7 +3,7 @@ import { AngularFirestore } from '@angular/fire/compat/firestore';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { first, map } from 'rxjs/operators';
 import { UserAction } from '../models/UserAction';
 import { ActionItem } from '../models/ActionItem';
 import { FIREBASE_COLLECTION, USER_ACTION_STATUS, REPEAT_TYPE } from '../app.constants';
@@ -169,11 +169,29 @@ export class UserActionService {
       calendarDay = toCalendarDay(new Date());
       const alreadyCompletedToday = !(await this.tryClaimDailyCompletion(userId, action.id, calendarDay));
       if (alreadyCompletedToday) {
+        await this.finishClaimedCompletion(userId, action, calendarDay);
         return;
       }
     }
 
     await this.writeCompletion(userId, action, calendarDay);
+  }
+
+  /**
+   * Today's slot was claimed before. Usually the completion followed and
+   * there is nothing to do; but when the connection dropped between the two
+   * writes, the day was lost for good ("already completed", nothing
+   * counted). Then write the missing completion now. The rules allow one
+   * completion per day, so a double tap can't count twice.
+   */
+  private async finishClaimedCompletion(userId: string, action: ActionItem, calendarDay: string): Promise<void> {
+    const current = await this.getUserActionStatus(userId, action.id).pipe(first()).toPromise();
+    if (current?.lastCompletionDay === calendarDay) return;
+    try {
+      await this.writeCompletion(userId, action, calendarDay);
+    } catch (error: any) {
+      if (error?.code !== 'permission-denied') throw error; // denied: another tap finished it meanwhile
+    }
   }
 
   /**

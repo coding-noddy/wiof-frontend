@@ -13,7 +13,13 @@
           <div class="voted-icon">
             <ion-icon aria-hidden="true" name="checkmark"></ion-icon>
           </div>
-          <div class="voted-message">You voted for: <strong>{{ votedOption }}</strong></div>
+          <div class="voted-message">
+            @if (votedOption) {
+              You voted for: <strong>{{ votedOption }}</strong>
+            } @else {
+              You've already voted on this poll.
+            }
+          </div>
         </div>
       }
       @if (showForm && !hasVoted) {
@@ -80,7 +86,7 @@
                   @if (errorShow) {
                     <p class="error">Please select an option</p>
                   }
-                  <button class="poll-submit-btn" type="submit">
+                  <button class="poll-submit-btn" type="submit" [disabled]="submitting">
                     Submit Vote
                   </button>
                 </div>

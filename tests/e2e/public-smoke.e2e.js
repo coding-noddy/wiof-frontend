@@ -27,7 +27,7 @@ const PAGES = [
       const page = await ctx.newPage();
       await page.setViewport({ width: vw, height: vh, isMobile: mobile });
       await page.evaluateOnNewDocument(() => {
-        localStorage.setItem('wiof_launch_ribbon_cut', '1');
+        localStorage.setItem('wiof_launch_ribbon_cut_2027', '1');
         localStorage.setItem('wiof_onboarding_seen', 'true');
         localStorage.setItem('privacyConsentAccepted', 'true');
         localStorage.setItem('wiof_analytics_consent', 'denied');

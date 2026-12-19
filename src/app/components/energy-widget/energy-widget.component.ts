@@ -45,8 +45,8 @@ export class EnergyWidgetComponent implements OnInit, OnDestroy {
   energyFacts: EnergyFact[] = [
     {
       text: 'India\'s renewable energy capacity crossed 200 GW in October 2024 — solar alone contributes over 90 GW, making India the fastest-growing solar market globally.',
-      source: 'Central Electricity Authority (CEA)',
-      url: 'https://cea.nic.in/installed-capacity-report/'
+      source: 'Central Electricity Authority (CEA), via PIB',
+      url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2064758'
     },
     {
       text: 'India has committed to achieving 500 GW of non-fossil electricity capacity by 2030 — a pledge made at COP26 in Glasgow.',

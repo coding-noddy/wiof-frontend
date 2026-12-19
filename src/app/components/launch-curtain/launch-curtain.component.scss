@@ -1,10 +1,10 @@
 // Launch-day curtain + ribbon. Sits above everything, including the welcome
-// modal (z-index 9998), which is then revealed underneath once the curtains
+// modal (9998) and the new-badge moment (30001), which are then revealed underneath once the curtains
 // part.
 .launch-curtain {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 40000;
   overflow: hidden;
   display: flex;
   flex-direction: column;

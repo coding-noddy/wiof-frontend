@@ -12,6 +12,7 @@ import { getWiofFunctions } from '../util/cloud-functions.util';
 import { UserProfileService } from './user-profile.service';
 import { UiUtilService } from '../util/UiUtilService';
 import { AnalyticsService } from './analytics.service';
+import { signInErrorMessage } from '../util/sign-in-error';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -77,8 +78,23 @@ export class AuthService {
    * Signs in using Google OAuth popup.
    * Uses the modular Firebase Auth SDK for the popup (Firebase v10 compatibility),
    * then bridges the credential to the compat auth layer so AngularFirestore works.
+   *
+   * A failure (pop-up blocked, no connection, another app's browser) is told
+   * to the visitor here, so every sign-in button explains itself; closing
+   * the Google window stays silent. Callers that show their own message pass
+   * { quiet: true }. Either way the error is thrown on.
    */
-  async signInWithGoogle(): Promise<any> {
+  async signInWithGoogle(options: { quiet?: boolean } = {}): Promise<any> {
+    try {
+      return await this.openGoogleSignIn();
+    } catch (error) {
+      const message = options.quiet ? null : signInErrorMessage(error);
+      if (message) void this.uiUtil.presentToast(message, 'error', 6000);
+      throw error;
+    }
+  }
+
+  private async openGoogleSignIn(): Promise<any> {
     this.userProfileService.clearRoleCache();
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(this.modularAuth, provider);

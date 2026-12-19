@@ -1,177 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-   <url>
-
-      <loc>https://worldisonefamily.com/home</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/earth</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/air</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/energy</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/water</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/spirit</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/our-purpose</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/earth/blogs</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/air/blogs</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/energy/blogs</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/water/blogs</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/spirit/blogs</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/earth/videos</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/air/videos</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/energy/videos</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/water/videos</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
-   <url>
-
-      <loc>https://worldisonefamily.com/element/spirit/videos</loc>
-
-      <lastmod>2020-10-01</lastmod>
-
-      <changefreq>monthly</changefreq>
-
-   </url>
-
+  <url><loc>https://worldisonefamily.com/home</loc></url>
+  <url><loc>https://worldisonefamily.com/take-action</loc></url>
+  <url><loc>https://worldisonefamily.com/voice</loc></url>
+  <url><loc>https://worldisonefamily.com/buddy</loc></url>
+  <url><loc>https://worldisonefamily.com/climatenlighten</loc></url>
+  <url><loc>https://worldisonefamily.com/our-purpose</loc></url>
+  <url><loc>https://worldisonefamily.com/our-team</loc></url>
+  <url><loc>https://worldisonefamily.com/element/earth</loc></url>
+  <url><loc>https://worldisonefamily.com/element/earth/blogs</loc></url>
+  <url><loc>https://worldisonefamily.com/element/earth/videos</loc></url>
+  <url><loc>https://worldisonefamily.com/element/air</loc></url>
+  <url><loc>https://worldisonefamily.com/element/air/blogs</loc></url>
+  <url><loc>https://worldisonefamily.com/element/air/videos</loc></url>
+  <url><loc>https://worldisonefamily.com/element/energy</loc></url>
+  <url><loc>https://worldisonefamily.com/element/energy/blogs</loc></url>
+  <url><loc>https://worldisonefamily.com/element/energy/videos</loc></url>
+  <url><loc>https://worldisonefamily.com/element/water</loc></url>
+  <url><loc>https://worldisonefamily.com/element/water/blogs</loc></url>
+  <url><loc>https://worldisonefamily.com/element/water/videos</loc></url>
+  <url><loc>https://worldisonefamily.com/element/spirit</loc></url>
+  <url><loc>https://worldisonefamily.com/element/spirit/blogs</loc></url>
+  <url><loc>https://worldisonefamily.com/element/spirit/videos</loc></url>
+  <url><loc>https://worldisonefamily.com/certificate</loc></url>
+  <url><loc>https://worldisonefamily.com/privacy-policy</loc></url>
+  <url><loc>https://worldisonefamily.com/delete-account</loc></url>
 </urlset>

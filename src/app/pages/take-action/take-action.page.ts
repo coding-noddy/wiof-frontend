@@ -60,6 +60,8 @@ export class TakeActionPage implements OnInit, OnDestroy {
   destroy$: Subject<boolean> = new Subject();
 
   isLoading = true;
+  /** The catalogue could not be loaded (no connection): say so and offer another try. */
+  loadFailed = false;
   allActions: ActionItem[] = [];
   featuredActions: ActionItem[] = [];
   elementTabs: ElementTab[] = [];
@@ -102,15 +104,7 @@ export class TakeActionPage implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.actionService.getActiveActions().pipe(takeUntil(this.destroy$)).subscribe((actions) => {
-      this.allActions = actions;
-      this.featuredActions = actions.filter((a) => a.isFeatured).slice(0, 4);
-      this.buildElementTabs(actions);
-      this.buildCategories(actions);
-      this.applySearch();
-      this.isLoading = false;
-      this.updateForYou();
-    });
+    this.loadActions();
 
     this.authService.currentUser$.pipe(takeUntil(this.destroy$)).subscribe((user) => {
       this.isAuthenticated = !!user;
@@ -133,6 +127,29 @@ export class TakeActionPage implements OnInit, OnDestroy {
         this.openActionDetails(action);
       } else {
         this.clearActionParam();
+      }
+    });
+  }
+
+  loadActions(): void {
+    this.isLoading = true;
+    this.loadFailed = false;
+    this.actionService.getActiveActions().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (actions) => {
+        this.allActions = actions;
+        this.featuredActions = actions.filter((a) => a.isFeatured).slice(0, 4);
+        this.buildElementTabs(actions);
+        this.buildCategories(actions);
+        this.applySearch();
+        this.isLoading = false;
+        // With no connection Firestore answers with an empty list, not an error. The catalogue is never empty.
+        this.loadFailed = !actions.length;
+        this.updateForYou();
+      },
+      error: (err) => {
+        console.warn('Actions could not be loaded:', err);
+        this.isLoading = false;
+        this.loadFailed = true;
       }
     });
   }
@@ -224,7 +241,14 @@ export class TakeActionPage implements OnInit, OnDestroy {
     let firstHistory = true;
     this.userActionService
       .getUserActionHistory(this.userId)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        // Their history is extra: the page still works without it.
+        catchError((err) => {
+          console.warn('Your actions could not be loaded:', err);
+          return of([] as UserAction[]);
+        }),
+        takeUntil(this.destroy$)
+      )
       .subscribe((history) => {
         this.myActionsLoading = false;
         const completed = history.filter((h) => h.status === 'COMPLETE');

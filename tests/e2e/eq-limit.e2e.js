@@ -46,7 +46,7 @@ async function newPage(browser, errors) {
   await page.setViewport({ width: 1280, height: 1000 });
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message.slice(0, 160)));
   await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('wiof_launch_ribbon_cut', '1');
+    localStorage.setItem('wiof_launch_ribbon_cut_2027', '1');
     localStorage.setItem('wiof_onboarding_seen', 'true');
     localStorage.setItem('privacyConsentAccepted', 'true');
     localStorage.setItem('wiof_analytics_consent', 'denied');

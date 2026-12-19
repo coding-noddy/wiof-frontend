@@ -64,7 +64,7 @@ export class WaterWidgetComponent implements OnInit, OnDestroy {
     {
       text: 'India holds ~18% of the world\'s population but has access to only ~4% of its freshwater resources.',
       source: 'World Bank',
-      url: 'https://www.worldbank.org/en/news/feature/2011/09/29/india-water'
+      url: 'https://www.worldbank.org/en/country/india/brief/how-india-is-addressing-its-water-needs'
     },
     {
       text: 'Over 60% of India\'s irrigated agriculture and 85% of drinking water supplies depend on groundwater.',
