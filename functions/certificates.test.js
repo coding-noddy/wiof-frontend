@@ -21,6 +21,7 @@ function fakeDb(seed) {
   for (const [name, docs] of Object.entries(seed)) data[name] = new Map(Object.entries(docs).map(([id, d]) => [id, { ...d }]));
   const col = (name) => data[name] || (data[name] = new Map());
   const ref = (name, id) => ({ name, id });
+  let auto = 0;
   const read = (r) => {
     const d = col(r.name).get(r.id);
     return { id: r.id, exists: d !== undefined, data: () => (d === undefined ? undefined : { ...d }) };
@@ -31,6 +32,7 @@ function fakeDb(seed) {
       get: async () => ({ docs: [...col(name).keys()].map((id) => read(ref(name, id))) }),
       doc: (id) => ({
         ...ref(name, id),
+        collection: (child) => ({ doc: () => ref(`${name}/${id}/${child}`, `h${++auto}`) }),
         get: async () => read(ref(name, id)),
         update: async (d) => col(name).set(id, { ...col(name).get(id), ...d })
       })
@@ -202,6 +204,8 @@ describe('updateCertificate', () => {
     assert.equal(db.data.certificate_public.get(id).recipientName, 'Asha Rao');
     const pub = db.data.certificate_public.get(id);
     assert.equal(verifySignature(pub, pub.signature, TEST_PUBLIC_KEY), true, 'signed again with the new name');
+    const [entry] = [...db.data[`certificates/${id}/history`].values()];
+    assert.deepEqual({ action: entry.action, by: entry.by, byEmail: entry.byEmail, from: entry.from, to: entry.to }, { action: 'rename', by: 'a1', byEmail: 'admin@wiof.org', from: 'Asha Roa', to: 'Asha Rao' });
     await assert.rejects(updateCertificate(db, ADMIN, { certId: id, action: 'rename', name: ' ' }, { FieldValue }), /at least 2/);
   });
 
@@ -209,12 +213,13 @@ describe('updateCertificate', () => {
     const { db, id } = await issued();
     await updateCertificate(db, ADMIN, { certId: id, action: 'revoke', reason: 'Issued by mistake' }, { FieldValue, sign });
     assert.equal(db.data.certificates.get(id).status, 'revoked');
-    assert.equal(db.data.certificates.get(id).revokeReason, 'Issued by mistake');
+    assert.equal(db.data.certificates.get(id).revokeReason, null, 'the recipient can read this record');
+    assert.equal([...db.data[`certificates/${id}/history`].values()][0].reason, 'Issued by mistake');
     assert.equal(db.data.certificate_public.get(id).status, 'revoked');
     assert.equal(db.data.certificate_public.get(id).revokeReason, undefined);
     await updateCertificate(db, ADMIN, { certId: id, action: 'restore' }, { FieldValue, sign });
     assert.equal(db.data.certificate_public.get(id).status, 'valid');
-    assert.equal(db.data.certificates.get(id).revokeReason, null);
+    assert.deepEqual([...db.data[`certificates/${id}/history`].values()].map((h) => h.action), ['revoke', 'restore']);
   });
 
   it('rejects unknown IDs and actions', async () => {

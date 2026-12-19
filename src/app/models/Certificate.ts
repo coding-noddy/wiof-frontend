@@ -85,6 +85,20 @@ export interface Certificate extends PublicCertificate {
   revokeReason?: string | null;
 }
 
+/** certificates/{certId}/history/{n}: one change an admin made. Admins only. */
+export interface CertificateChange {
+  action: 'rename' | 'revoke' | 'restore';
+  at?: any;
+  by: string;
+  byEmail?: string | null;
+  /** A rename: the name before and after, and the seal code it had. */
+  from?: string;
+  to?: string;
+  oldSealCode?: string | null;
+  /** A revoke's reason. */
+  reason?: string | null;
+}
+
 export interface CertificateRecipient {
   name: string;
   email: string;

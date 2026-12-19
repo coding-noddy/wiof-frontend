@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import {
   Certificate,
+  CertificateChange,
   CertificateKind,
   IssueResult,
   ParsedRecipientLine,
@@ -284,11 +285,41 @@ export class CertificatesAdminPage implements OnInit, OnDestroy {
       next: (res) => {
         c.status = res.status as Certificate['status'];
         c.recipientName = res.recipientName;
-        if (action === 'revoke') c.revokeReason = extra.reason || null;
+        c.revokeReason = null; // the reason is in the history
+        this.historyOf = '';
         void this.uiUtil.presentToast({ rename: 'Name updated', revoke: 'Certificate revoked', restore: 'Certificate restored' }[action], 'success');
       },
       error: (e) => void this.uiUtil.presentToast(e?.message || "Couldn't save the change. Please try again.", 'error')
     });
+  }
+
+  // ── History (who changed what) ─────────────────────────────────────
+
+  readonly historyColumns = 5;
+  historyOf = '';
+  history: CertificateChange[] | null = null;
+  historyFailed = false;
+
+  toggleHistory(c: Certificate): void {
+    const open = this.historyOf !== c.certId;
+    this.historyOf = open ? c.certId : '';
+    this.history = null;
+    this.historyFailed = false;
+    if (!open) return;
+    this.certificates.history(c.certId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (list) => {
+        if (this.historyOf === c.certId) this.history = list;
+      },
+      error: () => {
+        if (this.historyOf === c.certId) this.historyFailed = true;
+      }
+    });
+  }
+
+  historyText(h: CertificateChange): string {
+    if (h.action === 'rename') return `Name changed from "${h.from}" to "${h.to}"`;
+    if (h.action === 'revoke') return h.reason ? `Revoked: ${h.reason}` : 'Revoked';
+    return 'Restored';
   }
 
   // ── Find by email ──────────────────────────────────────────────────

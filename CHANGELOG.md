@@ -7,6 +7,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 > Releases between 1.0.11 and 5.0.3 were not recorded in this file. See the git history and the `v*-staging` / `v*-prod` tags.
 
+## [9.17.5] - 2026-12-19
+
+Hosting, Firestore rules and Cloud Functions (`updateCertificate`, `socialMetaTags`). Needs `-Backend`.
+
+### Security (certificates)
+- **Search engines** are told not to list certificate pages (`X-Robots-Tag: noindex`), so a person's name doesn't turn up in search because someone shared a link. Links and previews still work.
+- **"Genuine certificate"** appears only once the digital signature has been checked. A browser that can't check it says so instead.
+- **History:** every name fix, revoke and restore is recorded with who did it and when, and the old name. Admins see it under the clock button in Admin → Certificates.
+- A revoke's reason is now kept only in that history. Before, it was also in the record the recipient can read.
+
 ## [9.17.4] - 2026-12-19
 
 Hosting and Cloud Functions (`socialMetaTags`). Needs `-Backend`.

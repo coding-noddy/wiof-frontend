@@ -46,6 +46,15 @@
         ]
       },
       {
+        "source": "/certificate/*",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
         "regex": "^/.+(\\.[0-9a-f]{16}|-[A-Z0-9]{8})\\.(js|css)$",
         "headers": [
           {

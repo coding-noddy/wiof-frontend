@@ -15,7 +15,10 @@
  *   certificate_keys/{key}       one per person per programme, so the
  *                                same person can't be issued two.
  *
- * All three are written only here (an admin calls issueCertificates or
+ *   certificates/{certId}/history/{n}  every change: who, when, what, the
+ *                                old name and a revoke's reason. Admins only.
+ *
+ * All are written only here (an admin calls issueCertificates or
  * updateCertificate). Issued certificates are never deleted: a mistake is
  * revoked, and the public page then says so.
  */
@@ -205,7 +208,9 @@ async function issueCertificates(db, admin, data, { FieldValue, sign, now = new 
 /**
  * Changes one certificate. data: { certId, action: rename|revoke|restore,
  * name?, reason? }. Rename fixes a spelling; revoke withdraws it (the
- * public page then says it was revoked); restore undoes a revoke.
+ * public page then says it was revoked); restore undoes a revoke. Each change
+ * leaves a line in the certificate's history, in the same transaction. The
+ * reason goes only there: the recipient can read the certificate's record.
  */
 async function updateCertificate(db, admin, data, { FieldValue, sign }) {
   const certId = String((data && data.certId) || '');
@@ -216,12 +221,15 @@ async function updateCertificate(db, admin, data, { FieldValue, sign }) {
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(certRef);
     if (!snap.exists) throw new CertificateError('not-found', 'No certificate has that ID.');
+    const before = snap.data();
+    const entry = { action, at: FieldValue.serverTimestamp(), by: admin.uid, byEmail: admin.email || null };
     const changes = { updatedAt: FieldValue.serverTimestamp(), updatedBy: admin.uid };
     const publicChanges = {};
     if (action === 'rename') {
       const name = cleanName(data.name);
       checkName(name);
       changes.recipientName = publicChanges.recipientName = name;
+      Object.assign(entry, { from: before.recipientName, to: name, oldSealCode: before.sealCode || null });
       // The name is part of what's signed: sign it again (new seal; same ID and link).
       if (typeof sign !== 'function') throw new CertificateError('failed-precondition', 'Certificate signing is not set up yet.');
       const re = signed({ ...snap.data(), recipientName: name }, sign);
@@ -231,7 +239,8 @@ async function updateCertificate(db, admin, data, { FieldValue, sign }) {
       const reason = cleanName(data.reason).slice(0, MAX_REASON);
       changes.status = publicChanges.status = 'revoked';
       changes.revokedAt = FieldValue.serverTimestamp();
-      changes.revokeReason = reason || null;
+      changes.revokeReason = null;
+      entry.reason = reason || null;
     } else if (action === 'restore') {
       changes.status = publicChanges.status = 'valid';
       changes.revokedAt = null;
@@ -241,6 +250,7 @@ async function updateCertificate(db, admin, data, { FieldValue, sign }) {
     }
     tx.update(certRef, changes);
     tx.update(publicRef, publicChanges);
+    tx.set(certRef.collection('history').doc(), entry);
     return { ok: true, certId, status: changes.status || snap.data().status, recipientName: changes.recipientName || snap.data().recipientName };
   });
 }

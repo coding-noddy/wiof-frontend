@@ -202,6 +202,9 @@
                         <button class="action-btn view" (click)="rename(c)" title="Fix the name" [attr.aria-label]="'Fix the name for ' + c.recipientName">
                           <ion-icon aria-hidden="true" name="create-outline"></ion-icon>
                         </button>
+                        <button class="action-btn view" (click)="toggleHistory(c)" title="History" [attr.aria-expanded]="historyOf === c.certId" [attr.aria-label]="'History of ' + c.recipientName + '\'s certificate'">
+                          <ion-icon aria-hidden="true" name="time-outline"></ion-icon>
+                        </button>
                         @if (c.status === 'valid') {
                           <button class="action-btn delete" (click)="revoke(c)" title="Revoke" [attr.aria-label]="'Revoke ' + c.recipientName + '\'s certificate'">
                             <ion-icon aria-hidden="true" name="ban-outline"></ion-icon>
@@ -214,6 +217,22 @@
                       </div>
                     </td>
                   </tr>
+                  @if (historyOf === c.certId) {
+                    <tr class="history-row">
+                      <td [attr.colspan]="historyColumns">
+                        @if (!history) {
+                          <span class="cell-date">{{ historyFailed ? "Couldn't load the history. Please try again." : 'Loading…' }}</span>
+                        } @else {
+                          <ul class="history-list">
+                            @for (h of history; track $index) {
+                              <li>{{ historyText(h) }} <span class="cell-date">{{ h.at?.toDate() | date: 'd MMM y, h:mm a' }} · {{ h.byEmail || h.by || 'unknown' }}</span></li>
+                            }
+                            <li>Issued <span class="cell-date">{{ c.issuedAt?.toDate() | date: 'd MMM y, h:mm a' }} · {{ c.issuedByEmail || 'unknown' }}</span></li>
+                          </ul>
+                        }
+                      </td>
+                    </tr>
+                  }
                 }
               </tbody>
             </table>
